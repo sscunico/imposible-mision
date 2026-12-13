@@ -9,6 +9,7 @@ import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { ensureVoice } from './voice-parts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const r = p => resolve(root, p);
@@ -20,6 +21,9 @@ if (d64Sha !== EXPECTED_D64_SHA) throw new Error('original/impossible-mission.d6
 const image = JSON.parse(readFileSync(r('src/data/entry-image.json'), 'utf8'));
 if (image.d64Sha256 !== d64Sha) throw new Error('src/data/entry-image.json no se generó desde este D64 (node tools/entry.mjs)');
 if (sha(Buffer.from(image.ram, 'base64')) !== image.ramSha256) throw new Error('la RAM de la imagen de arranque no coincide con su hash');
+
+// La voz de los personajes: en el repositorio va en partes (tools/voice-parts.mjs); si falta el JSON, se arma.
+if (ensureVoice()) console.log('voz armada desde src/data/android-voice/');
 
 mkdirSync(r('build'), { recursive: true });
 const result = await build({

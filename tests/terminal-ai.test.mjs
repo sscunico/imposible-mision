@@ -166,3 +166,28 @@ test('El servidor local: /api/terminal informa la IA, sólo acepta la propia pá
     await new Promise(r => off.close(r));
   }
 });
+
+test('El servidor no entrega archivos ocultos (.env con la clave, .git) ni node_modules, aunque vengan codificados', async () => {
+  const { mkdtempSync, writeFileSync, mkdirSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'serve-'));
+  writeFileSync(join(root, 'index.html'), '<p>hola</p>');
+  writeFileSync(join(root, '.env'), 'ANTHROPIC_API_KEY=secreta');
+  mkdirSync(join(root, '.git')); writeFileSync(join(root, '.git', 'config'), 'x');
+  mkdirSync(join(root, 'node_modules')); writeFileSync(join(root, 'node_modules', 'a.js'), 'x');
+  const port = 20000 + Math.floor(Math.random() * 2000);
+  const server = createServer(createApp({ root, port }));
+  await new Promise(ok => server.listen(port, '127.0.0.1', ok));
+  const get = async p => { const r = await fetch(`http://127.0.0.1:${port}${p}`); return { status: r.status, text: await r.text() }; };
+  try {
+    assert.equal((await get('/index.html')).status, 200);
+    for (const p of ['/.env', '/%2eenv', '/.git/config', '/%2Egit/config', '/node_modules/a.js', '/x/..%2f.env']) {
+      const r = await get(p);
+      assert.equal(r.status, 404, p);
+      assert.ok(!r.text.includes('secreta'), p);
+    }
+  } finally {
+    await new Promise(r => server.close(r));
+  }
+});

@@ -109,6 +109,8 @@ for (const n of Object.keys(source.numberWords.fem)) out.numbersFem[n] = clip(`n
 for (const n of Object.keys(source.numberWords.masc)) out.numbersMasc[n] = clip(`nm-${n}`);
 const json = JSON.stringify(out);
 writeFileSync(resolve(ROOT, 'src/data/android-voice.json'), json);
+const { splitVoice } = await import('../voice-parts.mjs');
+splitVoice();                                   // las partes para el repositorio (tools/voice-parts.mjs)
 console.log(`${phrases} frases (${Object.keys(out.categories).length} categorías y ${out.templates.length} plantillas), ` +
   `${Object.values(out.dialogues).flat().length} escenas (${sceneLines} frases), números 0-99; ` +
   `${seconds.toFixed(0)} s de voz, ${(json.length / 1e6).toFixed(1)} MB -> src/data/android-voice.json`);

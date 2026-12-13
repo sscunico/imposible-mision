@@ -1,5 +1,6 @@
 // Servidor estático mínimo para probar la versión web por HTTP (opcional: index.html también funciona
-// abriéndolo directo desde el disco). Sólo escucha en 127.0.0.1.
+// abriéndolo directo desde el disco). Escucha en 127.0.0.1 (o en HOST, si se define: por ejemplo HOST=0.0.0.0 en un
+// hosting). Nunca sirve archivos ocultos (.env con la clave, .git) ni node_modules.
 // Además atiende la IA de la terminal estilo Commodore 64 (tools/terminal-ai.mjs) en /api/terminal: la credencial
 // de la API de Anthropic (ANTHROPIC_API_KEY u otra que resuelva el SDK) queda acá y nunca llega a la página.
 // Uso: npm start   (puerto 8065, o PORT=xxxx)
@@ -80,6 +81,8 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) { await api(req, res, url); return; }
+      const segs = decodeURIComponent(url.pathname).split(/[\\/]/);
+      if (segs.some(s => s.startsWith('.') || s === 'node_modules')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado'); return; }
       let path = resolve(root, '.' + decodeURIComponent(url.pathname));
       if (!path.startsWith(resolve(root) + sep) && path !== resolve(root)) { res.writeHead(403).end(); return; }
       if ((await stat(path).catch(() => null))?.isDirectory()) path = resolve(path, 'index.html');
@@ -92,14 +95,14 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
   };
 }
 
-export async function start({ port = Number(process.env.PORT || 8065), ai } = {}) {
+export async function start({ port = Number(process.env.PORT || 8065), host = process.env.HOST || '127.0.0.1', ai } = {}) {
   // La clave de la API se puede dejar en el archivo .env del juego (ANTHROPIC_API_KEY=...): se lee al arrancar.
   try { process.loadEnvFile(resolve(ROOT, '.env')); } catch { /* sin .env: se usa el entorno */ }
   const loaded = ai === undefined ? await loadTerminalAI() : { ai, reason: ai ? null : 'IA apagada' };
   const server = createServer(createApp({ ai: loaded.ai, aiReason: loaded.reason, port }));
-  await new Promise(ok => server.listen(port, '127.0.0.1', ok));
+  await new Promise(ok => server.listen(port, host, ok));
   const key = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  console.log(`Impossible Mission web: http://127.0.0.1:${port}/`);
+  console.log(`Impossible Mission web: http://${host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/`);
   console.log(!loaded.ai ? `ELVIN (la IA de las terminales) apagado: ${loaded.reason}`
     : key ? `ELVIN (la IA de las terminales): ${loaded.ai.model}, con clave de la API`
       : 'ELVIN (la IA de las terminales): falta la clave. Poné ANTHROPIC_API_KEY=tu-clave en el archivo .env del juego y volvé a correr npm start.');

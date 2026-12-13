@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node tools/build-web.mjs",
     "start": "node tools/serve.mjs",
+    "pretest": "node tools/voice-parts.mjs join",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "rooms": "node tools/rooms/generate.mjs && node tools/rooms/render.mjs"
   },
