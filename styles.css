@@ -86,6 +86,7 @@ body.game-page {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  height: var(--app-h, 100dvh);        /* (el alto visible de verdad: src/ui/screen.js, trackViewportHeight) */
   overflow: hidden;
 }
 
@@ -433,6 +434,7 @@ kbd,
   --tc-gap: 0.5rem;
   --tc-side: calc(var(--tc-pad) + 1.2rem);
   --tc-bottom: calc(var(--tc-pad) + 1.4rem);
+  --tc-lift: 2.25rem;       /* cuánto más arriba del borde de abajo van la cruz, el fuego y el teclado de la terminal */
 }
 
 .touch-controls { display: none; }
@@ -559,13 +561,13 @@ body.touch-on .touch-controls {
     padding-left: calc(var(--tc-side) + env(safe-area-inset-left, 0px));
     padding-right: calc(var(--tc-side) + env(safe-area-inset-right, 0px));
   }
-  body.touch-on .tc-side { bottom: auto; top: 50%; transform: translateY(-50%); }
+  body.touch-on .tc-side { bottom: auto; top: calc(50% - var(--tc-lift) / 2); transform: translateY(-50%); }
 }
 
 /* Parado: abajo de la imagen (y de los botones del emulador). */
 @media (orientation: portrait) {
-  body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + env(safe-area-inset-bottom, 0px)); }
-  body.touch-on .tc-side { bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+  body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + var(--tc-lift) + env(safe-area-inset-bottom, 0px)); }
+  body.touch-on .tc-side { bottom: calc(0.5rem + var(--tc-lift) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Celulares bajos acostados: todo un poco más chico, para que entre en el alto. */
@@ -613,7 +615,7 @@ body.touch-on.kb-on .touch-keyboard {
   position: absolute;
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
-  bottom: env(safe-area-inset-bottom, 0px);
+  bottom: calc(var(--tc-lift) + env(safe-area-inset-bottom, 0px));
   max-width: 46rem;
   margin: 0 auto;
   padding: 0.45rem 0.3rem;
@@ -625,7 +627,7 @@ body.touch-on.kb-on .touch-keyboard {
 body.touch-on.kb-on .stage {
   padding-left: 0;
   padding-right: 0;
-  padding-bottom: calc(var(--kb-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--kb-h) + var(--tc-lift) + env(safe-area-inset-bottom, 0px));
 }
 
 .tk-row { display: flex; gap: var(--kb-gap); justify-content: center; }
@@ -664,7 +666,7 @@ body.touch-on.kb-on .stage {
 /* Celulares acostados con el teclado: no entra todo en el alto. Fuera la barra de arriba y los botones del emulador
    (SALIR vuelve al juego), y las teclas un poco más bajas: la terminal queda del doble de grande. */
 @media (orientation: landscape) and (max-height: 540px) {
-  :root { --kb-key: 1.8rem; --kb-gap: 0.18rem; }
+  :root { --kb-key: 1.8rem; --kb-gap: 0.18rem; --tc-lift: 0.75rem; }
   body.touch-on.kb-on .app-nav,
   body.touch-on.kb-on .toolbar { display: none !important; }
 }

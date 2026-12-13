@@ -10,6 +10,18 @@ export function touchWanted(s) {
   const v = s.touchControls || 'auto';
   return v === 'on' || (v === 'auto' && !!window.matchMedia?.('(pointer: coarse)').matches);
 }
+// El alto que de verdad se ve (sin la barra del navegador ni el teclado del sistema): en --app-h, para la página del
+// juego. En algunos celulares (y en vistas previas dentro de otra página) 100dvh queda más alto que lo visible y lo de
+// abajo (la cruz, el fuego, el teclado de la terminal) se cortaba.
+export function trackViewportHeight() {
+  const root = document.documentElement, vv = window.visualViewport;
+  const set = () => root.style.setProperty('--app-h', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+  set();
+  vv?.addEventListener('resize', set);
+  window.addEventListener('resize', set);
+  window.addEventListener('orientationchange', () => setTimeout(set, 250));
+}
+
 export function applyTouch(s) {
   document.body?.classList.toggle('touch-on', touchWanted(s));
 }

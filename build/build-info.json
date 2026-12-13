@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-12-13T02:57:01.962Z",
+  "builtAt": "2026-12-13T03:42:51.495Z",
   "esbuild": "0.25.12",
   "jquery": "3.7.1",
   "bootstrap": "5.3.3",
@@ -7,8 +7,8 @@
   "entryRamSha256": "05c0d5e81e353e46d83b277262aec4e552a7f9677dc812d9a5d515ef0da84398",
   "appJsBytes": 275346027,
   "appJsSha256": "ae37d6d4da6c5d0121055aa36a2e7c365ec9dd286985365aa5a3983443060849",
-  "loaderJsBytes": 11536,
-  "loaderJsSha256": "d88eb47edf40b050f4c56a9c5c0c69650d789cb8be7068966cb872f595df8e7d",
+  "loaderJsBytes": 11960,
+  "loaderJsSha256": "af24a85d532ce548392fb10b3c8b14bebd63b9201bef18de612ddbfcbb33f9c5",
   "inputs": [
     "node_modules/simplex-noise/dist/esm/simplex-noise.js",
     "src/audio/adpcm.js",

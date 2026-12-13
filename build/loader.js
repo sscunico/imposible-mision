@@ -271,6 +271,14 @@
     const v = s.touchControls || "auto";
     return v === "on" || v === "auto" && !!window.matchMedia?.("(pointer: coarse)").matches;
   }
+  function trackViewportHeight() {
+    const root = document.documentElement, vv = window.visualViewport;
+    const set = () => root.style.setProperty("--app-h", `${Math.round(vv ? vv.height : window.innerHeight)}px`);
+    set();
+    vv?.addEventListener("resize", set);
+    window.addEventListener("resize", set);
+    window.addEventListener("orientationchange", () => setTimeout(set, 250));
+  }
   function applyTouch(s) {
     document.body?.classList.toggle("touch-on", touchWanted(s));
   }
@@ -315,6 +323,7 @@
     const s = { ...SCREEN_DEFAULTS, ...readStoredSettings() };
     const renderer = new CanvasRenderer(canvas);
     applyScreenSettings(renderer, s);
+    trackViewportHeight();
     applyTouch(s);
     const intro = new LoadingScreen({ animate: s.intro !== false, calm: prefersCalm() });
     const size = fitScreen(renderer);

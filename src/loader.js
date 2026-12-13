@@ -4,13 +4,14 @@
 
 import { CanvasRenderer } from './graphics/canvas-renderer.js';
 import { LoadingScreen } from './graphics/c64-loading.js';
-import { SCREEN_DEFAULTS, readStoredSettings, applyScreenSettings, applyTouch, fitScreen, prefersCalm } from './ui/screen.js';
+import { SCREEN_DEFAULTS, readStoredSettings, applyScreenSettings, applyTouch, fitScreen, prefersCalm, trackViewportHeight } from './ui/screen.js';
 
 const canvas = document.getElementById('screen');
 if (canvas) {
   const s = { ...SCREEN_DEFAULTS, ...readStoredSettings() };
   const renderer = new CanvasRenderer(canvas);
   applyScreenSettings(renderer, s);
+  trackViewportHeight();               // (el alto visible de verdad, antes de medir)
   applyTouch(s);                       // (los controles táctiles le sacan lugar a la pantalla: antes de medir)
   const intro = new LoadingScreen({ animate: s.intro !== false, calm: prefersCalm() });
   const size = fitScreen(renderer);
