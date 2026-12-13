@@ -172,7 +172,7 @@ try {
     '| $47 =', await evaluate(`window.impossibleMission.machine.bus.ram[0x47].toString(16)`),
     '| cuadros:', await evaluate(`document.querySelector('#fps').textContent`));
   console.log('estado de ELVIN en la página:', await evaluate(`document.querySelector('#elvin-status').textContent`));
-  console.log('encabezado:', await evaluate(`document.querySelector('#mods-badge').textContent.trim()`));
+  console.log('encabezado:', await evaluate(`(document.querySelector('#mods-badge')?.textContent.trim() ?? '')`));
 } finally {
   console.log('consola:', logs.length ? logs.join(' | ') : '(sin mensajes)');
   console.log('servidor:', serveLog.trim().split('\n').join(' | '));

@@ -38,7 +38,7 @@ const keyUp = code => evaluate(`window.dispatchEvent(new KeyboardEvent('keyup', 
 const key = async (code, ms = 150) => { await keyDown(code); await delay(ms); await keyUp(code); };
 const info = () => evaluate(`(() => { const a = window.impossibleMission, m = a.machine, r = m.bus.ram;
   const list = []; for (let i = 0; r[0x4EF5 + i] < 0x80 && i < 48; i++) list.push(r[0x4EF5 + i].toString(16));
-  return { status: document.querySelector('#status').textContent, badge: document.querySelector('#mods-badge').textContent.trim(),
+  return { status: document.querySelector('#status').textContent, badge: (document.querySelector('#mods-badge')?.textContent.trim() ?? ''),
     pc: m.cpu.pc.toString(16), glove: r[0x9F], list: list.join(' '), flags: [0,1,2,3,4,5].map(i => r[0xBFC3 + i * 4].toString(16)).join(' '),
     orientDisabled: document.querySelector('#btn-orient').disabled, pending: !!a.orientRequest, fps: document.querySelector('#fps').textContent }; })()`);
 

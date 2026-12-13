@@ -53,7 +53,7 @@ await send('Page.navigate', { url });
 await delay(secs * 1000);
 const tower = () => evaluate(`(() => { const a = window.impossibleMission, m = a.machine, st = m.expansion;
   const r = m.bus.ram, row = st.top + ((r[0x28] - 0xB8) >> 3);
-  return { status: document.querySelector('#status').textContent, badge: document.querySelector('#mods-badge').textContent.trim(),
+  return { status: document.querySelector('#status').textContent, badge: (document.querySelector('#mods-badge')?.textContent.trim() ?? ''),
     rooms: st.rooms.length, top: st.top, row, shifts: st.shifts, exitOpen: st.world.exitOpen,
     expansionSwitch: document.querySelector('#opt-expansion').checked, rule: document.querySelector('#opt-exit-rule').value,
     fps: document.querySelector('#fps').textContent }; })()`);

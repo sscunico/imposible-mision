@@ -439,3 +439,16 @@ test('Corregir lo escrito: flechas izquierda/derecha, Inicio, Fin, Supr y Retroc
   settle(m, term);
   assert.ok(flat(term).includes('ELVIN NO RESPONDE'), 'Enter manda todo el renglón');
 });
+
+test('Pegar en la terminal: el texto entra de a un renglón (cada Enter espera la respuesta) y se saltea lo que no se puede mostrar', async () => {
+  const { m, term } = await terminalGame();
+  assert.ok(term.active);
+  const n = term.pasteText('print 1\r\nprint\t2\n/help');
+  assert.ok(n > 0);
+  for (let f = 0; f < 600 && (term.paste || term.out.length || term.waiting); f++) m.runFrame();
+  settle(m, term);
+  assert.ok(term.history.includes('PRINT 1'), JSON.stringify(term.history));
+  assert.ok(term.history.includes('PRINT 2'), 'el tab es un espacio');
+  assert.equal(term.input, '/HELP', 'lo último, sin Enter, queda escrito para seguir');
+  assert.equal(term.pasteText('\u{1F600}'), 0, 'un emoji no se puede mostrar: no entra nada');
+});

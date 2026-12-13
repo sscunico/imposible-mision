@@ -143,7 +143,7 @@ try {
     console.log(k, JSON.stringify(s), 'banda:', JSON.stringify(await crewState()));
   }
   console.log('dijeron:\n  ' + (await evaluate('window.__said')).join('\n  '));
-  console.log('encabezado:', await evaluate(`document.querySelector('#mods-badge').textContent.trim()`));
+  console.log('encabezado:', await evaluate(`(document.querySelector('#mods-badge')?.textContent.trim() ?? '')`));
   console.log('opción Tuerca y Nabla:', await evaluate(`document.querySelector('#opt-cast').checked`));
 } finally {
   console.log('consola:', logs.length ? logs.join(' | ') : '(sin mensajes)');

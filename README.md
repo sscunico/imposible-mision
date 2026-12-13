@@ -32,7 +32,8 @@ también arma uno nuevo, como en el original.
 `Pausa` pausa, `F9` = Orientar piezas.
 
 **En el celular:** controles táctiles (`src/ui/touch.js`, no son del original): una cruz de 8 direcciones a la
-izquierda y el botón de fuego a la derecha, con botones chicos para hablar (H), el mapa del truco (M) y la pausa. No tapan la imagen: acostado van en los costados
+izquierda y el botón de fuego a la derecha, con botones chicos para hablar (H) y el mapa del truco (M) (la pausa está en la barra). Parado, van un 20% del alto más
+arriba del borde, para que no los tape la barra del navegador. No tapan la imagen: acostado van en los costados
 que sobran (la pantalla del C64 es más angosta que la del celular) y parado, abajo; la pantalla se achica lo justo para
 dejarles lugar (los botones del emulador, acostado, en dos columnas). Salen solos en pantallas táctiles (`pointer:
 coarse`) y se muestran u ocultan con el botón de la barra. Multitáctil (se camina y se dispara a la vez), sin zoom ni
@@ -42,7 +43,8 @@ un golpecito de vibración. Mandan las mismas teclas que el teclado, así funcio
 **El teclado de la terminal (celular):** al entrar a una terminal, la cruz y el fuego dejan lugar a un teclado propio
 abajo, a todo el ancho (`TouchKeyboard`): los números, QWERTY con la Ñ, coma, punto y borrar; abajo `#+=` (los
 símbolos del BASIC: `" $ ( ) = + - * / : ; ? !` y más), las flechas para mover el cursor y repetir el comando anterior,
-ESPACIO, ENTER y **SALIR** (como Esc: vuelve al juego, también con un programa corriendo). No es el teclado del
+ESPACIO, **PEGAR** (lo que haya en el portapapeles), ENTER y **SALIR** (como Esc: vuelve al juego, también con un
+programa corriendo). En la PC se pega con Ctrl+V; lo pegado entra de a un renglón (así se puede pegar un programa BASIC). No es el teclado del
 celular, que no siempre sale solo y tapa media pantalla: este se le descuenta a la pantalla, así la terminal queda
 entera arriba (acostado, además, se esconden la barra de arriba y los botones del emulador). Al salir vuelven la cruz y
 el fuego.

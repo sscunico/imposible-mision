@@ -140,7 +140,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
   }
   const t = {
     active: false, cells: Array.from({ length: ROWS }, () => Array(COLS).fill(' ')), x: 0, y: 0,
-    out: [], speed: FAST, input: '', history: [], hist: -1, typeahead: '', waiting: null, pending: null, busy: null,
+    out: [], speed: FAST, input: '', history: [], hist: -1, typeahead: '', paste: '', waiting: null, pending: null, busy: null,
     fire: false, joy: 0, verdict: null, lent: null, frame: 0, opened: 0, request: 0, siesta: null, zframe: 0,
     ai: { state: ai ? 'checking' : 'off', model: null, reason: null, why: ai ? null : 'sin-pagina', session: null },
     flags,
@@ -585,6 +585,21 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     }
     return false;
   };
+  // Pegar (Ctrl+V, o PEGAR en el teclado del celular): el texto entra como si se tipeara, de a un renglón: cada Enter
+  // espera a que la terminal termine de contestar antes de seguir (así se puede pegar un programa BASIC entero). Lo que
+  // la terminal no puede mostrar se saltea; los tabs son espacios.
+  const MAX_PASTE = 8000;
+  t.pasteText = text => {
+    if (!t.active || typeof text !== 'string') return 0;
+    let clean = '';
+    for (const raw of text.replace(/\r\n?/g, '\n').replace(/\t/g, ' ')) {
+      const ch = raw === '\n' ? raw : raw.toUpperCase();
+      if (ch === '\n' || canShow(ch)) clean += ch;
+    }
+    clean = clean.slice(0, Math.max(0, MAX_PASTE - t.paste.length));
+    t.paste += clean;
+    return clean.length;
+  };
   // Para pruebas y herramientas: escribe un texto como si se tipeara (\n = Enter).
   t.type = text => { for (const ch of text) feed(ch === '\n' ? '\n' : ch.toUpperCase()); };
 
@@ -609,6 +624,13 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
       const s = t.typeahead;
       t.typeahead = '';
       for (const ch of s) feed(ch);
+    }
+    // Lo pegado: hasta el próximo Enter (incluido), y el resto cuando la terminal vuelva a estar libre.
+    if (idle() && !t.typeahead && t.paste) {
+      const end = t.paste.indexOf('\n');
+      const line = end < 0 ? t.paste : t.paste.slice(0, end + 1);
+      t.paste = t.paste.slice(line.length);
+      for (const ch of line) feed(ch);
     }
   }
 
@@ -683,7 +705,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
   function open() {
     t.active = true;
     const opened = ++t.opened;
-    t.out = []; t.input = ''; t.typeahead = ''; t.pending = null; t.busy = null; t.fire = false; t.joy = 0; t.lent = null;
+    t.out = []; t.input = ''; t.typeahead = ''; t.paste = ''; t.pending = null; t.busy = null; t.fire = false; t.joy = 0; t.lent = null;
     t.caret = 0; t.inputAt = null;
     t.hist = -1; t.waiting = 'boot';
     t.ink = t.border = t.paper = null; t.rvs = false; t.basicInput = false;
@@ -713,7 +735,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     t.active = false;
     basic.halt();                      // un programa BASIC que estaba corriendo se corta (CONT lo sigue)
     t.basicInput = false;
-    t.fire = false; t.joy = 0; t.pending = null; t.busy = null; t.waiting = null; t.out = [];
+    t.fire = false; t.joy = 0; t.pending = null; t.busy = null; t.waiting = null; t.out = []; t.paste = '';
     m.joy2 = 0;
     if (ai && t.ai.session) ai.end(t.ai.session);
     t.ai.session = null;

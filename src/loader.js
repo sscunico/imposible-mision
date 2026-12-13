@@ -24,12 +24,28 @@ if (canvas) {
   raf = requestAnimationFrame(loop);
   const onResize = () => fitScreen(renderer);
   window.addEventListener('resize', onResize);
-  window.impossibleMissionBoot = {
+  // Play (o Enter) mientras todavía baja el juego: el botón se vuelve una ruedita que gira y el juego arranca solo
+  // apenas termina de cargar (src/main.js mira wantStart).
+  const play = document.getElementById('btn-play');
+  const want = e => {
+    if (boot.handedOffAt) return;
+    if (e.type === 'keydown' && e.code !== 'Enter' && e.code !== 'NumpadEnter') return;
+    boot.wantStart = true;
+    play?.classList.add('is-loading');
+    play?.setAttribute('aria-label', 'Cargando el juego…');
+    const status = document.getElementById('status');
+    if (status) status.textContent = 'Cargando el juego… arranca solo apenas termine.';
+  };
+  play?.addEventListener('click', want);
+  window.addEventListener('keydown', want);
+  const boot = window.impossibleMissionBoot = {
     renderer, intro, sizedAt: performance.now(), firstSize: size && { w: size.cssW, h: size.cssH },
     // La interfaz ya cargó: sigue ella con las rayas, en su propio bucle.
     handOff() {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onResize);
+      play?.removeEventListener('click', want);
+      window.removeEventListener('keydown', want);
       intro.markReady(performance.now());
       this.handedOffAt = performance.now();
       return { renderer, intro };

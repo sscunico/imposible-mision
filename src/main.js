@@ -127,7 +127,8 @@ class App {
   init() {
     // La pantalla ya la armó build/loader.js (src/loader.js) antes de que cargara esto: con su tamaño final y las rayas
     // de carga andando. Acá se sigue con las dos; si el cargador no estaba, se arman ahora.
-    const boot = window.impossibleMissionBoot?.handOff?.();
+    const loader = window.impossibleMissionBoot;
+    const boot = loader?.handOff?.();
     this.renderer = boot?.renderer || new CanvasRenderer($('#screen')[0]);
     this.intro = boot?.intro || this.newIntro();
     this.audio = new WebAudioOut();
@@ -138,6 +139,13 @@ class App {
     this.setupTouch();
     this.layout();
     $(window).on('resize', () => this.layout());
+    // Ctrl+V (o pegar del menú del navegador) con una terminal abierta: el texto entra en la terminal.
+    $(document).on('paste', e => {
+      const term = this.mods?.terminal, field = e.target;
+      if (!term?.active || (field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName))) return;
+      const text = e.originalEvent?.clipboardData?.getData('text');
+      if (text) { e.preventDefault(); term.pasteText(text); }
+    });
     // El espacio de la pantalla cambia también al girar el celular, al abrir el menú plegable o al cambiar la barra.
     if (window.ResizeObserver) new ResizeObserver(() => this.layout()).observe($('.stage')[0]);
     $(document).on('fullscreenchange', () => { this.layout(); this.updateButtons(); });
@@ -148,6 +156,28 @@ class App {
     $(window).one('pointerdown keydown', () => { if (!this.machine) this.audio.start().catch(() => {}); });
     // index.html?autostart arranca sin esperar las rayas (el sonido se habilita con la primera interacción).
     if (/[?&#]autostart\b/.test(location.search + location.hash)) this.start();
+    // Se tocó play (o Enter) mientras cargaba: arranca ya (el botón seguía girando).
+    else if (loader?.wantStart) this.playNow();
+  }
+
+  // PEGAR del teclado del celular: lee el portapapeles (el navegador puede pedir permiso; sin HTTPS no se puede).
+  async pasteFromClipboard() {
+    const term = this.mods?.terminal;
+    if (!term?.active) return;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!term.pasteText(text)) this.setStatus('No hay texto para pegar en el portapapeles.');
+    } catch {
+      this.setStatus('El navegador no dejó leer el portapapeles (hace falta permiso, y que la página sea HTTPS).');
+    }
+  }
+
+  // El botón de play: mientras arranca la partida (unos instantes) se vuelve una ruedita que gira; después se va.
+  playNow() {
+    if (this.machine) return;
+    $('#btn-play').addClass('is-loading').attr('aria-label', 'Cargando el juego…');
+    this.audio.start().catch(() => {});   // (dentro del toque: Safari sólo deja habilitar el sonido acá)
+    requestAnimationFrame(() => requestAnimationFrame(() => { this.start(); this.focusScreen(); }));
   }
 
   // Rayas de carga nuevas (si el cargador no estaba, o al volver a prender la opción antes de empezar).
@@ -217,9 +247,9 @@ class App {
 
   bindUi() {
     const after = fn => async e => { this.hideTooltips(); await fn(e); this.focusScreen(); };
-    $('#btn-start').on('click', after(() => this.start()));
+    $('#btn-start').on('click', () => { this.hideTooltips(); this.playNow(); });
     // El botón de "play" en el medio de la pantalla: el juego no arranca solo, empieza con él.
-    $('#btn-play').on('click', () => { this.start(); this.focusScreen(); });
+    $('#btn-play').on('click', () => this.playNow());
     $('#btn-pause').on('click', after(() => this.togglePause()));
     $('#btn-reset').on('click', after(() => this.boot()));
     $('#btn-restore').on('click', after(() => this.machine?.pressRestore()));
@@ -331,6 +361,7 @@ class App {
     const started = !!this.machine;
     $('#btn-start').prop('disabled', started);
     $('#btn-play').toggleClass('d-none', started);
+    if (started) $('#btn-play').removeClass('is-loading').attr('aria-label', 'Jugar');
     $('#btn-pause').prop('disabled', !started);
     $('#btn-reset').prop('disabled', !started);
     $('#btn-restore').prop('disabled', !started);
@@ -392,8 +423,7 @@ class App {
     if (!this.machine && (e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat
       && !e.target?.closest?.('button, a, [role="button"]')) {
       e.preventDefault();
-      this.start();
-      this.focusScreen();
+      this.playNow();
       return;
     }
     if (!this.machine || this.paused) return;
@@ -558,6 +588,7 @@ class App {
     if (this.orientUsed) parts.push('piezas orientadas con el botón');
     // En el menú va corto ("Modificado (N)"); la lista completa, en el tooltip del cartel.
     const badge = $('#mods-badge');
+    if (!badge.length) return;           // (el cartel ya no está en el menú)
     badge.toggleClass('d-none', !parts.length).find('.text').text(`Modificado (${parts.length})`);
     badge.attr('aria-label', 'Modificado: ' + parts.join(' · '));
     const tip = `<strong>Modificado</strong> (no es el juego original): ${parts.join(' · ')}. Se elige en Opciones y se aplica al reiniciar.`;
@@ -614,7 +645,7 @@ class App {
     const fake = (code, down) => ({ code, key: code, repeat: false, target: document.body, preventDefault() {} });
     this.touch = new TouchControls(root, {
       press: (action, down) => {
-        if (!this.machine && down && action === 'fire') { this.start(); return; }
+        if (!this.machine && down && action === 'fire') { this.playNow(); return; }
         const code = codeOf(action);
         if (down) this.onKeyDown(fake(code, true)); else this.onKeyUp(fake(code, false));
       },
@@ -622,7 +653,11 @@ class App {
     });
     // El teclado de la terminal: cada tecla, a la terminal (SALIR = Esc).
     this.touchKeys = new TouchKeyboard(document.getElementById('touch-keyboard'), {
-      onKey: key => { const term = this.mods?.terminal; if (term?.active) term.key({ key }); },
+      onKey: key => {
+        const term = this.mods?.terminal;
+        if (!term?.active) return;
+        if (key === 'paste') this.pasteFromClipboard(); else term.key({ key });
+      },
     });
     window.addEventListener('blur', () => this.touch.releaseAll());
     const mq = window.matchMedia?.('(pointer: coarse)');

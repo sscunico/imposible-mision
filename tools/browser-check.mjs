@@ -50,7 +50,7 @@ await send('Page.navigate', { url });
 await delay(secs * 1000);
 const state = await evaluate(`(() => { const a = window.impossibleMission, m = a.machine, r = m.bus.ram;
   return { status: document.querySelector('#status').textContent, fps: document.querySelector('#fps').textContent,
-    badge: document.querySelector('#mods-badge').textContent.trim(), phase: m.bootPhase, rooms: [...r.slice(0xFFCC, 0xFFD4)].map(b => b.toString(16)).join(' '), clock: [0xD4,0xD3,0xD2].map(x => r[x].toString(16).padStart(2,'0')).join(':'),
+    badge: (document.querySelector('#mods-badge')?.textContent.trim() ?? ''), phase: m.bootPhase, rooms: [...r.slice(0xFFCC, 0xFFD4)].map(b => b.toString(16)).join(' '), clock: [0xD4,0xD3,0xD2].map(x => r[x].toString(16).padStart(2,'0')).join(':'),
     switches: ['#opt-no-robot-death','#opt-infinite-time','#opt-spanish-texts','#opt-spanish-speech'].map(s => document.querySelector(s).checked) }; })()`);
 console.log(JSON.stringify(state, null, 1));
 await shot('01-inicio.png');

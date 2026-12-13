@@ -141,7 +141,7 @@ export const KEYBOARD_LAYERS = {
 const DIGITS = '1234567890';
 
 export class TouchKeyboard {
-  // onKey(key): 'A', '1', ' ', 'Backspace', 'Enter', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp'.
+  // onKey(key): 'A', '1', ' ', 'Backspace', 'Enter', 'Escape', 'ArrowLeft', 'ArrowRight', 'ArrowUp' o 'paste' (PEGAR).
   constructor(root, { onKey }) {
     this.root = root;
     this.onKey = onKey;
@@ -176,6 +176,7 @@ export class TouchKeyboard {
       this.key(this.layer === 'abc' ? '#+=' : 'ABC', 'layer', 'tk-wide'),
       this.key('◄', 'ArrowLeft'), this.key('►', 'ArrowRight'), this.key('▲', 'ArrowUp'),
       this.key('ESPACIO', ' ', 'tk-space'),
+      this.key('PEGAR', 'paste', 'tk-wide'),
       this.key('ENTER', 'Enter', 'tk-wide tk-enter'),
       this.key('SALIR', 'Escape', 'tk-wide tk-exit'),
     );

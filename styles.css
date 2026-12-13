@@ -178,6 +178,20 @@ body.game-page {
   fill: rgba(40, 40, 120, 0.78);
 }
 
+/* Cargando (se tocó play y el juego todavía no arrancó): el triángulo se va y el borde del círculo gira. */
+.play-overlay.is-loading { cursor: progress; }
+.play-overlay.is-loading path { display: none; }
+.play-overlay.is-loading circle {
+  stroke-dasharray: 120 62;
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+.play-overlay.is-loading svg { animation: play-spin 0.9s linear infinite; }
+@keyframes play-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .play-overlay.is-loading svg { animation-duration: 2.4s; }
+}
+
 .play-overlay:focus-visible {
   outline: 3px solid var(--app-accent);
   outline-offset: 4px;
@@ -435,6 +449,8 @@ kbd,
   --tc-side: calc(var(--tc-pad) + 1.2rem);
   --tc-bottom: calc(var(--tc-pad) + 1.4rem);
   --tc-lift: 2.25rem;       /* cuánto más arriba del borde de abajo van la cruz, el fuego y el teclado de la terminal */
+  --tc-raise: 0px;          /* parado: además, la cruz y el fuego un 20% del alto más arriba, y el teclado un 5% */
+  --kb-raise: 0px;
 }
 
 .touch-controls { display: none; }
@@ -566,8 +582,9 @@ body.touch-on .touch-controls {
 
 /* Parado: abajo de la imagen (y de los botones del emulador). */
 @media (orientation: portrait) {
-  body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + var(--tc-lift) + env(safe-area-inset-bottom, 0px)); }
-  body.touch-on .tc-side { bottom: calc(0.5rem + var(--tc-lift) + env(safe-area-inset-bottom, 0px)); }
+  :root { --tc-raise: calc(var(--app-h, 100dvh) * 0.2); --kb-raise: calc(var(--app-h, 100dvh) * 0.05); }
+  body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + var(--tc-lift) + var(--tc-raise) + env(safe-area-inset-bottom, 0px)); }
+  body.touch-on .tc-side { bottom: calc(0.5rem + var(--tc-lift) + var(--tc-raise) + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* Celulares bajos acostados: todo un poco más chico, para que entre en el alto. */
@@ -615,7 +632,7 @@ body.touch-on.kb-on .touch-keyboard {
   position: absolute;
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
-  bottom: calc(var(--tc-lift) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tc-lift) + var(--kb-raise) + env(safe-area-inset-bottom, 0px));
   max-width: 46rem;
   margin: 0 auto;
   padding: 0.45rem 0.3rem;
@@ -627,7 +644,7 @@ body.touch-on.kb-on .touch-keyboard {
 body.touch-on.kb-on .stage {
   padding-left: 0;
   padding-right: 0;
-  padding-bottom: calc(var(--kb-h) + var(--tc-lift) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--kb-h) + var(--tc-lift) + var(--kb-raise) + env(safe-area-inset-bottom, 0px));
 }
 
 .tk-row { display: flex; gap: var(--kb-gap); justify-content: center; }

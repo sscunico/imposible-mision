@@ -336,7 +336,19 @@
     raf = requestAnimationFrame(loop);
     const onResize = () => fitScreen(renderer);
     window.addEventListener("resize", onResize);
-    window.impossibleMissionBoot = {
+    const play = document.getElementById("btn-play");
+    const want = (e) => {
+      if (boot.handedOffAt) return;
+      if (e.type === "keydown" && e.code !== "Enter" && e.code !== "NumpadEnter") return;
+      boot.wantStart = true;
+      play?.classList.add("is-loading");
+      play?.setAttribute("aria-label", "Cargando el juego…");
+      const status = document.getElementById("status");
+      if (status) status.textContent = "Cargando el juego… arranca solo apenas termine.";
+    };
+    play?.addEventListener("click", want);
+    window.addEventListener("keydown", want);
+    const boot = window.impossibleMissionBoot = {
       renderer,
       intro,
       sizedAt: performance.now(),
@@ -345,6 +357,8 @@
       handOff() {
         cancelAnimationFrame(raf);
         window.removeEventListener("resize", onResize);
+        play?.removeEventListener("click", want);
+        window.removeEventListener("keydown", want);
         intro.markReady(performance.now());
         this.handedOffAt = performance.now();
         return { renderer, intro };
