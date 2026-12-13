@@ -1,0 +1,83 @@
+// Compila la versión web: empaqueta src/main.js (con la imagen de arranque y la voz en castellano, que son JSON)
+// en build/app.js como script clásico (IIFE), para que index.html funcione abriéndolo directo desde el disco,
+// sin servidor. También copia jQuery y Bootstrap (versiones fijas de package.json) a vendor/.
+// Verifica que la imagen de arranque corresponda al D64 original (SHA-256).
+// Uso: npm run build
+
+import { build, version as esbuildVersion } from 'esbuild';
+import { mkdirSync, copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const r = p => resolve(root, p);
+const sha = b => createHash('sha256').update(b).digest('hex');
+const pkg = JSON.parse(readFileSync(r('package.json'), 'utf8'));
+const d64Sha = sha(readFileSync(r('original/impossible-mission.d64')));
+const EXPECTED_D64_SHA = '1dba6a468e1567a588e17a2cbb9085230fd579351369c0ad3e590bc5156719c6';
+if (d64Sha !== EXPECTED_D64_SHA) throw new Error('original/impossible-mission.d64 no es el disco original');
+const image = JSON.parse(readFileSync(r('src/data/entry-image.json'), 'utf8'));
+if (image.d64Sha256 !== d64Sha) throw new Error('src/data/entry-image.json no se generó desde este D64 (node tools/entry.mjs)');
+if (sha(Buffer.from(image.ram, 'base64')) !== image.ramSha256) throw new Error('la RAM de la imagen de arranque no coincide con su hash');
+
+mkdirSync(r('build'), { recursive: true });
+const result = await build({
+  entryPoints: [r('src/main.js')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  outfile: r('build/app.js'),
+  legalComments: 'none',
+  charset: 'utf8',
+  metafile: true,
+  banner: { js: `// Impossible Mission (C64) — build/app.js generado por tools/build-web.mjs. No editar: los fuentes están en src/.\n// Imagen de arranque derivada del D64 original (SHA-256 ${d64Sha}); RAM ${image.ramSha256}\n` +
+    '// Incluye simplex-noise 4.0.3 (MIT, Copyright (c) 2018 Jonas Wagner) y ZzFX 1.4.0 (MIT, Copyright (c) 2019 Frank Force):\n' +
+    '// los textos de las licencias están en LICENCIAS-TERCEROS.md.' },
+  logLevel: 'warning',
+});
+
+// build/loader.js: lo primero que corre en index.html (tamaño de la pantalla y rayas de carga, src/loader.js).
+await build({
+  entryPoints: [r('src/loader.js')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  outfile: r('build/loader.js'),
+  legalComments: 'none',
+  charset: 'utf8',
+  banner: { js: '// Impossible Mission (C64) — build/loader.js generado por tools/build-web.mjs desde src/loader.js. No editar.' },
+  logLevel: 'warning',
+});
+
+const vendor = [
+  ['node_modules/jquery/dist/jquery.min.js', 'vendor/jquery/jquery.min.js'],
+  ['node_modules/bootstrap/dist/css/bootstrap.min.css', 'vendor/bootstrap/bootstrap.min.css'],
+  ['node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', 'vendor/bootstrap/bootstrap.bundle.min.js'],
+];
+for (const [from, to] of vendor) {
+  mkdirSync(r(to.split('/').slice(0, -1).join('/')), { recursive: true });
+  copyFileSync(r(from), r(to));
+}
+
+const out = readFileSync(r('build/app.js'));
+const loaderOut = readFileSync(r('build/loader.js'));
+const info = {
+  builtAt: new Date().toISOString(),
+  esbuild: esbuildVersion,
+  jquery: pkg.dependencies.jquery,
+  bootstrap: pkg.dependencies.bootstrap,
+  d64Sha256: d64Sha,
+  entryRamSha256: image.ramSha256,
+  appJsBytes: out.length,
+  appJsSha256: sha(out),
+  loaderJsBytes: loaderOut.length,
+  loaderJsSha256: sha(loaderOut),
+  inputs: Object.keys(result.metafile.inputs).sort(),
+};
+writeFileSync(r('build/build-info.json'), JSON.stringify(info, null, 2));
+console.log(`build/app.js ${(out.length / 1024).toFixed(1)} KB · ${info.inputs.length} módulos · D64 ${d64Sha.slice(0, 12)}…`);
+console.log(`build/loader.js ${(loaderOut.length / 1024).toFixed(1)} KB (tamaño de la pantalla y rayas de carga)`);
+console.log('Abrí index.html (doble clic) o ejecutá "npm start" y entrá a http://127.0.0.1:8065/');

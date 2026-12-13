@@ -1,0 +1,2 @@
+build/app.js filter=lfs diff=lfs merge=lfs -text
+src/data/android-voice.json filter=lfs diff=lfs merge=lfs -text

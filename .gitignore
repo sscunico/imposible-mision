@@ -1,0 +1,6 @@
+node_modules/
+# La clave de la API de Anthropic (ver .env.example): nunca al repositorio.
+.env
+
+# Las copias de memoria del juego andando (1,1 GB): se regeneran con las herramientas de reverse-engineering.
+reverse-engineering/dumps/

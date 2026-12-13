@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cómo jugar · Impossible Mission · C64</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23121a33'/%3E%3Cpath d='M3 13V3h3l2 4 2-4h3v10h-2.5V7.5L8 11 5.5 7.5V13z' fill='%2375cec8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="help-page">
+  <nav class="navbar navbar-expand-md app-nav sticky-top" aria-label="Menú principal">
+    <div class="container-fluid px-3">
+      <a class="navbar-brand d-flex align-items-center gap-2 me-3" href="index.html" aria-label="Volver al juego">
+        <!-- Insignia propia al estilo C64 (no es el logo de Commodore) -->
+        <svg class="c64-badge" viewBox="0 0 48 28" aria-hidden="true">
+          <path d="M4 10c1-3 3-4 6-4h28c3 0 5 1 6 4l3 12c.5 2-.5 3-2.5 3h-41C1.5 25 .5 24 1 22z" fill="#cdbf9b"/>
+          <path d="M10 6h28c3 0 5 1 6 4H4c1-3 3-4 6-4z" fill="#e3d8bb"/>
+          <g fill="#4a3b2c">
+            <rect x="6.5" y="12" width="30.3" height="2" rx=".4"/>
+            <rect x="8" y="15.5" width="27.2" height="2" rx=".4"/>
+            <rect x="9.5" y="19" width="24.1" height="2" rx=".4"/>
+            <rect x="15" y="22.3" width="17" height="1.6" rx=".5"/>
+          </g>
+          <g fill="#d9822b"><rect x="39.2" y="12" width="3" height="1.6" rx=".4"/><rect x="39.6" y="14.6" width="3" height="1.6" rx=".4"/>
+            <rect x="40" y="17.2" width="3" height="1.6" rx=".4"/><rect x="40.4" y="19.8" width="3" height="1.6" rx=".4"/></g>
+          <circle cx="42" cy="8" r=".9" fill="#d9454a"/>
+        </svg>
+        <span class="brand">IMPOSSIBLE&nbsp;MISSION</span>
+        <span class="c64-chip">C64</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-menu"
+        aria-controls="main-menu" aria-expanded="false" aria-label="Abrir el menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="main-menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Jugar</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="como-jugar.html">Cómo jugar</a></li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="#objetivo">Objetivo</a></li>
+          <li class="nav-item"><a class="nav-link" href="#controles">Controles</a></li>
+          <li class="nav-item"><a class="nav-link" href="#terminales">Terminales</a></li>
+          <li class="nav-item"><a class="nav-link" href="#elvin">ELVIN</a></li>
+          <li class="nav-item"><a class="nav-link" href="#torre">Torre</a></li>
+          <li class="nav-item"><a class="nav-link" href="#centinela">Centinela</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tuerca-nabla">Tuerca, Nabla y la banda</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tarjetas-liberar">Tarjetas de liberar</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xxl py-4">
+    <h1 class="h3 mb-1">Cómo jugar</h1>
+    <p class="text-secondary mb-4">Impossible Mission (Commodore 64, Epyx, 1984), con las modificaciones de esta versión.
+      Las marcadas como opción vienen prendidas el castellano, la torre ampliada, Centinela, Tuerca, Nabla y la banda, y las terminales; <strong>apagados</strong> los trucos, las llaves y la charla: se prenden en
+      <a href="index.html">Opciones</a>, en "Modificaciones", y al cerrar el panel empieza una partida nueva con lo elegido.</p>
+
+    <div class="row row-cols-1 row-cols-lg-2 g-3">
+      <div class="col">
+        <section id="objetivo" class="card panel h-100">
+          <div class="card-header">Objetivo</div>
+          <div class="card-body small">
+            <p>Entrá a la fortaleza de Elvin Atombender y revisá los muebles de cada sala buscando piezas de rompecabezas.
+              Con las piezas se arman 9 tarjetas, y con las 9 sale la clave de 9 letras que abre la sala de control de
+              Elvin. Hay que lograrlo antes de que el reloj llegue a las 6:00 (empieza a las 12:00).</p>
+            <p class="mb-0">Cada muerte cuesta 10 minutos de reloj. Con la <strong>torre ampliada</strong> (opción), al
+              juntar todas las tarjetas aparece además una puerta de salida arriba de todo: cruzarla también termina la
+              misión.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="controles" class="card panel h-100">
+          <div class="card-header">Controles</div>
+          <div class="card-body small">
+            <ul class="keys mb-2">
+              <li>Al abrir la página se ven las rayas de carga de un C64 con casete y, en el medio de la pantalla, el botón de
+                "play" (▶): el juego empieza cuando lo apretás (o con <kbd>Enter</kbd>, o el botón Iniciar).</li>
+              <li><kbd>←</kbd> <kbd>→</kbd> caminar · <kbd>Ctrl</kbd> o <kbd>Espacio</kbd> salto mortal</li>
+              <li><kbd>↑</kbd> frente a un mueble: revisarlo (mantenelo hasta que se vacíe la barra)</li>
+              <li><kbd>↑</kbd> frente a una terminal: usarla</li>
+              <li><kbd>↑</kbd> <kbd>↓</kbd> sobre una plataforma o en el ascensor: subir y bajar</li>
+              <li>Fuego en el ascensor o en un pasillo: la computadora de bolsillo</li>
+              <li><kbd>Re Pág</kbd> RESTORE (partida nueva) · <kbd>Esc</kbd> RUN/STOP (en una sala, rendirse: repone sus
+                plataformas) · <kbd>Pausa</kbd> pausa · <kbd>F9</kbd> orientar piezas</li>
+              <li><kbd>H</kbd> cerca de un personaje: charlar (con la opción); en el menú, <kbd>↑</kbd> <kbd>↓</kbd> y
+                <kbd>Enter</kbd>, o el número de la opción; <kbd>Esc</kbd> o <kbd>H</kbd> lo cierra</li>
+              <li><strong>En el celular:</strong> la cruz (izquierda) y <strong>FUEGO</strong> (derecha), al costado de la
+                imagen si está acostado o abajo si está parado, sin taparla. Los botones chicos: <strong>H</strong> hablar,
+                <strong>M</strong> el mapa del truco y pausa. Se muestran u ocultan con el botón del gamepad de la barra.</li>
+              <li><strong>En una terminal, en el celular:</strong> aparece un teclado abajo (números, letras con la Ñ y,
+                con <strong>#+=</strong>, los símbolos del BASIC), con <strong>ENTER</strong> y <strong>SALIR</strong>
+                para volver al juego. La terminal se achica para que el teclado no la tape.</li>
+            </ul>
+            <p class="mb-0 text-secondary">También funciona un gamepad. Las teclas del joystick se cambian en
+              <strong>Controles</strong> (menú de arriba del juego). Los botones al lado de la pantalla muestran qué hacen
+              al pasarles el mouse por encima.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card panel h-100">
+          <div class="card-header">Muebles, piezas y claves</div>
+          <div class="card-body small">
+            <p>En los muebles puede haber una <strong>pieza</strong>, una <strong>clave de siesta</strong> (un robot
+              durmiendo), una <strong>clave de reinicio</strong> (una plataforma con flecha) o nada; con la banda, también
+              una <strong>tarjeta de liberar</strong> (ver más abajo).</p>
+            <ul class="keys mb-2">
+              <li><strong>Computadora de bolsillo</strong>: el guante mueve las piezas a las ventanas para armar las
+                tarjetas; el teléfono pide ayuda (cuesta 2 minutos).</li>
+              <li><strong>Orientar piezas</strong> (botón o <kbd>F9</kbd>, no es del original): endereza todas las piezas
+                encontradas, sin costo de tiempo. Quedan con la marca roja del teléfono; los colores igual tienen que
+                coincidir. Desde una sala se aplica al volver al pasillo.</li>
+            </ul>
+            <p class="mb-0">Las claves de siesta y de reinicio se usan en las terminales de las salas.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="terminales" class="card panel h-100">
+          <div class="card-header">Terminales estilo Commodore 64 <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p>Al usar una terminal, la pantalla pasa a ser la de un Commodore 64 y se escriben comandos:</p>
+            <table class="table table-sm commands mb-2">
+              <tbody>
+                <tr><td>/HELP</td><td>la ayuda (también HELP, AYUDA o ?)</td></tr>
+                <tr><td>ESTADO</td><td>sala, robots, claves, piezas, reloj y salida</td></tr>
+                <tr><td>REINICIAR</td><td>vuelve las plataformas de la sala a su lugar</td></tr>
+                <tr><td>SIESTA</td><td>deja quietos a los robots unos 15 segundos (salen Z de cada uno)</td></tr>
+                <tr><td>LIBERAR</td><td>carga una tarjeta de liberar (LIBERAR PICO, LIBERAR TODOS); sin nombre, dice
+                  cuáles tenés (con la banda)</td></tr>
+                <tr><td>MENÚ · 1 2 3</td><td>el menú original de la terminal</td></tr>
+                <tr><td>HORA · LIMPIAR</td><td>el reloj de la misión · borra la pantalla</td></tr>
+                <tr><td>ELVIN</td><td>estado de la conexión con la IA</td></tr>
+                <tr><td>SALIR (o Esc)</td><td>cierra la sesión</td></tr>
+                <tr><td>← → Inicio Fin</td><td>mueven el cursor para corregir lo escrito; Retroceso borra lo de antes del cursor y Supr lo de debajo; ↑ ↓ repiten lo escrito antes</td></tr>
+                <tr><td>PRINT 2+2</td><td>BASIC del Commodore 64: se ejecuta en el momento</td></tr>
+                <tr><td>10 PRINT "HOLA"<br>20 GOTO 10<br>RUN</td><td>un programa en BASIC (LIST lo muestra, NEW lo borra);
+                  <kbd>Ctrl</kbd>+<kbd>C</kbd> lo corta y <kbd>Esc</kbd> sale de la terminal</td></tr>
+                <tr><td>POKE 53280,0</td><td>el borde negro (53281: el fondo, 646: las letras; también CHR$(28) rojo,
+                  CHR$(158) amarillo, CHR$(147) borra)</td></tr>
+              </tbody>
+            </table>
+            <p class="mb-2">Reiniciar y siesta gastan una clave, como en el original, salvo con la opción <strong>terminales
+              sin clave</strong> (un truco: apagado de entrada). Con la siesta, Centinela se apaga y se cae hasta una repisa, y se
+              duermen Nabla y los diablitos que todavía son leales. Lo que no es un comando
+              se lo pregunta a ELVIN.</p>
+            <div class="c64-sample" aria-label="Ejemplo de la pantalla de una terminal">
+**** SISTEMA DE SEGURIDAD DE ELVIN ****
+
+ PUESTO DE CONTROL 28
+ CONECTADO A ELVIN (CLAUDE OPUS 5.5)
+
+LISTO.
+SIESTA</div>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="elvin" class="card panel h-100">
+          <div class="card-header">ELVIN, la IA de las terminales <span class="text-warning fw-normal">(opcional)</span></div>
+          <div class="card-body small">
+            <p>ELVIN es la computadora central de la fortaleza: contesta lo que escribís en una terminal (en castellano,
+              con el estado de tu partida) y puede hacer las acciones de la terminal si se las pedís con tus palabras
+              ("dormí a los robots", "me voy"). Es Claude, de Anthropic, y corre por el servidor local del juego.</p>
+            <p class="mb-1"><strong>Para conectarlo:</strong></p>
+            <ol class="mb-2">
+              <li>Copiá <code>.env.example</code> como <code>.env</code> en la carpeta del juego y escribí tu clave:
+                <code>ANTHROPIC_API_KEY=tu-clave</code>.</li>
+              <li>Corré <code>npm start</code> y entrá a <code>http://127.0.0.1:8065/</code>.</li>
+            </ol>
+            <p class="mb-0 text-secondary">La terminal dice "CONECTADO A ELVIN" o qué falta; las Opciones del juego muestran
+              lo mismo. La clave queda en tu PC (el servidor la usa y nunca la manda a la página) y cada pregunta se cobra
+              en tu cuenta de la API. Sin ELVIN, las terminales funcionan igual con sus comandos.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="torre" class="card panel h-100">
+          <div class="card-header">Torre ampliada <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p>82 salas (50 nuevas) en una torre de 16 pisos que se arma al azar en cada partida; se empieza abajo de todo.
+              El mapa del ascensor muestra 6 pisos y se desplaza cuando el ascensor sube o baja.</p>
+            <p class="mb-0">Según la opción, al armar las 9 tarjetas o al encontrar las 36 piezas aparece una
+              <strong>puerta de salida en el piso de arriba de todo</strong>: subí hasta ahí y cruzala. Con la opción más
+              fácil, la puerta está abierta desde el principio. Si quedás encerrado en una sala, <kbd>Esc</kbd>
+              (rendirse) repone sus plataformas.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="centinela" class="card panel h-100">
+          <div class="card-header">Centinela, el androide de la banda azul <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p>En algunas salas de la torre (otras en cada partida) te vigila Centinela: aparece en una esquina, te sigue, no te hace nada y
+              comenta todo lo que hacés, con voz y subtítulo abajo de la pantalla. Lo ve todo: se acuerda de lo que
+              juntaste, de dónde te moriste y de cuántas veces.</p>
+            <p class="mb-0">Tiene ánimo: se enoja si vas ganando, se asusta cerca de la salida, se ríe cuando te morís y se
+              pone contento si te va mal; eso cambia lo que dice, su voz (pausas, ritmo, gritos y susurros) y lo que hace
+              con los brazos. Con una siesta se apaga: deja de volar, se cae y rebota en una repisa, no habla y a veces
+              ronca. Cuando se despierta queda enojado un rato (más con cada siesta) y no se olvida. También se da cuenta
+              de las ayudas que tenés activadas (robots que no matan, tiempo infinito...) y se burla. Sabe qué mueble estás revisando ("¡Dejá ese inodoro!"), les grita a los robots que te disparen, te ruega que no uses la terminal si ya lo dormiste ("¡Perdón, perdón, los amo!") y te amenaza si te vas. Mientras revisás un mueble, sigue hablando de ese mueble y después comenta qué encontraste. Enojado le sale humo por las orejas (furioso, también chispas) y cada tanto hace una rabieta: da un pisotón en el aire, con vapor, insultos de historieta ("#@$%!") y polvo, y se sacude con los puños en alto; contento, da saltitos y le salen claves de sol.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="tuerca-nabla" class="card panel h-100">
+          <div class="card-header">Tuerca, Nabla y la banda <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p><strong>Tuerca</strong> es un androide chiquito y miedoso, con cabeza de tuerca y una lucecita en la antena. No
+              vuela: camina por las plataformas y salta entre ellas. Le tiene terror a Centinela y a Nabla: se esconde detrás de
+              un mueble (que lo tapa sólo donde tiene dibujo) y se asoma saltando por arriba o por un costado. Pero está de tu
+              lado: te dice en voz baja qué mueble tiene una pieza o una clave, cuáles están vacíos, por qué puerta salir y te
+              avisa de los robots y de los disparos de Nabla. Si el mueble está lejos, te lleva ("¡Vení, vení! ¡Seguime!") y te lo
+              señala con una manito chiquita que flota en el aire (sin brazo) y con todo el cuerpo: primero lo mira, toma envión, la mano
+              sale, se pasa un poquito y vuelve, y se inclina hacia el mueble, con una estrellita arriba. Si revisás ese mueble antes (y desaparece), ya no está: nadie te lo muestra ni habla de él. Si Centinela le ordena atacarte, hace como que ataca. Si lo
+              lastiman, titila y se desintegra como vos cuando te toca un robot, se rearma, se marea y llora.</p>
+            <p class="mb-0"><strong>Nabla</strong> es un triángulo negro con un ojo rojo que te sigue con la mirada. Flota
+              despacio, habla poco ("Intruso.", "Alejate.") y no retrocede nunca. Te dispara: antes avisa (un "!" arriba, el ojo que
+              se carga y una mira roja de puntos); si te movés a tiempo, lo esquivás. Si ve a Tuerca ayudándote, le dispara a él.
+              Se acerca a los robots para cambiarles el programa con un rayo (los vuelve cazadores o tiradores), y a veces
+              reprograma a Centinela, que queda un rato amable con vos. Con la siesta de la terminal se duerme (Tuerca y Pico no, y
+              Tuerca aprovecha para charlar). Es el segundo de Elvin y el más inteligente de todos: Centinela le dice "señor Nabla" y le obedece.</p>
+            <p class="mt-2 mb-0"><strong>Dónde están.</strong> Todos (Centinela, Tuerca, Nabla y la banda) se reparten al azar
+              en cada partida, espaciados: en casi la mitad de las salas no hay nadie y en las otras casi siempre hay uno solo.</p>
+            <p class="mt-2 mb-0"><strong>Te recuerdan.</strong> Al empezar la partida ninguno de los tres te conoce: Centinela te
+              escanea, Nabla te registra con su mira roja y Tuerca se sorprende ("¿Un humano?"). En las salas siguientes te
+              reconocen y se acuerdan de lo que te vieron hacer (qué revisaste, si te moriste, si esquivaste el rayo). Saben
+              qué es cada mueble, de qué color es y para qué sirve, y distinguen a los robots por lo que hacen: Tuerca te avisa
+              cuál caza, cuál dispara y cuál sólo patrulla. Mientras revisás un mueble, los robots siguen moviéndose, como en el
+              juego original, y ellos también. Se acuerdan de qué tenía cada mueble: si revisás otra vez uno, te dicen lo que
+              tenía, y si falta algo que no te vieron llevar, lo descubren.</p>
+            <p class="mt-2 mb-0"><strong>La banda.</strong> <strong>Pico</strong> es un loro robótico que vuela y se posa en los
+              muebles: si te ve cerca y en su plataforma, grita "¡Intruso!" y vuela al hombro del jefe a delatarte (Centinela te
+              enfrenta; Nabla manda un robot a cazarte). Si el jefe no está, sale volando por la puerta más cercana y a los 15
+              segundos vuelve con Centinela, que aparece teletransportado con el loro en el hombro: si te vas antes, te salvás (por
+              ahora). Canta, dice pocas palabras y repite todo; cuando come, duerme o se baña en una bañera no ve nada: ése es tu
+              momento. Si Centinela, furioso, se la agarra con él, le baja la lealtad: deja de buchonearte y después se pasa de
+              tu lado; cuando no lo vigila ningún jefe, te muestra los muebles que tienen algo ("¡Acá! ¡Acá!"), te avisa de
+              los robots y anda arriba de la cabeza de Tuerca. Si a Centinela le agarran rabietas con él en el hombro, se
+              marea y se escapa: sale de la pantalla, se va a otro lado o se refugia en la cabeza de Tuerca. <strong>Chaveta</strong> es un diablito chupamedias, chiquito, histriónico y malvado (cola con punta de flecha
+              y una risa malvada a carcajadas): se esconde detrás de los muebles, sólo ve su plataforma y, si
+              llegás a ella, sale de golpe ("¡Ajá!") y corre a buchonearte; si no hay jefe en la sala, corre a una terminal y llama
+              a Centinela, que llega en 10 segundos. También buchonea a Tuerca si lo ve ayudándote, y les hace favores a los jefes
+              (vigila un mueble, te sigue).</p>
+            <p class="mt-2 mb-0"><strong>La pandilla.</strong> Cada uno tiene su lealtad: los golpes de los jefes (Centinela
+              furioso, Nabla muy enojado) se la bajan, y con la lealtad baja, cuando ningún jefe los vigila, te ayudan. Si
+              Centinela ve que alguno no colabora, va a una terminal y llama a Nabla, que llega en 10 segundos a castigarlo.
+              Si les saltás por arriba, agachan la cabeza; si estaban enojados, te hacen un gesto de enojo. Si charlan
+              demasiado, Centinela los calla a gritos (y les baja la lealtad). La siesta de la terminal es una orden: se
+              duermen los leales (cierran los ojos y cabecean); los que perdieron la lealtad siguen despiertos y lo dicen. Y
+              el que pierde toda la lealtad se rebela: desarma los robots y ataca a Nabla, como los liberados.</p>
+            <p class="mt-2 mb-0"><strong>La barra de Bulón.</strong> Cinco diablitos con sombrero, todos juntos en una sola sala y
+              sueltos en otras: Bulón (el que manda, de galera), Clavija (la estratega, de moño), Remache (el pesado, de gorra),
+              Tornillo (el payaso, con hélice) y Perno (el tímido, de bombín). Están de guardia, separados y escondidos
+              detrás de los muebles, pero se buscan para charlar: charlando, no vigilan (y si Centinela o Nabla los ven,
+              los retan). Si te ven, se enojan, uno corre a avisarle al jefe y los demás se ponen a salvo (abajo del jefe,
+              detrás de un mueble o lejos) y te insultan desde ahí; si te acercás, se escapan. Le hacen bullying a Tuerca
+              (si te acercás, se van). Clavija coquetea con todos y los convence, hasta a Centinela. Remache y Pico se
+              odian... pero se preocupan el uno por el otro.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="tarjetas-liberar" class="card panel h-100">
+          <div class="card-header">Tarjetas de liberar <span class="text-warning fw-normal">(con la banda)</span></div>
+          <div class="card-body small">
+            <p class="d-flex flex-wrap gap-2 mb-2" aria-label="Tres tarjetas de liberar: Tuerca, Pico y Bulón">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAAcCAIAAACh5QvnAAAAsUlEQVR42u2XwRGAMAgEKYea7L8PffhxJpLAAYaoGV/KkPXg0NBeeNEb4Jg35s2z05nhelWBa8k0Ccm0gZNseNMAJ72uVUUpHofrk5n4NHC3AQST6fmGcFIe0nRJSxMCB7r1YTgpYGZZvcp1eiUEDnFrRx69cnr5bWUNGSWJcJ5v4qrKDR9N6zlrQRLdmg4njQPYrcFlDVSudM+lwGGG/fAQhn+vF4BLPBpqDPEfqquuAwTqDv60DN+KAAAAAElFTkSuQmCC" alt="Tarjeta de Tuerca" width="156" height="84" class="card-art rounded-1" style="image-rendering: pixelated">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAAcCAIAAACh5QvnAAAAwklEQVR42u3XUQqAIBAEUI/jmbr/PeojCLF0Z2dHK1BCokxfaqul/cMp/R6X81adECnnrTpkPXfWVeZBGeJLXO2czLzoxrVeGie2CkdxHRnuQ3CPBRw4eohNXKsSH+7Kyyumj5imgp4D26YLhObcPRBO7TkkREV67rVQYn7pZm0DQ8lYHBJHOr6BuM5jEZx5y8b1n6Fx3k1KCsqm4lQy/bAKZWKc2Sq33otx4H44Er1JHL5Zn43TLhLDl6/137pw8nQAPoVLbFbQhfcAAAAASUVORK5CYII=" alt="Tarjeta de Pico" width="156" height="84" class="card-art rounded-1" style="image-rendering: pixelated">
+              <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAAcCAIAAACh5QvnAAAAz0lEQVR42uWXSxKAIAxDexzO5P3voVs/kLYhCI6MOwo8EyjF9oWbfRWulA182ZWIGRw4gNhJFpnkDbjqkMg8b9jaiu+FI7o4uGqApdTiVHThWjMY52nKWe50X+DO4wnN8B7AcK0Aq4qc9RQvL1CO3nC0MO7BMjcnYSvxwp2/h+BaLj+7JsCtq1z/hgORArj4XU6UIQxcPKcEM4gYLlIyxDOI0lbXNc53MVxVodStOhzulse5GlOWSoT340A4VRknhtNWmsqn4YhK+H+P6untAAlsgSii9J9hAAAAAElFTkSuQmCC" alt="Tarjeta de Bulón" width="156" height="84" class="card-art rounded-1" style="image-rendering: pixelated">
+            </p>
+            <p>Hay nueve, una por personaje (Centinela, Tuerca, Pico, Chaveta y los cinco de la barra), escondidas en
+              muebles vacíos de nueve salas de la torre. Al revisar el mueble sale el cartel con el dibujo de la tarjeta:
+              el personaje y un candado abierto.</p>
+            <p>En una terminal, <strong>LIBERAR</strong> y el nombre (o <strong>LIBERAR TODOS</strong>) la carga: ese
+              personaje queda libre, ya no obedece a Nabla (ni la orden de dormir la siesta) y te ayuda y te defiende,
+              aunque lo vigilen. Sin la terminal de comandos, las tarjetas se cargan solas al usar una terminal.</p>
+            <p class="mb-0">Los liberados, y los que perdieron toda la lealtad, <strong>desarman los robots</strong>: avisan
+              ("¡Voy a desarmar los robots!"), los frenan y los desarman con chispas: le asoman los cables y le saltan los
+              tornillos, y el robot queda desarmado en el piso, sin funcionar (también cuando volvés a la sala). Queda la
+              cabeza, el cuerpo y la pata, unidos por cables de colores. Centinela le da un golpe con todo el cuerpo y le
+              arranca la cabeza. Sin robots, <strong>atacan a Nabla</strong>: le tiran tuercas, Pico lo picotea y Centinela le da
+              su golpe; cada golpe lo aturde y con tres se apaga un rato. Si Nabla te apunta, el que esté más cerca le
+              corta el disparo con una tuerca. Centinela liberado queda contento, con la banda verde, y
+              ya no les ordena nada a los robots.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="llaves" class="card panel h-100">
+          <div class="card-header">Las tres llaves y la puerta de Elvin <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p>Hay una llave <strong class="text-danger">roja</strong>, una <strong class="text-success">verde</strong> y una
+              <strong class="text-info">azul</strong>, escondidas en muebles vacíos de tres salas distintas de la torre (otras
+              en cada partida). Al revisar el mueble sale el cartel con el dibujo de la llave, pintada de su color. Arriba a
+              la derecha de la sala, tres llavecitas muestran cuáles tenés.</p>
+            <p>En alguna sala de la torre (nunca en los dos pisos de abajo) está <strong>la puerta de Elvin</strong>: una
+              puerta doble de metal con tres cerraduras de colores y una lamparita. Parado enfrente, <kbd>↑</kbd> (como para
+              revisar un mueble) mete las llaves que tenés, de a una. Si faltan, la lamparita titila y dice cuáles
+              ("FALTAN 2: VERDE Y AZUL"). Con las tres, la lamparita se pone verde, las hojas se corren, los robots se
+              quedan quietos y <strong>termina la misión</strong>: "MISIÓN CUMPLIDA".</p>
+            <p class="mb-0">Tuerca sabe dónde están: te señala el mueble que tiene una llave o te dice para qué lado queda
+              la próxima (y, con las tres, la puerta). En una terminal de comandos, <strong>LLAVES</strong> dice cuáles
+              tenés, cuáles faltan y en qué piso está la puerta.</p>
+            <p class="mb-0 mt-2"><strong>Truco de las llaves</strong> (en Opciones, apagado de entrada): empezás con las
+              tres llaves juntas y, con <kbd>M</kbd> (o el botón <strong>Mapa</strong>, o el botón Select del gamepad), aparece o
+              desaparece el mapa de toda la torre (los 16 pisos) con la sala de la puerta titilando en amarillo y rojo y un
+              punto blanco donde estás vos. Empieza oculto, para que no tape la pantalla. El mapa del ascensor muestra
+              todas las salas.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section id="charla" class="card panel h-100">
+          <div class="card-header">Charlar con los personajes <span class="text-warning fw-normal">(opción)</span></div>
+          <div class="card-body small">
+            <p>Cerca de Centinela, Tuerca, Nabla, Pico, Chaveta o alguno de la barra, arriba de su cabeza aparece un
+              globito: con <kbd>H</kbd> (o el botón <strong>Hablar</strong>, o los botones 5 y 6 del gamepad) se abre un menú
+              con lo que le podés decir (el juego se para mientras elegís). Tu frase sale en el subtítulo ("AGENTE: ...")
+              y el otro contesta con su voz; la charla sigue hasta que te despedís o te movés.</p>
+            <p>Lo que decís tiene consecuencias:</p>
+            <ul class="keys mb-2">
+              <li><strong>Tuerca</strong> te da pistas de las llaves y de la puerta (si un jefe lo ve, se mete en problemas).</li>
+              <li><strong>Centinela</strong> cambia de humor con los halagos y las provocaciones; contento, a veces se le
+                escapa dónde está la puerta.</li>
+              <li><strong>Nabla</strong> puede aceptar una tregua, o enojarse y atacarte. Y te toma examen.</li>
+              <li><strong>Pico</strong>, con una galletita, promete no avisarle al jefe por un rato. A
+                <strong>Chaveta</strong> le podés pedir que no te buchonee (el leal sale corriendo a hacerlo) y un "¡Bu!" lo
+                desmaya.</li>
+              <li>Tratarlos bien los acerca a vos (la lealtad a Elvin baja); delante de un jefe, el que ya no es leal no
+                puede charlar ("¡Shh! ¡Nos miran!").</li>
+            </ul>
+            <p>Ellos también preguntan ("¿Somos amigos?", "¿Cuánto es siete por ocho?"): arriba de su cabeza
+              aparece "H: CONTESTAR". Si no contestás a tiempo, se ofenden; la respuesta buena a Nabla te da una tregua y la
+              mala, un rayo.</p>
+            <ul class="keys mb-2">
+              <li><strong>"¿Cómo salgo de acá?"</strong> y <strong>"¿Dónde está...?"</strong> (una llave, la puerta de Elvin,
+                una pieza, una clave, una tarjeta, una terminal): sólo te ayuda el que ya no es leal a Elvin. El leal se
+                niega, el que duda te contesta cualquier cosa y Nabla nunca te dice nada.</li>
+              <li><strong>Centinela liberado</strong> se pasa a tu lado: ya no te ataca, te cuida y te ayuda como los demás.</li>
+              <li>Cada tanto alguno <strong>se te acerca</strong> para hablarte o pasarte un dato, o va a un mueble y te
+                llama para mostrártelo.</li>
+              <li><strong>"¿Por qué estás acá?"</strong>: cada vez te cuentan un poco más (no saben mucho). Si juntás
+                varias versiones de "la noche del rayo", quizás Nabla te cuente lo que sabe.</li>
+            </ul>
+            <p class="mb-0">El menú muestra hasta ocho temas: primero lo nuevo y después lo que todavía no hablaste.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card panel h-100">
+          <div class="card-header">Modificaciones</div>
+          <div class="card-body small">
+            <p>Nada de esto es del juego original; todo se elige en <a href="index.html">Opciones</a>:</p>
+            <ul class="keys mb-2">
+              <li>Los robots, sus rayos y las esferas no matan (sólo las caídas).</li>
+              <li>Tiempo infinito (el reloj no avanza).</li>
+              <li>Textos y voz en castellano: Elvin te da la bienvenida cada partida con otra frase, otro ánimo y otro tono.</li>
+              <li>Voces claras: Elvin y los personajes en alta definición, los personajes en estéreo (apagada, suenan como en el C64).</li>
+              <li>Torre ampliada, con la regla de la puerta de salida.</li>
+              <li>Centinela, el androide de la banda azul.</li>
+              <li>Tuerca y Nabla (con Centinela).</li>
+              <li>Terminales estilo Commodore 64 y terminales sin clave.</li>
+              <li>Las tres llaves de colores y la puerta de Elvin.</li>
+              <li>Charlar con los personajes.</li>
+            </ul>
+            <p class="mb-0 text-secondary">Para jugar el original: desactivá todo, reiniciá y no uses Orientar piezas.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <p class="text-center mt-4 mb-0"><a class="btn btn-primary" href="index.html">Volver al juego</a></p>
+  </main>
+
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+</body>
+</html>

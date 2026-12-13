@@ -1,0 +1,306 @@
+{
+ "note": "Salas nuevas de la torre ampliada (modificación, no son del juego original). Generado por tools/rooms/generate.mjs.",
+ "seed": 1984,
+ "rooms": [
+  {
+   "name": "32 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "A1",
+   "bytes": "AwEJD/HBEAXCEeHCEPXCCQLDBNHDAdbDCOLDDPLDBMHEAcbEIP8owUVPwUX/GDw6OgAOABgdABIa/x6GcQYOCgk/GAMAAAb/Eh8AAAb/BhIAAQb//xUKAv8JCgX/DgkL/wkbBv8ECAT/ChgT//8="
+  },
+  {
+   "name": "33 · Islas",
+   "style": "Islas",
+   "cls": "B1",
+   "bytes": "BwEIAvHBGg/CB+HCBuvCBvXCBgDDBtHDBtvDBuXDEcHEBsvEG//4w0VPwUX/GDzKOgAOAAYTABIcABgM//8KAQAHfhgIAAAGBv8SEgAABv8MHAAABv//AxgC/w8EEP8IAQP/FA4X/wIDDf8UFwv//w=="
+  },
+  {
+   "name": "34 · Escalera",
+   "style": "Escalera",
+   "cls": "D0",
+   "bytes": "BQ8ODvHBAPXBIX/CCuXCBO3CDF3DBGXDAtXDBN3DAOPDCmPECsHECM3EGf9PwUX/GDw6OgAOAAYa//8IBwIEHhgKAAAG/xICAAAGBv//AxMC/wMeAv8DFxb/Aw4Q/wQGD/8DEAn//w=="
+  },
+  {
+   "name": "35 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "B1",
+   "bytes": "AwEJD/HBA/jBHuHCA+jCAu7CEQPDA9HDCd7DBujDB/PDA8HECc7EBtjEDv/4w0VPwUX/GDzKOgAOABgbAAYLAAwV//8GDgoJfhgVAAAG/wwgAAEG/wwFAAAG/xgLAAAGBv//AwEC/wgZDP8VJRD/FRAG/wkSCf8CGgP/CQ8S//8="
+  },
+  {
+   "name": "36 · Torre central",
+   "style": "Torre central",
+   "cls": "D0",
+   "bytes": "BQwCD/HBEwjCBxPCA+HCE/jCA/7CAQPDA9HDB9zDCOjDBPDDBsHEB8zECNjEDv9PwUX/GDw6OgAOAAwD//8DCgABHgwVAAIGBgb/GAkAAAb/BiAAAQb//wMNAv8VGQL/Cg4E/w4CB/8VDxD/CAID/w8NCP8VBQX/CSQS//8="
+  },
+  {
+   "name": "37 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "B0",
+   "bytes": "BQ8ODvHBCP3BCgvCC+HCAufCAu3CBPXCAvvCBAPDA9HDAtfDAt3DBOXDAuvDBPPDA8HEAsfECtXECuPEA/8owUUfxEX/GDw6ygAOAAYeABgM/wCQeQgHAgQ/EgQBAQb/EgoBAAb/GBIBAAb/EhgBAAb/GCABAAb//wMOAv8PDgL/AyQF/xUdAf8JDgb/Dx0S/wccFP//"
+  },
+  {
+   "name": "38 · Fosas",
+   "style": "Fosas",
+   "cls": "C1",
+   "bytes": "BQ8JD/HBGg/CB+HCDfLCCQDDBtHDBdrDBOLDBOrDDMHEBcrEBNLEBNrEDP/4w0X/GDzKygAOAAwUABIhAAYQ//8BDg4EfhgHAAAG/xgPAAAGBv8YFwAABv8MHAAABv//FSIC/wkhFv8QIQT/DgIN/wgBC/8DIQn//w=="
+  },
+  {
+   "name": "39 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "C0",
+   "bytes": "BQEOC/HBEwjCDuHCBerCCvjCAwDDBtHDBdrDAuDDC+/DB8HEBcrEAtDEFv8owUX/GDw6OgAOABgbAAYeABIU//8HCAYDfhgNAAAG/wwcAAEG/wwVAAAG/xgHAAAGBv//FSQC/w8gCP8JEgH/DxkQ/xYhE/8EJA///w=="
+  },
+  {
+   "name": "40 · Escalera",
+   "style": "Escalera",
+   "cls": "A0",
+   "bytes": "AwEODPHBAPXBHBXCAX/CCuXCBO3CDF3DA2TDA9XDA9zDAePDCmPEBm3EAMHEB8zEFeXEAf/4w0UfxEX/GDzKygAOAAwQ//8FBwoCHhgJAAAG/xICAAAGBv8YIgAABgYG//8DHQL/Ag4M/xQNCv8DFwX/BBoT/xAUBP//"
+  },
+  {
+   "name": "41 · Fosas",
+   "style": "Fosas",
+   "cls": "C1",
+   "bytes": "AwEODPHBHBHCBeHCDvPCCgHDBdHDBNnDBuPDBezDCsHEBMnEBtPEBdzECv/4w0X/GDzKygAOAAwCABIjAAYM//8FBwoCfhgGAAAG/xgQAAAGBv8YGQAABv8MHgAABv//AyQC/w4KA/8EFA//Fg0T/wgjB/8OARf/FRUS//8="
+  },
+  {
+   "name": "42 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "D1",
+   "bytes": "BwgKAvHBCf7BDA7CCOHCA+jCAu7CA/XCBf7CCNHDA9jDAt7DA+XDBe7DCMHEA8jECdXEEf8fxEX/AEQAyg4OABgYABIiAAwi//8JAQIHfhgFAQAG/wwLAQEG/xgSAQAG/wwbAQEG//8VFwL/CSEC/w8fCf8JHxL/FAEX/w4kC/8HART/DiEA//8="
+  },
+  {
+   "name": "43 · Islas",
+   "style": "Islas",
+   "cls": "C0",
+   "bytes": "BQEOD/HBJeHCGgDDBtHDBtvDBuXDBu/DB8HEBsvEBtXEBt/EB/8owUX/GDw6OgAOAAYd//8HAAELHhgIAAAG/xgSAAAG/xgcAAAGBv//AyEC/wMNBf8DGAH/BBYT/wIkAP//"
+  },
+  {
+   "name": "44 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "D1",
+   "bytes": "BQ0ODvHBCwDCFuHCC/DCA/fCBADDBtHDBdrDCefDBO/DB8HEBcrEHP8fxEX/AEQAyg4OABIgABgL/wCTjAAMAQM/GAcAAAb/EhwAAAb/Bg0AAQb//xUVAv8OAwD/DiEM/xYYD/8NFxT//w=="
+  },
+  {
+   "name": "45 · Torre central",
+   "style": "Torre central",
+   "cls": "D0",
+   "bytes": "BwEODvHBEwjCDuHCCe7CBvjCDtHDE+jDDsHEE9jEDv9PwUX/GDw6OgAOAAYH//8FAw0KHhgVAAAGBgb//wMOAv8DAgL/AwoG/wIcDP8CGQD/AxES/wIGF///"
+  },
+  {
+   "name": "46 · Torre central",
+   "style": "Torre central",
+   "cls": "B1",
+   "bytes": "BQ0ODvHBEwjCBBDCBuHCE/jCAwDDBtHDBNvDCejDDsHEBsvECdjEDv/4w0VPwUX/GDzKOgAOAAwCAAYK//8ADAEDPhIVAAEGBgb/GAgAAAb/Bh0AAQb//wMQAv8JDAL/AgIN/w4QAP8JARb/AxkQ/wokE/8UDhf//w=="
+  },
+  {
+   "name": "47 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "A0",
+   "bytes": "BQEOD/HBHBHCBeHCDvPCAvnCBAHDBdHDB9zDA+PDAunDDcHEB8zECdnEDf/4w0UfxEX/GDzKygAOABIFABgR//8HAAELPhgJAAAG/xIQAAAG/wYeAAEG/xgWAAAGBv//DxoC/w8BCP8KJRP/ECIP/wcFFP8JAQX/CSIQ/wkNEv//"
+  },
+  {
+   "name": "48 · Islas",
+   "style": "Islas",
+   "cls": "A1",
+   "bytes": "Bw8CDPHBDAHCBgvCC+HCBOnCBPHCBvvCBAPDA9HDBNnDFvPDA8HEBMnEFuPEA/8owUVPwUX/GDw6OgAOABIQABgQ//8JAQoHPhgGAAAGBv8MDgAABv8MGAAABv8YIAAABgb//wMTAv8PAxD/FhQP/w8LCf8VARL/CBID//8="
+  },
+  {
+   "name": "49 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "A0",
+   "bytes": "Bw8CDPHBFAnCDeHCC/DCBfnCBAHDBdHDA9jDC+fDBvHDBcHEA8jEHv/4w0UfxEX/GDzKygAOAAYLABgPABIN//8JAQoHfhgFAAAG/xIeAAAG/wwWAAAG//8DEAL/FQoC/xUNBf8PDQn/AgoM/xQRDf8QChP/DhAL/woQD///"
+  },
+  {
+   "name": "50 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "D1",
+   "bytes": "BwEODvHBDgPCE+HCA+jCB/PCBPvCC9HDA9jDB+PDBOvDC8HEA8jED9vEC/8fxEX/AEQAyg4OABIh//8FAw0KHhgFAQAG/xIQAQAG/xgYAQAG//8DHwL/CSAC/w4cDf8PIgn/FRwW/wIiA/8DFRL/EAkP//8="
+  },
+  {
+   "name": "51 · Fosas",
+   "style": "Fosas",
+   "cls": "B1",
+   "bytes": "AwEJD/HBGg/CB+HCDfLCCQDDBtHDBNnDBeLDBOrDDMHEBMnEBdLEBNrEDP/4w0VPwUX/GDzKOgAOAAwDABIb//8GDgEMPhgGAAAG/xgPAAAGBv8YFwAABv8MHAAABv//AwsC/w8hAv8PJRL/FhQT/woCD/8JFAn/FCEA/wghDP8VJAb//w=="
+  },
+  {
+   "name": "52 · Escalera",
+   "style": "Escalera",
+   "cls": "D1",
+   "bytes": "BwgKAvHBAPXBIX/CCuXCBO3CDF3DAWLDBdXDAdrDA+PDCmPECsHEBcrEHP8fxEX/AEQAyg4OABIUAAYWAAwX//8JAQIHfhgHAAAG/xICAAAGBv//AyMC/w8WAv8DEAn/FgsE/xIiEP8CFAD/AhwL/wkREv8UFQ3//w=="
+  },
+  {
+   "name": "53 · Fosas",
+   "style": "Fosas",
+   "cls": "C0",
+   "bytes": "BQwCD/HBHhPCA+HCDvPCDAPDA9HDBdrDBePDB+7DCMHEBcrEBdPEB97ECP8owUX/GDw6OgAOAAwIAAYd//8DCgABPhgHAAAG/xgQAAAGBv8YGwAABv8MIAAABv//AxcC/wkLAv8IFQf/CAIX/wkkCf8DDRD/BCUT/wMUBv//"
+  },
+  {
+   "name": "54 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "C1",
+   "bytes": "BQwCD/HBCwDCDRHCBeHCAebCBvDCBfnCBAHDBdHDAdbDBuDDBenDBPHDBcHEAcbED9nEDf/4w0X/GDzKygAOAAYbABgg//8DCgABPhgDAQAG/xINAQAG/xgWAQAG/xIeAQAG//8VCQL/DwkC/xAlE/8CCQv/DxIG/w4aAP//"
+  },
+  {
+   "name": "55 · Torre central",
+   "style": "Torre central",
+   "cls": "D1",
+   "bytes": "Aw0FCfHBDQLCDBLCBOHCDfLCB/3CAQLDBNHDAtfDB+LDFMHEAsfEB9LEFP8fxEX/AEQAyg4OABIa//8HCAYOHgwPAAIGBgb/GAQAAAb/Bh8AAQb//xUUAv8PGAH/DyMQ/xULCf8NFBT/DggN/xYZD/8UCBf//w=="
+  },
+  {
+   "name": "56 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "A0",
+   "bytes": "Aw4MCPHBEwjCDuHCC/DCBPjCBgLDBNHDBtvDB+bDCPLDBMHEBsvEG//4w0UfxEX/GDzKygAOAAwGABIMAAYj/x52pwYBBw5/GAgAAAb/Eh8AAAb/DBUAAAb//wMDAv8PDQH/CBsA/w4jC/8EDA//CQIF/wEZFP//"
+  },
+  {
+   "name": "57 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "D0",
+   "bytes": "BwEODvHBDwTCEuHCD/TCAvrCAwHDBdHDBNnDDerDA/HDBcHEBMnEFOHEBf9PwUX/GDw6OgAOAAYNAAwMABgVABIR//8FAw0K/hgGAAAG/xIXAAAG/wYRAAEG/xgeAAAGBv//AwsC/xUkAv8JJAn/EAoR/w4iA/8DDhL//w=="
+  },
+  {
+   "name": "58 · Islas",
+   "style": "Islas",
+   "cls": "C0",
+   "bytes": "Aw4MCPHBGA3CCeHCGP3CCdHDBtvDBuXDEcHEBsvEBtXEEf8owUX/GDw6OgAOAAwjAAYN//8GAQcOPhgIAAAG/xgSAAAG/wwaAAAG//8DDQL/CSAC/wkkBf8IAg3/AiEM/wMWEP8IDRf/Ax8S/wcWFP//"
+  },
+  {
+   "name": "59 · Escalera",
+   "style": "Escalera",
+   "cls": "C1",
+   "bytes": "BQ0ODvHBAPXBHBXCAX/CCuXCBO3CDF3DBGXDAtXDBN3DAOPDCmPEBm3EAMHECM3EFOXEAf/4w0X/GDzKygAOAAYQ//8ADAEDHhgKAAAG/xICAAAGBv8YIgAABgYG//8VFwL/AwYC/wkHEv8DGAj/BBAP/wETFP8DFgn/CA4X/xYaBP//"
+  },
+  {
+   "name": "60 · Islas",
+   "style": "Islas",
+   "cls": "D0",
+   "bytes": "BwEMC/HBDwTCBAzCCuHCD/TCBPzCCtHDBtvDBeTDBOzDCsHEBsvEG/9PwUX/GDw6OgAOAAYJ//8IAAIBHhgIAAAG/xIRAAAGBv8SGQAABgb//wMMAv8DAwL/AwES/wMfBf8DFQH/Ax0J//8="
+  },
+  {
+   "name": "61 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "A0",
+   "bytes": "Aw0FCfHBDAHCDhPCA+HCA+jCBfHCBfrCBQPDA9HDA9jDBeHDBerDBfPDA8HEA8jEDtrEDP/4w0UfxEX/GDzKygAOAAYCABgN//8HCAYOPhgFAQAG/wwOAQEG/xgXAQAG/xIgAQAG//8DCQL/AxsC/w8KEP8UExf/CAoL/wMBBv8PJAH/DxsF//8="
+  },
+  {
+   "name": "62 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "B0",
+   "bytes": "BwEODvHBFAnCDeHCE/nCBgPDA9HDA9jDDOjDB/PDA8HEA8jEHv8owUUfxEX/GDw6ygAOAAYk//8FAw0KHhgFAAAG/xIgAAAG/wwWAAAG//8DGgL/CQwC/wcaFP8PJRD/DwwS/xQJF/8IEAf/FBIL//8="
+  },
+  {
+   "name": "63 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "D1",
+   "bytes": "AwEOD/HBEgfCD+HCEvfCBwLDBNHDBNnDFfLDBMHEBMnEHf8fxEX/AEQAyg4OABgN//8OAQQGHhIGAAEG/xIfAAAG/wYUAAEG//8VCwL/FRgW/xUPCf8UAQv/FhET//8="
+  },
+  {
+   "name": "64 · Fosas",
+   "style": "Fosas",
+   "cls": "B0",
+   "bytes": "AwEOD/HBGg/CB+HCDPHCCgDDBtHDBNnDBOHDBerDDMHEBMnEBNHEBdrEDP8owUUfxEX/GDw6ygAOABIk/ySHiw4BBAYfGAYAAAb/GA4AAAYG/xgXAAAG/wwcAAAG//8VAgL/EAoT/wkLAf8PJRD/AiAD/w0TFP//"
+  },
+  {
+   "name": "65 · Torre central",
+   "style": "Torre central",
+   "cls": "A1",
+   "bytes": "BQ0ODvHBDQLCBQvCC+HCDfLCBfvCC9HDBNnDBeLDFMHEBMnEBdLEFP8owUVPwUX/GDw6OgAOABgUAAwhABIaAAYM//8ADAED/hIPAAEGBgb/GAYAAAb/BhgAAQb//xUgAv8PCgL/DyMQ/wIcDf8PHRb/CB4X/wohBP8VHAb//w=="
+  },
+  {
+   "name": "66 · Escalera",
+   "style": "Escalera",
+   "cls": "C0",
+   "bytes": "AwEJD/HBIBXCAW7CCu7CDP7CAwXDAHDDBXnDANrDCurDA/HDAPXDAErECsHEHOHEBf8owUX/GDw6OgAOAAYd//8GDgEMHhgeAAAG/xIiAAAGBv//AxQC/wINB/8CFwP/AgkN/wMSCf8CBhf//w=="
+  },
+  {
+   "name": "67 · Torre central",
+   "style": "Torre central",
+   "cls": "B0",
+   "bytes": "BQwCD/HBDQLCDBLCBOHCDfLCBvzCAgLDBNHDBNzDAuLDFMHEB8zEAtLEFP8owUUfxEX/GDw6ygAOAAwEABgDABIg/x6nlAMKAAF/Eg8AAQYGBv8YCQAABv8GHwABBv//AxgC/xQTDP8WBBP/DhUK/wMGEv8JARb/AxUF//8="
+  },
+  {
+   "name": "68 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "A1",
+   "bytes": "BQwCD/HBFgvCC+HCBerCBfPCBPvCC9HDBdrDBePDCvHDBcHEBcrEE+HEBf8owUVPwUX/GDw6OgAOABgRAAweAAYQABIY//8DCgAB/hgeAAAG/wwQAAEG/wwYAAAG/xgHAAAGBv//AwsC/w8EEP8IDBf/DyIG/xUiAf8TFBT//w=="
+  },
+  {
+   "name": "69 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "B0",
+   "bytes": "BwEIAvHBCwDCDBDCBuHCAufCBfDCA/fCBQDDBtHDAtfDBeDDA+fDBfDDBsHEAsfEDNfED/8owUUfxEX/GDw6ygAOAAYTABgL//8KAQAHPhgEAQAG/xINAQAG/xIUAQEG/xIdAQAG//8DIgL/CSUJ/xABE/8IGQv/DiMN/xQJAP8NGBT//w=="
+  },
+  {
+   "name": "70 · Islas",
+   "style": "Islas",
+   "cls": "C1",
+   "bytes": "BwEIAvHBBPnBAwDCFuHCBOnCA/DCBPjCDtHDBNnDA+DDBOjDA+/DB8HEGt/EB//4w0X/GDzKygAOAAYd//8KAQAHHhIGAAAGBv8SDQAABgb/EhUAAAb/GBwAAAb//xUiAv8CAQ3/DyAS/wohD/8OIgP/CBEX//8="
+  },
+  {
+   "name": "71 · Fosas",
+   "style": "Fosas",
+   "cls": "A1",
+   "bytes": "BwEKCvHBHBHCBeHCD/TCCQHDBdHDBtvDBeTDBOzDCsHEBsvEBdTEBNzECv8owUVPwUX/GDw6OgAOAAYTAAwY//8CCgQBPhgIAAAG/xgRAAAGBv8YGQAABv8MHgAABv//AxUC/wgjB/8JDgH/CAEL/wQNE/8KBA///w=="
+  },
+  {
+   "name": "72 · Escalera",
+   "style": "Escalera",
+   "cls": "A0",
+   "bytes": "BwEODvHBAPXBIX/CCuXCBO3CDF3DA2TDA9XDA9zDAePDCmPECsHEB8zEGv/4w0UfxEX/GDzKygAOAAYa//8FAw0KHhgJAAAG/xICAAAGBv//AyEC/wkOBf8IEQz/FhkE/xIeBv//"
+  },
+  {
+   "name": "73 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "B1",
+   "bytes": "AwEODPHBEgfCD+HCEffCBADDBtHDBNnDBuPDCO/DB8HEBMnEHf/4w0VPwUX/GDzKOgAOAAYI//8FBwoCHhgGAAAG/xIcAAAG/wwUAAAG//8DGAL/CAoN/xQQAP8OCwv/FQ0J/w8ZEP8WGRP/Cg4P//8="
+  },
+  {
+   "name": "74 · Pasarelas",
+   "style": "Pasarelas",
+   "cls": "B1",
+   "bytes": "BwEMC/HBEQbCEOHCD/bCCALDBNHDBdrDB+XDCfLDBMHEBcrEHP/4w0VPwUX/GDzKOgAOAAYP//8IAAIBHhgHAAAG/xIfAAAG/wwTAAAG//8VGwL/Dg8X/wQOD/8IFwz/FA0D/w0DFP8JJBD//w=="
+  },
+  {
+   "name": "75 · Torre central",
+   "style": "Torre central",
+   "cls": "B0",
+   "bytes": "AwEKDPHBEgfCBA/CB+HCEvfCBADDBtHDAtfDDOfDD8HEAsfEDNfED/8owUUfxEX/GDw6ygAOAAwFABgKABIg//8BBgoCfhIUAAEGBgb/GAQAAAb/BhwAAQb//wMYAv8IIgD/CAoK/wMkEP8ECxH/ECAE/w4LDP8WDhP//w=="
+  },
+  {
+   "name": "76 · Islas",
+   "style": "Islas",
+   "cls": "D0",
+   "bytes": "BwgKAvHBJeHCBuvCBvXCBgDDBtHDBtvDBuXDBu/DB8HEBsvEEN/EB/9PwUX/GDw6OgAOAAYL/x6OeQkBAgcfGAgAAAYG/xISAAAG/xgcAAAGBv//AwQC/wMWAv8CDAv/AwIQ/wMgCf8EDxP//w=="
+  },
+  {
+   "name": "77 · Pisos y ascensores",
+   "style": "Pisos y ascensores",
+   "cls": "C0",
+   "bytes": "BwEKCvHBHhPCA+HCCO3CEgPDA9HDCN3DC+zDCsHEF9zECv8owUX/GDw6OgAOABgM//8CCgQBHhgZAAAG/wwKAAEG/wYgAAEG//8DFQL/DwIC/wEGFP8DERD/EBMT/w4GC/8DDgn/CRIG/xQBDP//"
+  },
+  {
+   "name": "78 · Ascensores dobles",
+   "style": "Ascensores dobles",
+   "cls": "A0",
+   "bytes": "AwEKDPHBCf7BDQ/CB+HCAufCA+7CBvjCAwDDBtHDAtfDA97DBujDA+/DB8HEAsfEDdjEDv/4w0UfxEX/GDzKygAOABIgABgS//8BBgoCPhgEAQAG/wwLAQEG/xgVAQAG/wwcAQEG//8VEAL/CSMC/w4PA/8JCBL/Bw8U/w8gCP8PGRD/CCAX//8="
+  },
+  {
+   "name": "79 · Fosas",
+   "style": "Fosas",
+   "cls": "A1",
+   "bytes": "Aw4JD/HBHRLCBOHCEPXCCQLDBNHDBdrDB+XDBO3DCcHEBcrEB9XEBN3ECf8owUVPwUX/GDw6OgAOAAYX//8BAAQGHhgHAAAG/xgSAAAGBv8YGgAABv8MHwAABv//Aw0C/wkOAv8JAwn/CBYL/wcjFP8DFgX//w=="
+  },
+  {
+   "name": "80 · Escalera",
+   "style": "Escalera",
+   "cls": "C1",
+   "bytes": "Aw4PDvHBAPXBIX/CCuXCBO3CDF3DAmPDBNXDAtvDAuPDCmPECsHEBsvEG//4w0X/GDzKygAOABgX/yR7fQkKDQ0fGAgAAAb/EgIAAAYG//8VEgL/DxkC/xMiD/8DEgj/AiEM/wMcBv//"
+  },
+  {
+   "name": "81 · Fosas",
+   "style": "Fosas",
+   "cls": "A1",
+   "bytes": "Aw4JD/HBHRLCBOHCDvPCCwLDBNHDBdrDBePDBu3DCcHEBcrEBdPEBt3ECf8owUVPwUX/GDw6OgAOAAYZAAwV//8BAAQGPhgHAAAG/xgQAAAGBv8YGgAABv8MHwAABv//AxYC/wkBAf8IFAv/CSMS/wMMBv8KCw///w=="
+  }
+ ]
+}

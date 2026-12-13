@@ -1,0 +1,670 @@
+:root {
+  --app-bg: #0a0d16;
+  --app-panel: #121828;
+  --app-line: rgba(255, 255, 255, 0.08);
+  --app-text-dim: #9aa3b8;
+  --app-accent: #8178ff;
+  --app-accent-2: #75cec8;
+  --c64-blue: #352879;
+  --c64-light: #a49dff;
+  --screen-pad: 0px;
+}
+
+body {
+  background: var(--app-bg);
+  min-height: 100vh;
+}
+
+/* ---------- menú ---------- */
+.app-nav {
+  background: linear-gradient(180deg, #121a33 0%, #0d1222 100%);
+  border-bottom: 1px solid var(--app-line);
+  padding-top: 0;
+  padding-bottom: 0;
+  --bs-navbar-brand-padding-y: 0.2rem;
+}
+
+.app-nav .nav-link {
+  font-size: 0.88rem;
+  padding-top: 0.3rem;
+  padding-bottom: 0.3rem;
+}
+
+.app-nav button.nav-link {
+  background: none;
+  border: 0;
+}
+
+.brand {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.22em;
+  color: var(--app-accent-2);
+}
+
+/* Insignia propia al estilo C64 (no es el logo de Commodore). */
+.c64-badge {
+  width: 38px;
+  height: 22px;
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.c64-chip {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--c64-light);
+  background: var(--c64-blue);
+  border: 1px solid #6c5eb5;
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.mods-badge {
+  background: rgba(255, 193, 7, 0.15);
+  color: #ffd76a;
+  border: 1px solid rgba(255, 193, 7, 0.5);
+  font-weight: 500;
+  cursor: help;
+}
+
+.engine-badge {
+  background: rgba(129, 120, 255, 0.15);
+  color: #c9c5ff;
+  border: 1px solid rgba(129, 120, 255, 0.45);
+  font-weight: 500;
+  cursor: help;
+}
+
+/* ---------- página del juego: la pantalla ocupa todo lo que queda ---------- */
+body.game-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.4rem 0.6rem 0.2rem;
+}
+
+/* Pantalla y botones: los botones en una columna a la derecha (o en una fila abajo, en pantallas angostas). El tamaño
+   de la pantalla lo calcula main.js con el espacio de .stage. */
+.stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.screen-wrap {
+  flex: 0 0 auto;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: var(--screen-pad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--app-line), 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+/* Hasta que se calcula su tamaño (lo hace build/loader.js antes del primer cuadro) no se muestra: así nunca se ve
+   con el tamaño de fábrica del canvas. */
+.screen-wrap:not(.is-sized) {
+  visibility: hidden;
+}
+
+/* El botón para empezar a jugar: un círculo con el triángulo de "play", en el medio de la pantalla (sobre las rayas de
+   carga). Al arrancar el juego se oculta. */
+.screen-wrap {
+  position: relative;
+}
+
+.play-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(64px, 16%, 132px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6));
+  transition: transform 0.15s ease;
+}
+
+.play-overlay svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.play-overlay circle {
+  fill: rgba(0, 0, 0, 0.62);
+  stroke: #fff;
+  stroke-width: 3;
+}
+
+.play-overlay path {
+  fill: #fff;
+}
+
+.play-overlay:hover,
+.play-overlay:focus-visible {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.play-overlay:hover circle,
+.play-overlay:focus-visible circle {
+  fill: rgba(40, 40, 120, 0.78);
+}
+
+.play-overlay:focus-visible {
+  outline: 3px solid var(--app-accent);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+
+.screen-wrap:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 2px;
+}
+
+.screen-wrap:fullscreen {
+  width: 100vw !important;
+  height: 100vh !important;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+#screen {
+  display: block;
+  background: #000;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ---------- botones: chicos, sólo ícono; el nombre y la descripción van en el tooltip ---------- */
+.toolbar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.3rem;
+  background: var(--app-panel);
+  border: 1px solid var(--app-line);
+  border-radius: 12px;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.toolbar .tip {
+  display: inline-flex;
+}
+
+.toolbar .btn {
+  width: 2.05rem;
+  height: 2.05rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.toolbar .btn svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: currentColor;
+  flex: none;
+}
+
+.toolbar-sep {
+  flex: none;
+  width: 70%;
+  height: 1px;
+  background: var(--app-line);
+  margin: 0.1rem 0;
+}
+
+/* Volumen: vertical en la columna. */
+.toolbar .volume {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 1.3rem;
+  height: 5rem;
+  margin: 0.15rem 0;
+}
+
+.status-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 1.2rem;
+}
+
+.status {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--app-text-dim);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fps {
+  flex: none;
+  color: var(--app-accent-2);
+  font-size: 0.8rem;
+}
+
+/* Pantallas angostas o paradas (celular): los botones pasan a una fila debajo de la pantalla. */
+@media (orientation: portrait), (max-width: 640px) {
+  .stage {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .toolbar {
+    flex-direction: row;
+    max-width: 100%;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.3rem 0.4rem;
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 1.5rem;
+    margin: 0 0.1rem;
+  }
+
+  .toolbar .volume {
+    writing-mode: horizontal-tb;
+    direction: ltr;
+    width: 4.5rem;
+    height: 1.3rem;
+    margin: 0 0.15rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  :root { --screen-pad: 6px; }
+  .brand { font-size: 0.95rem; letter-spacing: 0.15em; }
+  .app-main { padding: 0.4rem 0.4rem 0.3rem; }
+}
+
+/* Pantallas bajas (celular acostado) o muy angostas: botones más chicos, sin separadores, y el volumen sólo en
+   Opciones; así la columna (o la fila) entra entera. */
+@media (max-height: 540px), (max-width: 430px) {
+  :root { --screen-pad: 5px; }
+  .toolbar { gap: 0.2rem; padding: 0.25rem; }
+  .toolbar .btn { width: 1.8rem; height: 1.8rem; border-radius: 6px; }
+  .toolbar .btn svg { width: 0.85rem; height: 0.85rem; }
+  .toolbar-sep, .toolbar .volume-tip { display: none; }
+  .app-main { padding: 0.35rem 0.5rem 0.25rem; gap: 0.25rem; }
+  .app-nav { padding-top: 0; padding-bottom: 0; }
+  .c64-badge { width: 36px; height: 21px; }
+}
+
+/* Celular parado: el título más chico para que el botón del menú entre en el mismo renglón. */
+@media (max-width: 430px) {
+  .app-nav .container-fluid { padding-left: 0.6rem !important; padding-right: 0.6rem !important; }
+  .navbar-brand { margin-right: 0.25rem !important; gap: 0.35rem !important; }
+  .brand { font-size: 0.8rem; letter-spacing: 0.08em; }
+  .c64-chip { font-size: 0.62rem; padding: 0 0.25rem; }
+  .navbar-toggler { padding: 0.2rem 0.45rem; }
+}
+
+/* ---------- paneles laterales (Opciones y Depuración) ---------- */
+.app-offcanvas {
+  background: var(--app-panel);
+  border-left: 1px solid var(--app-line);
+}
+
+.debug-panel {
+  --bs-offcanvas-width: min(520px, 100vw);
+}
+
+.debug-table th {
+  font-weight: 500;
+  color: var(--app-text-dim);
+  white-space: nowrap;
+}
+
+.disasm {
+  background: #0b0f1c;
+  border: 1px solid var(--app-line);
+  border-radius: 6px;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.78rem;
+  color: #cfd6ea;
+}
+
+/* ---------- tooltips y teclas ---------- */
+.tooltip-inner {
+  max-width: 260px;
+  text-align: left;
+}
+
+kbd,
+.kbd {
+  background: #263049;
+  color: #e7ebf5;
+  border: 1px solid #3a4666;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.78em;
+  padding: 0.05em 0.4em;
+}
+
+/* ---------- página "Cómo jugar" ---------- */
+.help-page .panel {
+  background: var(--app-panel);
+  border-color: var(--app-line);
+}
+
+.help-page .panel .card-header {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom-color: var(--app-line);
+}
+
+.help-page .keys {
+  padding-left: 1.1rem;
+}
+
+.help-page .keys li + li {
+  margin-top: 0.3rem;
+}
+
+.help-page .commands td:first-child {
+  white-space: nowrap;
+  font-family: var(--bs-font-monospace);
+  color: var(--c64-light);
+}
+
+.c64-sample {
+  background: var(--c64-blue);
+  color: var(--c64-light);
+  border: 6px solid #6c5eb5;
+  border-radius: 6px;
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  padding: 0.6rem 0.8rem;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+/* ---------- controles táctiles (src/ui/touch.js) ---------- */
+/* Ocultos salvo con body.touch-on (pantallas táctiles, o si se piden con el botón). El lugar que ocupan se le saca a
+   la pantalla (src/ui/screen.js): acostado, a los costados; parado, abajo. Así no tapan la imagen. */
+:root {
+  --tc-pad: 8.5rem;
+  --tc-fire: 4.6rem;
+  --tc-btn: 2.5rem;
+  --tc-gap: 0.5rem;
+  --tc-side: calc(var(--tc-pad) + 1.2rem);
+  --tc-bottom: calc(var(--tc-pad) + 1.4rem);
+}
+
+.touch-controls { display: none; }
+
+body.touch-on .stage { position: relative; }
+
+body.touch-on .touch-controls {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tc-side {
+  position: absolute;
+  bottom: calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tc-gap);
+  pointer-events: none;
+}
+
+.tc-left { left: calc(0.5rem + env(safe-area-inset-left, 0px)); }
+.tc-right { right: calc(0.5rem + env(safe-area-inset-right, 0px)); flex-direction: column; align-items: flex-end; }
+
+.tc-pad, .tc-btn, .tc-fire {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* La cruz: un círculo con las cuatro flechas; la que se aprieta se ilumina (también las dos de una diagonal). */
+.tc-pad {
+  position: relative;
+  width: var(--tc-pad);
+  height: var(--tc-pad);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 45%, rgba(129, 120, 255, 0.22), rgba(53, 40, 121, 0.35));
+  border: 2px solid rgba(164, 157, 255, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0.85;
+}
+
+.tc-pad.is-on { opacity: 1; }
+
+.tc-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 0.75rem solid transparent;
+  opacity: 0.75;
+}
+
+.tc-a-up { left: 50%; top: 0.5rem; transform: translateX(-50%); border-bottom-color: #c9c5ff; border-top-width: 0; }
+.tc-a-down { left: 50%; bottom: 0.5rem; transform: translateX(-50%); border-top-color: #c9c5ff; border-bottom-width: 0; }
+.tc-a-left { top: 50%; left: 0.5rem; transform: translateY(-50%); border-right-color: #c9c5ff; border-left-width: 0; }
+.tc-a-right { top: 50%; right: 0.5rem; transform: translateY(-50%); border-left-color: #c9c5ff; border-right-width: 0; }
+
+.tc-pad.is-up .tc-a-up { border-bottom-color: #ffd76a; opacity: 1; }
+.tc-pad.is-down .tc-a-down { border-top-color: #ffd76a; opacity: 1; }
+.tc-pad.is-left .tc-a-left { border-right-color: #ffd76a; opacity: 1; }
+.tc-pad.is-right .tc-a-right { border-left-color: #ffd76a; opacity: 1; }
+
+.tc-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28%;
+  height: 28%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(164, 157, 255, 0.35);
+  border: 1px solid rgba(164, 157, 255, 0.5);
+}
+
+.tc-small {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tc-btn));
+  gap: var(--tc-gap);
+  justify-content: end;
+  direction: rtl;           /* (los que se ocultan dejan el lugar a la izquierda, no arriba del fuego) */
+}
+
+.tc-btn {
+  direction: ltr;
+  width: var(--tc-btn);
+  height: var(--tc-btn);
+  border-radius: 50%;
+  border: 1px solid rgba(117, 206, 200, 0.6);
+  background: rgba(18, 24, 40, 0.75);
+  color: var(--app-accent-2);
+  font: 700 0.95rem ui-monospace, "Cascadia Mono", Consolas, monospace;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.tc-btn[hidden] { display: none; }
+.tc-btn svg { width: 1rem; height: 1rem; fill: currentColor; }
+.tc-btn:active { background: rgba(117, 206, 200, 0.35); }
+
+.tc-fire {
+  width: var(--tc-fire);
+  height: var(--tc-fire);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 120, 120, 0.75);
+  background: radial-gradient(circle at 40% 35%, rgba(255, 140, 140, 0.55), rgba(160, 40, 50, 0.6));
+  color: #fff;
+  font: 700 0.72rem ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  opacity: 0.9;
+}
+
+.tc-fire.is-on { opacity: 1; transform: scale(0.94); background: radial-gradient(circle at 40% 35%, #ff9c9c, #c03040); }
+
+/* Acostado: la cruz y el fuego a los costados de la imagen (el lugar que sobra), centrados en el alto. */
+@media (orientation: landscape) {
+  body.touch-on .stage {
+    padding-left: calc(var(--tc-side) + env(safe-area-inset-left, 0px));
+    padding-right: calc(var(--tc-side) + env(safe-area-inset-right, 0px));
+  }
+  body.touch-on .tc-side { bottom: auto; top: 50%; transform: translateY(-50%); }
+}
+
+/* Parado: abajo de la imagen (y de los botones del emulador). */
+@media (orientation: portrait) {
+  body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + env(safe-area-inset-bottom, 0px)); }
+  body.touch-on .tc-side { bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Celulares bajos acostados: todo un poco más chico, para que entre en el alto. */
+@media (orientation: landscape) and (max-height: 420px) {
+  :root { --tc-pad: 7.4rem; --tc-fire: 4.1rem; --tc-btn: 2.2rem; --tc-gap: 0.4rem; }
+  body.touch-on .app-nav .navbar-brand { padding-top: 0; padding-bottom: 0; }
+}
+
+/* Con los controles táctiles a la vista, la pantalla completa es la de toda la página (si no, se perderían). */
+body.touch-on:fullscreen .app-nav { display: none; }
+
+/* Acostado con los controles táctiles, la columna de botones del emulador no entra en el alto: en dos columnas. */
+@media (orientation: landscape) and (max-height: 540px) {
+  body.touch-on .toolbar {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(6, auto);
+    overflow: visible;
+  }
+  body.touch-on .toolbar-sep, body.touch-on .toolbar .volume-tip { display: none; }
+}
+
+/* Parado sobra lugar abajo: la cruz y el fuego un poco más grandes. */
+@media (orientation: portrait) and (min-height: 700px) {
+  :root { --tc-pad: 9.5rem; --tc-fire: 5rem; --tc-btn: 2.7rem; }
+}
+
+/* ---------- el teclado de la terminal (TouchKeyboard, src/ui/touch.js) ---------- */
+/* Con una terminal abierta (body.kb-on): fuera la cruz y el fuego, y abajo, a todo el ancho, el teclado con SALIR. Su
+   alto se le saca a la pantalla (como a los controles), así la terminal se sigue leyendo entera arriba. */
+:root {
+  --kb-key: 2.6rem;
+  --kb-gap: 0.25rem;
+  --kb-h: calc(5 * var(--kb-key) + 4 * var(--kb-gap) + 0.9rem);
+}
+
+.touch-keyboard { display: none; }
+
+body.touch-on.kb-on .tc-side { display: none; }
+
+body.touch-on.kb-on .touch-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kb-gap);
+  position: absolute;
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.45rem 0.3rem;
+  background: rgba(10, 12, 24, 0.92);
+  border-top: 1px solid rgba(117, 206, 200, 0.35);
+  pointer-events: auto;
+}
+
+body.touch-on.kb-on .stage {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: calc(var(--kb-h) + env(safe-area-inset-bottom, 0px));
+}
+
+.tk-row { display: flex; gap: var(--kb-gap); justify-content: center; }
+
+.tk-key {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 3.6rem;
+  height: var(--kb-key);
+  padding: 0;
+  border: 1px solid rgba(117, 206, 200, 0.45);
+  border-radius: 0.4rem;
+  background: rgba(30, 38, 62, 0.95);
+  color: #e6f4f2;
+  font: 700 1rem ui-monospace, "Cascadia Mono", Consolas, monospace;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tk-key.is-on { background: rgba(117, 206, 200, 0.45); }
+.tk-wide { flex-grow: 1.6; max-width: 5.4rem; font-size: 0.75rem; }
+.tk-space { flex-grow: 3.5; max-width: none; font-size: 0.75rem; }
+.tk-enter { background: rgba(40, 90, 70, 0.95); }
+.tk-exit { background: rgba(130, 36, 46, 0.95); border-color: rgba(255, 120, 120, 0.7); }
+
+/* Acostado el alto es poco: teclas más bajas. */
+@media (orientation: landscape) {
+  :root { --kb-key: 2.15rem; --kb-gap: 0.2rem; }
+}
+@media (orientation: landscape) and (max-height: 420px) {
+  :root { --kb-key: 1.85rem; }
+}
+/* Celulares acostados con el teclado: no entra todo en el alto. Fuera la barra de arriba y los botones del emulador
+   (SALIR vuelve al juego), y las teclas un poco más bajas: la terminal queda del doble de grande. */
+@media (orientation: landscape) and (max-height: 540px) {
+  :root { --kb-key: 1.8rem; --kb-gap: 0.18rem; }
+  body.touch-on.kb-on .app-nav,
+  body.touch-on.kb-on .toolbar { display: none !important; }
+}

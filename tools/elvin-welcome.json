@@ -1,0 +1,33 @@
+{
+  "note": "Bienvenidas de Elvin al empezar cada partida (modificación con la voz en castellano; no son del juego original salvo la primera de cada lista, que es la traducción de las frases 2 y 3). En cada partida src/game/speech.js elige un comienzo (a, va en la frase 2 del juego: hasta 1,4 s) y un remate (b, va en la frase 3: hasta 3,9 s), sin repetir los últimos, y un ánimo distinto (tono, ritmo, pausas, grito, susurro, risa). Las sintetiza tools/tts-es.ps1 con la voz grave de Elvin y las convierte tools/make-speech-es.mjs.",
+  "a": [
+    "Otro visitante.",
+    "Vaya, vaya.",
+    "Hola, agente.",
+    "¿Otra vez vos?",
+    "Mirá quién vino.",
+    "Un intruso.",
+    "Ah, compañía.",
+    "Qué sorpresa.",
+    "Te esperaba.",
+    "Hola, espía.",
+    "Llegó alguien.",
+    "Por fin llegás."
+  ],
+  "b": [
+    "Quedate un rato... ¡quedate para siempre!",
+    "Mis robots tenían ganas de jugar.",
+    "Pasá, pasá... la salida no existe.",
+    "Esta torre se come a los curiosos.",
+    "Ponete cómodo. No vas a salir.",
+    "Mis robots ya conocen tu cara.",
+    "Nadie escapa de mi fortaleza.",
+    "Hay lugar para uno más... en el sótano.",
+    "Cada sala tiene una sorpresa para vos.",
+    "Contá los segundos, agente. Yo ya empecé.",
+    "¿Venís por la clave? Qué tierno.",
+    "Bienvenido a tu última misión.",
+    "Mis robots no comen hace semanas.",
+    "Te diría que te vayas... pero no podés."
+  ]
+}

@@ -1,0 +1,37 @@
+// build/loader.js: lo primero que corre en index.html, antes que el resto de la página (build/app.js pesa 9 MB y
+// tarda en cargar). Le da a la pantalla del juego su tamaño final desde el primer cuadro y muestra las rayas de carga
+// de un C64 con casete (src/graphics/c64-loading.js) hasta que la interfaz (src/main.js) se hace cargo con handOff().
+
+import { CanvasRenderer } from './graphics/canvas-renderer.js';
+import { LoadingScreen } from './graphics/c64-loading.js';
+import { SCREEN_DEFAULTS, readStoredSettings, applyScreenSettings, applyTouch, fitScreen, prefersCalm } from './ui/screen.js';
+
+const canvas = document.getElementById('screen');
+if (canvas) {
+  const s = { ...SCREEN_DEFAULTS, ...readStoredSettings() };
+  const renderer = new CanvasRenderer(canvas);
+  applyScreenSettings(renderer, s);
+  applyTouch(s);                       // (los controles táctiles le sacan lugar a la pantalla: antes de medir)
+  const intro = new LoadingScreen({ animate: s.intro !== false, calm: prefersCalm() });
+  const size = fitScreen(renderer);
+  if (intro.update(performance.now())) renderer.draw(intro.frame);
+  let raf = 0;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    if (intro.update(performance.now())) renderer.draw(intro.frame);
+  };
+  raf = requestAnimationFrame(loop);
+  const onResize = () => fitScreen(renderer);
+  window.addEventListener('resize', onResize);
+  window.impossibleMissionBoot = {
+    renderer, intro, sizedAt: performance.now(), firstSize: size && { w: size.cssW, h: size.cssH },
+    // La interfaz ya cargó: sigue ella con las rayas, en su propio bucle.
+    handOff() {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+      intro.markReady(performance.now());
+      this.handedOffAt = performance.now();
+      return { renderer, intro };
+    },
+  };
+}
