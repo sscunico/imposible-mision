@@ -509,5 +509,13 @@ node tools/browser-cast.mjs tests/browser/cast   # Tuerca y Nabla en la página 
 node tools/browser-terminal.mjs tests/browser/terminal   # la terminal C64 en la página, con una API simulada
 node tools/browser-layout.mjs tests/browser/pagina       # la página en escritorio, notebook, tablet y celular
 node tools/browser-loading.mjs tests/browser/carga       # al abrir: tamaño, sólo rayas y arranque al segundo
-npm test                                   # 259 pruebas
+npm test                                   # 269 pruebas
+```
+
+**Los WAV de las voces** (`reverse-engineering/dumps/android-voice`, `speech-es` y `speech`, 1,1 GB) no están en el
+repositorio: están en el zip `voces-wav.zip` del release `voces-wav` de GitHub. Para regenerar las voces sin volver a
+sintetizarlas, se descomprime en `reverse-engineering/dumps/`:
+
+```
+gh release download voces-wav -p voces-wav.zip && tar -xf voces-wav.zip -C reverse-engineering/dumps
 ```
