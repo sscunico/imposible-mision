@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
 import { createTerminalAI, describeState, describeError, SYSTEM, MODEL, ACTIONS } from '../tools/terminal-ai.mjs';
-import { createApp } from '../tools/serve.mjs';
+import { createApp } from '../tools/serve-app.mjs';
 
 // API simulada: guarda cada pedido y contesta lo que diga `reply` (status y cuerpo).
 async function fakeAPI(reply) {
