@@ -31,12 +31,16 @@
 // LIST y se borra con NEW (queda guardado aunque se cierre la terminal, mientras dure la partida). Ctrl+C corta el
 // programa (el RUN/STOP del C64) y Esc sale de la terminal aunque esté corriendo. POKE 53280/53281/646 y los códigos
 // de color de CHR$ cambian el borde, el fondo y el color de las letras; CHR$(147) borra la pantalla.
+// Sprites como los del C64 (src/game/sprites.js): POKE a los registros del VIC-II (53248...) y a los punteros
+// (2040...) en la memoria del BASIC; SPRITES muestra cómo y SPRITES DEMO carga un ejemplo. Con algún sprite prendido,
+// el BASIC corre a la velocidad del C64 (si no, los programas de la época pasarían volando).
 
 import { JOY } from '../machine/c64.js';
 import { PAL } from '../graphics/vic2.js';
 import { parseRoom } from './room-format.js';
 import { glyphFor, canShow, toScreenText } from './font.js';
 import { Basic } from './basic.js';
+import { drawSprites, spritesOn, VIC, REG } from './sprites.js';
 
 // Códigos de color de PRINT en el C64 (CHR$) -> color.
 const INK_CODES = { 5: 1, 28: 2, 30: 5, 31: 6, 129: 8, 144: 0, 149: 9, 150: 10, 151: 11, 152: 12, 153: 13, 154: 14,
@@ -64,6 +68,7 @@ export const COLORS = { border: 14, background: 6, text: 14, zzz: 1 };   // cele
 const MAX_INPUT = 76;                              // un poco menos de dos renglones
 const FAST = 8, SLOW = 3;                          // caracteres por cuadro: mensajes del sistema y respuestas de ELVIN
 const CLEAR = Symbol('limpiar');
+const C64_SPEED = 20;                              // instrucciones de BASIC por cuadro, como un C64 (con sprites)
 
 // Estado de la conexión con ELVIN (la IA).
 export const AI_LABEL = {
@@ -87,8 +92,51 @@ const COMMANDS = {
   menu: ['MENU', '/MENU'],
   limpiar: ['LIMPIAR', 'CLS', 'CLEAR', 'BORRAR'],
   hora: ['HORA', 'RELOJ', 'TIME'],
+  sprites: ['SPRITES', 'SPRITE', '/SPRITES', 'AYUDA SPRITES'],
+  spritesDemo: ['SPRITES DEMO', 'SPRITE DEMO', 'DEMO SPRITES', 'DEMO SPRITE', 'DEMO'],
 };
 const COMMAND_OF = new Map(Object.entries(COMMANDS).flatMap(([cmd, names]) => names.map(n => [n, cmd])));
+
+// SPRITES: cómo se hacen sprites en el BASIC de la terminal (renglones de hasta 40 letras).
+export const SPRITES_HELP = [
+  'SPRITES COMO EN EL C64 (V=53248):',
+  ' POKE 2040+N,P  DATOS DEL SPRITE N:',
+  '                63 BYTES DESDE P*64',
+  '                (P=13: DESDE 832)',
+  ' POKE V+21,B    CUÁLES SE VEN (BIT N)',
+  ' POKE V+2*N,X   POSICIÓN X',
+  ' POKE V+2*N+1,Y POSICIÓN Y',
+  ' POKE V+16,B    X MAYOR QUE 255',
+  ' POKE V+39+N,C  COLOR (0 A 15)',
+  ' POKE V+23,B    DOBLE DE ALTO',
+  ' POKE V+29,B    DOBLE DE ANCHO',
+  ' POKE V+28,B    MULTICOLOR (V+37, V+38)',
+  ' POKE V+27,B    DETRÁS DE LAS LETRAS',
+  ' PEEK(V+30)     CHOQUES ENTRE SPRITES',
+  ' PEEK(V+31)     CHOQUES CON LAS LETRAS',
+  'X=24, Y=50: ARRIBA A LA IZQUIERDA.',
+  'SPRITES DEMO CARGA UN EJEMPLO.',
+];
+// El ejemplo: un plato volador que rebota por la pantalla hasta que se aprieta una tecla.
+const SPRITES_DEMO = [
+  '10 V=53248:POKE V+21,0:PRINT CHR$(147)',
+  '20 FOR N=0 TO 62:READ Q:POKE 832+N,Q:NEXT',
+  '30 POKE 2040,13:POKE V+39,7:POKE V+21,1',
+  '40 X=30:Y=60:DX=1:DY=1',
+  '50 POKE V,X AND 255:POKE V+16,-(X>255):POKE V+1,Y',
+  '60 X=X+DX:Y=Y+DY',
+  '70 IF X<25 OR X>319 THEN DX=-DX:POKE V+39,1+RND(1)*14',
+  '80 IF Y<51 OR Y>228 THEN DY=-DY',
+  '90 GET K$:IF K$="" THEN 50',
+  '100 POKE V+21,0:END',
+  '200 DATA 0,60,0,0,255,0,1,219,128',
+  '210 DATA 1,255,128,3,255,192,63,255,252',
+  '220 DATA 127,255,254,204,204,207,255,255,255',
+  '230 DATA 127,255,254,31,255,248,7,255,224',
+  '240 DATA 3,0,192,6,0,96,14,0,112',
+  '250 DATA 0,0,0,0,0,0,0,0,0',
+  '260 DATA 0,0,0,0,0,0,0,0,0',
+];
 
 // Las "Z" de la siesta: tres tamaños que suben y crecen.
 const ZZZ = [['####', '..#.', '.#..', '####'], ['#####', '...#.', '..#..', '.#...', '#####'],
@@ -221,6 +269,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
   // pide (POKE o CHR$) se anotan enseguida (para PEEK) y se ven cuando llega su lugar en la cola.
   const BASIC_SPEED = 40;
   const want = { border: null, paper: null, ink: null };
+  const hits = { sprite: 0, text: 0 };          // choques de los sprites desde la última lectura (53278 y 53279)
   const setInk = ink => { want.ink = ink; t.out.push(() => { t.ink = ink; }); };
   const basic = new Basic({
     write: text => {
@@ -229,23 +278,39 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
         if (ch === '\n' || c === 13) t.out.push('\n');
         else if (c === 147) t.out.push(CLEAR);
         else if (c === 19) t.out.push(() => { t.x = 0; t.y = 0; t.wrapped = false; });
+        // Las flechas del cursor (CHR$ o {DOWN}, {UP}, {RIGHT}, {LEFT} en las comillas), como en el C64.
+        else if (c === 17) t.out.push(() => { t.wrapped = false; if (t.y + 1 >= ROWS) scroll(); else t.y++; });
+        else if (c === 145) t.out.push(() => { t.wrapped = false; if (t.y > 0) t.y--; });
+        else if (c === 29) t.out.push(() => { t.wrapped = false; if (++t.x >= COLS) { t.x = 0; if (t.y + 1 >= ROWS) scroll(); else t.y++; } });
+        else if (c === 157) t.out.push(() => { t.wrapped = false; if (t.x > 0) t.x--; else if (t.y > 0) { t.y--; t.x = COLS - 1; } });
         else if (c === 18) t.out.push(() => { t.rvs = true; });
         else if (c === 146) t.out.push(() => { t.rvs = false; });
         else if (INK_CODES[c] !== undefined) setInk(INK_CODES[c]);
         else if ((c >= 32 && c < 128) || c >= 160) t.out.push(ch.toUpperCase());
       }
     },
-    peek: a => (a === 53280 ? want.border ?? COLORS.border : a === 53281 ? want.paper ?? COLORS.background
-      : a === 646 ? want.ink ?? COLORS.text : undefined),
+    peek: a => {
+      // Los choques de los sprites: se borran al leerlos, como en el C64.
+      if (a === VIC + REG.hitSprite || a === VIC + REG.hitText) {
+        const key = a === VIC + REG.hitSprite ? 'sprite' : 'text', v = hits[key];
+        hits[key] = 0;
+        return v;
+      }
+      return a === 53280 ? want.border ?? COLORS.border : a === 53281 ? want.paper ?? COLORS.background
+        : a === 646 ? want.ink ?? COLORS.text : undefined;
+    },
     poke: (a, v) => {
       const c = v & 15;
       if (a === 53280) { want.border = c; t.out.push(() => { t.border = c; }); return true; }
       if (a === 53281) { want.paper = c; t.out.push(() => { t.paper = c; }); return true; }
       if (a === 646) { setInk(c); return true; }
+      if (a === VIC + REG.hitSprite || a === VIC + REG.hitText) return true;     // (sólo se leen)
       return false;
     },
     reset: () => {
       want.border = want.paper = want.ink = null;
+      basic.mem.fill(0, VIC, VIC + 47);              // el VIC-II también se reinicia: sprites apagados
+      hits.sprite = hits.text = 0;
       t.out.push(() => { t.ink = t.border = t.paper = null; t.rvs = false; }, CLEAR);
     },
     ticks: () => m.framesDone * 60 / 50,
@@ -334,6 +399,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
       ' HORA       EL RELOJ DE LA MISIÓN',
       ' LIMPIAR    BORRA LA PANTALLA',
       ' ELVIN      ESTADO DE LA CONEXIÓN',
+      ' SPRITES    CÓMO HACER SPRITES EN BASIC',
       ...t.extra.help.flatMap(fn => fn()),
       ' SALIR      CIERRA LA SESIÓN (O ESC)',
       flags.freeCodes ? '(*) NO GASTA CLAVES (OPCIÓN FÁCIL).' : '(*) GASTA UNA CLAVE DE ESE TIPO.',
@@ -377,6 +443,13 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
   function act(cmd) {
     switch (cmd) {
       case 'ayuda': help(); ready(); return true;
+      case 'sprites': rows(SPRITES_HELP); ready(); return true;
+      case 'spritesDemo':
+        basic.program.clear();
+        for (const l of SPRITES_DEMO) basic.enter(l);
+        rows(['EJEMPLO CARGADO (UN PLATO VOLADOR).', 'RUN LO CORRE, LIST LO MUESTRA;', 'UNA TECLA LO TERMINA.']);
+        ready();
+        return true;
       case 'estado': rows(statusRows()); ready(); return true;
       case 'reiniciar': option(OPTIONS.reiniciar); return true;
       case 'siesta': option(OPTIONS.siesta); return true;
@@ -607,7 +680,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
   function tick() {
     t.frame++;
     // El programa BASIC corre de a poco, sin adelantarse demasiado a lo que todavía no salió en la pantalla.
-    if (basic.state === 'run' && t.out.length < 160) basic.step(400);
+    if (basic.state === 'run' && t.out.length < 160) basic.step(spritesOn(basic.mem) ? C64_SPEED : 400);
     if (t.waiting === 'basic' && !t.out.length) {
       if (basic.state === 'idle') t.waiting = null;
       else if (basic.state === 'input') { t.waiting = null; t.basicInput = true; }
@@ -676,9 +749,13 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     }
   }
 
+  // Para los sprites: dónde hay letras (detrás de las letras, choques) y qué sprite pintó cada punto.
+  const textMask = new Uint8Array(W * H), owner = new Uint8Array(W * H);
   m.overlays.push(frame => {
     if (!t.active) { drawZzz(frame); return; }
     tick();
+    const sprites = spritesOn(basic.mem);
+    if (sprites) textMask.fill(0);
     frame.fill(t.border ?? COLORS.border);
     const paper = t.paper ?? COLORS.background;
     for (let y = Y0; y < Y0 + ROWS * 8; y++) frame.fill(paper, y * W + X0, y * W + X0 + COLS * 8);
@@ -695,9 +772,15 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
         for (let y = 0; y < 8; y++) {
           const bits = inv ? ~g[y] & 0xFF : g[y];
           if (!bits) continue;
-          for (let b = 0; b < 8; b++) if (bits & (0x80 >> b)) frame[base + y * W + b] = ink;
+          for (let b = 0; b < 8; b++) if (bits & (0x80 >> b)) { frame[base + y * W + b] = ink; if (sprites) textMask[base + y * W + b] = 1; }
         }
       }
+    }
+    // Los sprites del BASIC, encima de las letras (o detrás, si se pidió) y tapados por el borde.
+    if (sprites) {
+      const hit = drawSprites(frame, W, basic.mem, { x: X0, y: Y0, w: COLS * 8, h: ROWS * 8 }, textMask, owner);
+      hits.sprite |= hit.sprite;
+      hits.text |= hit.text;
     }
   });
 
@@ -734,6 +817,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     if (!t.active) return;
     t.active = false;
     basic.halt();                      // un programa BASIC que estaba corriendo se corta (CONT lo sigue)
+    basic.mem[VIC + REG.enable] = 0;   // y sus sprites se apagan (no quedan esperando en la próxima terminal)
     t.basicInput = false;
     t.fire = false; t.joy = 0; t.pending = null; t.busy = null; t.waiting = null; t.out = []; t.paste = '';
     m.joy2 = 0;

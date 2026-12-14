@@ -45,6 +45,30 @@ const isLetter = c => c >= 'A' && c <= 'Z';
 const isDigit = c => c >= '0' && c <= '9';
 const keywordAt = (s, p) => KEYWORDS.find(k => s.startsWith(k, p)) || null;
 
+// Las teclas especiales dentro de las comillas, como se escriben hoy los listados de los manuales y las revistas
+// (en el C64 se veían como letras invertidas): "{CLR}", "{HOME}", "{DOWN}", "{RVS ON}", "{RED}"... Con repetición:
+// "{3 DOWN}", "{DOWN*3}" o "{DOWN 3}". Lo que no se reconoce queda tal cual.
+export const CONTROL_CODES = {
+  CLR: 147, CLEAR: 147, 'SHIFT CLR': 147, HOME: 19, 'CLR HOME': 19,
+  DOWN: 17, UP: 145, RIGHT: 29, LEFT: 157, 'CRSR DOWN': 17, 'CRSR UP': 145, 'CRSR RIGHT': 29, 'CRSR LEFT': 157,
+  'RVS ON': 18, RVSON: 18, RVS: 18, 'REVERSE ON': 18, 'RVS OFF': 146, RVSOFF: 146, 'REVERSE OFF': 146,
+  BLK: 144, BLACK: 144, WHT: 5, WHITE: 5, RED: 28, CYN: 159, CYAN: 159, PUR: 156, PURPLE: 156, GRN: 30, GREEN: 30,
+  BLU: 31, BLUE: 31, YEL: 158, YELLOW: 158, ORNG: 129, ORANGE: 129, BRN: 149, BROWN: 149, LRED: 150, 'LT RED': 150,
+  'LIGHT RED': 150, GRY1: 151, 'DK GRAY': 151, 'DARK GRAY': 151, GRY2: 152, GRAY: 152, GREY: 152, LGRN: 153,
+  'LT GREEN': 153, 'LIGHT GREEN': 153, LBLU: 154, 'LT BLUE': 154, 'LIGHT BLUE': 154, GRY3: 155, 'LT GRAY': 155,
+  'LIGHT GRAY': 155,
+};
+export function controlCodes(text) {
+  if (!text.includes('{')) return text;
+  return text.replace(/\{([^{}]*)\}/g, (all, inside) => {
+    let name = inside.trim().replace(/\s+/g, ' '), times = 1, m;
+    if ((m = /^(\d+)\s*(.+)$/.exec(name))) { times = Number(m[1]); name = m[2]; }
+    else if ((m = /^(.+?)\s*[*\s]\s*(\d+)$/.exec(name))) { name = m[1]; times = Number(m[2]); }
+    const code = CONTROL_CODES[name];
+    return code === undefined || times < 1 || times > 255 ? all : String.fromCharCode(code).repeat(times);
+  });
+}
+
 export function tokenize(src) {
   const s = String(src).toUpperCase(), out = [];
   let p = 0;
@@ -55,7 +79,7 @@ export function tokenize(src) {
     if (c === '"') {
       let q = p + 1;
       while (q < s.length && s[q] !== '"') q++;
-      out.push({ k: 'str', v: s.slice(p + 1, q), p: start, e: Math.min(s.length, q + 1) });
+      out.push({ k: 'str', v: controlCodes(s.slice(p + 1, q)), p: start, e: Math.min(s.length, q + 1) });
       p = q + 1;
       continue;
     }
