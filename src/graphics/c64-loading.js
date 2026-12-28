@@ -6,8 +6,8 @@
 //  2. los datos (tres cuartos de segundo): pulsos cortos y largos, rayas finas de alto distinto y de muchos colores (el
 //     de los últimos 4 bits leídos, como los cargadores que escribían en $D020 el byte que iban armando), 50 veces por
 //     segundo como en un C64 PAL. Si el resto de la página (build/app.js pesa 9 MB) tarda más, siguen hasta que cargue;
-//  3. terminada la carga (done), vuelve el tono piloto, más tranquilo (10 cambios por segundo), hasta que se aprieta
-//     el botón de "play".
+//  3. terminada la carga (done), siguen las rayas de muchos colores, igual de rápidas (50 cambios por segundo), hasta
+//     que se aprieta el botón de "play" (pedido del usuario: que se vean todos los colores, no sólo azul y celeste).
 // El segundo es de rayas que se ven: si pasa un rato sin dibujar (la pestaña estaba oculta o la página estaba
 // ocupada cargando), siguen desde donde estaban. Todo en el cuadro de 384 x 272 con los 16 colores del C64 (el mismo
 // que dibuja el VIC-II), así sale con la paleta y el borde elegidos en Opciones. Con la opción apagada no hay rayas:
@@ -20,7 +20,7 @@ export const STRIPE_COLORS = { pilot: [6, 14], off: 0 };
 
 // Cada cuánto cambian las rayas (ms): un cuadro PAL mientras carga; más despacio después. Con "reducir movimiento"
 // del sistema, menos de 3 veces por segundo siempre.
-const FRAME_MS = { pilot: 20, data: 20, idle: 100 };
+const FRAME_MS = { pilot: 20, data: 20, idle: 20 };   // también esperando el play, a 50 por segundo (pedido del usuario)
 const CALM_FRAME_MS = 400;
 const PAUSE_MS = 250;   // más que esto sin dibujar es una pausa: no cuenta para el segundo de rayas
 // Pulsos del casete medidos en líneas de pantalla (una línea = 64 µs): el piloto es parejo; los datos, un pulso corto
@@ -133,14 +133,15 @@ export class LoadingScreen {
   stripes(mode, k) {
     const f = this.frame;
     const g0 = k * PAL.LINES + PAL.VISIBLE_Y0;   // primera línea visible de este cuadro, contada desde el principio
-    if (mode !== 'data') {
+    if (mode === 'pilot') {
       for (let y = 0; y < H; y++) f.fill(STRIPE_COLORS.pilot[Math.floor((g0 + y) / PILOT_PULSE) & 1], y * W, y * W + W);
       return;
     }
     // Datos: cada pulso es un bit (corto 0, largo 1) que entra al byte que se va armando, y el borde toma sus últimos
     // 4 bits; los pulsos siguen entre cuadro y cuadro (también en las líneas que no se ven). Tras un salto grande (la
     // pestaña estuvo oculta) se retoma desde este cuadro.
-    if (this.edge === null || this.edge < g0 - 2 * PAL.LINES) this.edge = g0;
+    // (también si quedaron adelante: al pasar a la espera, más lenta, los cuadros se cuentan de nuevo)
+    if (this.edge === null || this.edge < g0 - 2 * PAL.LINES || this.edge > g0 + 2 * PAL.LINES) this.edge = g0;
     let bits = 0, left = 0;
     for (let y = 0; y < H; y++) {
       const g = g0 + y;

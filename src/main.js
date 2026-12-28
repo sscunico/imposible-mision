@@ -25,6 +25,7 @@ import { installTalk, TALK_NAMES } from './game/talk.js';
 import { installSplitFix } from './game/split-fix.js';
 import { canSave, snapshot, restore, describe as describeSave } from './game/savegame.js';
 import { Account } from './ui/account.js';
+import { createAccountView, avatarHtml, escapeHtml } from './ui/account-view.js';
 import { SaveStore, SLOTS } from './ui/saves.js';
 
 const $ = window.jQuery;
@@ -70,7 +71,6 @@ const hex = (v, n = 2) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
 const bcd = v => v.toString(16).padStart(2, '0');
 // Una computadora: el puntero principal es un mouse o un trackpad (no un dedo).
 const isDesktop = () => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
-const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function loadSettings() {
   try {
@@ -131,7 +131,8 @@ class App {
     this.terminalAI = /^https?:$/.test(location.protocol) ? httpAI() : null;
     this.welcomeHistory = loadWelcomeHistory();
     // La cuenta de Google y las partidas guardadas en este navegador (src/ui/account.js, src/ui/saves.js).
-    this.account = new Account({ onChange: () => { this.renderAccount(); if ($('#saves-modal').hasClass('show')) this.renderSaves(); } });
+    this.account = null;         // (la arma build/loader.js, para que el botón esté desde el principio; ver init)
+    this.accountView = null;
     this.saves = new SaveStore();
     this.savesPaused = false;    // la ventana de partidas pausó el juego (y lo sigue al cerrarse)
   }
@@ -149,8 +150,13 @@ class App {
     this.bindUi();
     this.initTooltips();
     this.setupTouch();
-    this.renderAccount();
-    this.account.init().catch(() => {});
+    // La cuenta: la arrancó el cargador (src/loader.js); si no estaba, se arranca acá.
+    this.account = boot?.account || new Account();
+    this.accountView = boot?.accountView || createAccountView(this.account);
+    if (!boot?.account) this.account.init().catch(() => {});
+    this.accountView.openSaves = () => { this.hideTooltips(); bs.Modal.getOrCreateInstance($('#saves-modal')[0]).show(); };
+    this.accountView.onChange = () => { if ($('#saves-modal').hasClass('show')) this.renderSaves(); };
+    this.accountView.render();
     this.layout();
     $(window).on('resize', () => this.layout());
     // Ctrl+V (o pegar del menú del navegador) con una terminal abierta: el texto entra en la terminal.
@@ -344,7 +350,6 @@ class App {
     $('#saves-list').on('click', '[data-save]', e => this.saveGame(Number($(e.currentTarget).data('save'))));
     $('#saves-list').on('click', '[data-load]', e => this.loadGame(Number($(e.currentTarget).data('load'))));
     $('#saves-list').on('click', '[data-delete]', e => this.deleteSave(Number($(e.currentTarget).data('delete'))));
-    $('#account-area, #saves-account').on('click', '[data-signout]', () => this.account.signOut());
 
     // controles
     $('#controls-modal').on('show.bs.modal', () => this.renderBindings());
@@ -593,18 +598,7 @@ class App {
   }
 
   // ---------------- cuenta de Google y partidas guardadas ----------------
-  // Arriba a la derecha: el botón de Google, o quién entró (con Salir).
-  renderAccount() {
-    const a = this.account, p = a.profile, box = $('#account-area');
-    if (p) {
-      box.html(`<span class="account-chip">${p.picture ? `<img src="${escapeHtml(p.picture)}" alt="" referrerpolicy="no-referrer">` : ''}
-        <span class="account-name">${escapeHtml(p.first)}</span></span>
-        <button type="button" class="btn btn-sm btn-outline-light account-out" data-signout>Salir</button>`);
-    } else if (a.ready) {
-      box.html('<div class="account-google"></div>');
-      a.renderButton(box.find('.account-google')[0], { size: 'small' });
-    } else box.empty();
-  }
+  // (la barra de arriba con la cuenta: src/ui/account-view.js)
 
   savesError(text) { $('#saves-error').text(text || '').toggleClass('d-none', !text); }
 
@@ -613,17 +607,18 @@ class App {
     const head = $('#saves-account'), list = $('#saves-list'), hint = $('#saves-hint');
     this.savesError(a.error);
     if (!p) {
+      // El botón oficial de Google (grande); si Google no puede dibujarlo, por qué.
+      const note = a.redirect
+        ? `Google acepta esta página en localhost: <a href="${escapeHtml(a.redirect)}">abrila ahí</a> para entrar.`
+        : escapeHtml(a.reason || (a.ready ? '' : 'Conectando con Google…'));
       head.html(`<p class="mb-2">Entrá con tu cuenta de Google para guardar la partida y seguirla otro día.</p>
-        <div class="saves-google"></div>`);
-      if (!a.renderButton(head.find('.saves-google')[0], { size: 'large' })) {
-        head.find('.saves-google').html(`<p class="small text-warning mb-0">${escapeHtml(a.reason || 'Conectando con Google…')}</p>`);
-      }
+        <div class="saves-google"></div>${note ? `<p class="small text-warning mt-2 mb-0">${note}</p>` : ''}`);
+      if (!a.renderButton(head.find('.saves-google')[0], { size: 'large' })) head.find('.saves-google').remove();
       hint.text('');
       list.empty();
       return;
     }
-    head.html(`<div class="d-flex align-items-center gap-2 mb-2"><span class="account-chip">${p.picture
-      ? `<img src="${escapeHtml(p.picture)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${escapeHtml(p.name)}</span></span>
+    head.html(`<div class="d-flex align-items-center gap-2 mb-2"><span class="account-chip account-chip-big">${avatarHtml(p)}<span>${escapeHtml(p.name)}</span></span>
       <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-signout>Salir</button></div>`);
     const here = !!this.machine && canSave(this.machine, this.mods);
     hint.text(!this.machine ? 'Elegí una partida para cargarla, o empezá a jugar para guardar una.'

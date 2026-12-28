@@ -22,7 +22,8 @@ export async function start({ port = process.env.PORT || 8065, host = process.en
     if (socket || !host) server.listen(port, ok); else server.listen(port, host, ok);
   });
   const key = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
-  console.log(socket ? `Impossible Mission web: escuchando en ${port}` : `Impossible Mission web: http://${!host || host === '0.0.0.0' ? '127.0.0.1' : host}:${port}/`);
+  // (localhost y no 127.0.0.1: es la dirección que se autoriza en Google para entrar con la cuenta)
+  console.log(socket ? `Impossible Mission web: escuchando en ${port}` : `Impossible Mission web: http://${!host || host === '0.0.0.0' || host === '127.0.0.1' ? 'localhost' : host}:${port}/`);
   console.log(!loaded.ai ? `ELVIN (la IA de las terminales) apagado: ${loaded.reason}`
     : key ? `ELVIN (la IA de las terminales): ${loaded.ai.model}, con clave de la API`
       : 'ELVIN (la IA de las terminales): falta la clave. Poné ANTHROPIC_API_KEY=tu-clave en el archivo .env del juego y volvé a correr npm start.');

@@ -72,7 +72,7 @@ test('las rayas duran 1 segundo y terminan (done: arranca el juego)', () => {
   assert.equal(ls.done, true, 'al segundo');
 });
 
-test('si la página tarda más de 1 s en cargar, los datos siguen hasta que cargue; después, rayas tranquilas', () => {
+test('si la página tarda más de 1 s en cargar, los datos siguen hasta que cargue; después, siguen las rayas de colores igual de rápidas', () => {
   const ls = make();
   run(ls, 20000, 0, 20);
   assert.equal(ls.phase, 'datos', 'sin la página cargada siguen las rayas de datos');
@@ -81,10 +81,10 @@ test('si la página tarda más de 1 s en cargar, los datos siguen hasta que carg
   run(ls, 20100, 20000);
   assert.equal(ls.phase, 'listo');
   assert.equal(ls.done, true);
-  assert.deepEqual([...colors(ls.frame)].sort((a, b) => a - b), pilotColors, 'vuelve el tono piloto');
+  assert.ok(colors(ls.frame).size > 2, 'siguen las rayas de muchos colores (no sólo azul y celeste)');
   let changes = 0;
   for (let t = 20110; t <= 21100; t += 10) if (ls.update(t)) changes++;
-  assert.ok(changes <= 10, `${changes} cambios en un segundo (más tranquilas)`);
+  assert.ok(changes >= 45, `${changes} cambios en un segundo (igual de rápidas que cargando)`);
 });
 
 test('un rato sin dibujar (pestaña oculta, página ocupada) no cuenta: el segundo es de rayas que se ven', () => {

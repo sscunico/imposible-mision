@@ -1,11 +1,14 @@
-// La cuenta de Google del jugador (Google Identity Services: el botón "Acceder con Google"). No es del juego original.
-// Sirve para saber quién juega y guardar sus partidas en este navegador (src/ui/saves.js, por cuenta): del token que
-// da Google se toman el identificador de la cuenta, el nombre y la foto, y el token se descarta. No se manda a ningún
-// servidor (no hace falta: las partidas no salen del navegador). El correo no se guarda.
+// La cuenta de Google del jugador (Google Identity Services: el botón oficial "Acceder con Google"). No es del juego
+// original. Sirve para saber quién juega y guardar sus partidas en este navegador (src/ui/saves.js, por cuenta). El
+// botón lo dibuja Google (google.accounts.id.renderButton): al entrar, Google da un token con la cuenta, el nombre, la
+// foto y el correo; de ahí se toman la cuenta, el nombre y la foto (el correo no se guarda) y el token se descarta. No
+// se manda a ningún servidor (no hace falta: las partidas no salen del navegador). Los alcances son los básicos de
+// "Acceder con Google" (openid, email, profile): no hay que agregar ninguno en la pantalla de consentimiento.
 //
 // El identificador de cliente (Client ID) de Google lo da la página en <meta name="google-client-id"> o el servidor
-// en /api/config (tools/serve-app.mjs, con GOOGLE_CLIENT_ID en el .env). Abriendo index.html desde el disco no hay
-// cuenta (Google no acepta páginas file://).
+// en /api/config (tools/serve-app.mjs, con GOOGLE_CLIENT_ID en el .env). Google sólo dibuja el botón en las
+// direcciones autorizadas en ese cliente ("Orígenes autorizados de JavaScript"): abriendo index.html desde el disco no
+// hay cuenta, y en 127.0.0.1 se avisa que hay que abrirlo en localhost (la dirección que se autoriza para probar).
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client';
 export const ACCOUNT_KEY = 'impossible-mission-c64.account.v1';
@@ -30,6 +33,12 @@ export function profileFromToken(token, clientId, now = Date.now()) {
   return { sub: String(p.sub), name, first: String(p.given_name || name.split(' ')[0]), picture: p.picture ? String(p.picture) : null };
 }
 
+// La misma página en localhost, si se abrió en 127.0.0.1 (o [::1]): null si ya está bien.
+export function localhostUrl(loc) {
+  if (!/^https?:$/.test(loc.protocol) || !/^(127\.0\.0\.1|\[::1\])$/.test(loc.hostname)) return null;
+  return `${loc.protocol}//localhost${loc.port ? ':' + loc.port : ''}${loc.pathname}${loc.search}${loc.hash}`;
+}
+
 function loadProfile() {
   try {
     const p = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null');
@@ -47,7 +56,7 @@ function loadScript(src, timeout = 15000) {
     const timer = setTimeout(() => fail(new Error('Google no respondió')), timeout);
     s.src = src; s.async = true; s.defer = true;
     s.onload = () => { clearTimeout(timer); ok(); };
-    s.onerror = () => { clearTimeout(timer); fail(new Error('no se pudo cargar el acceso de Google')); };
+    s.onerror = () => { clearTimeout(timer); fail(new Error('no se pudo cargar el acceso de Google (¿un bloqueador de anuncios?)')); };
     document.head.appendChild(s);
   });
 }
@@ -70,19 +79,29 @@ export class Account {
     this.clientId = null;
     this.ready = false;             // el botón de Google se puede dibujar
     this.reason = null;             // por qué no (para mostrarlo)
-    this.error = null;
+    this.error = null;              // lo que salió mal al entrar
+    this.redirect = null;           // la misma página en localhost (si se abrió en 127.0.0.1)
   }
+
+  changed() { try { this.onChange(this); } catch { /* lo que dibuja no frena la cuenta */ } }
 
   async init() {
     if (!/^https?:$/.test(location.protocol)) {
       this.reason = 'Para entrar con Google, abrí el juego desde el sitio o con npm start (no desde el archivo).';
-      this.onChange(this);
+      this.changed();
       return this;
     }
     this.clientId = await findClientId();
     if (!this.clientId) {
       this.reason = 'Falta configurar el acceso con Google en el servidor (GOOGLE_CLIENT_ID, ver .env.example).';
-      this.onChange(this);
+      this.changed();
+      return this;
+    }
+    // Google no dibuja el botón en 127.0.0.1 (se autoriza localhost): se avisa adónde ir.
+    this.redirect = localhostUrl(location);
+    if (this.redirect) {
+      this.reason = 'Google acepta esta página en localhost: abrila ahí para entrar.';
+      this.changed();
       return this;
     }
     try {
@@ -97,9 +116,9 @@ export class Account {
       this.ready = true;
       this.reason = null;
     } catch (err) {
-      this.reason = `No se pudo conectar con Google (${err.message}).`;
+      this.reason = `No se pudo conectar con Google: ${err.message}.`;
     }
-    this.onChange(this);
+    this.changed();
     return this;
   }
 
@@ -111,23 +130,25 @@ export class Account {
     } catch (err) {
       this.error = `No se pudo entrar: ${err.message}.`;
     }
-    this.onChange(this);
+    this.changed();
   }
 
-  // El botón oficial de Google, dibujado en el elemento (lo dibuja el script de Google).
-  renderButton(el, { size = 'medium' } = {}) {
-    if (!el || !this.ready) return false;
+  // El botón oficial de Google, dibujado por Google en el elemento: el de "Acceder con Google" o, icon, sólo la G
+  // (para el celular). En el tema oscuro de Google (filled_black), que va con la página.
+  renderButton(el, { size = 'medium', icon = false } = {}) {
+    if (!el || !this.ready || !window.google?.accounts?.id) return false;
     el.innerHTML = '';
-    window.google.accounts.id.renderButton(el, {
-      type: 'standard', theme: 'filled_black', size, text: 'signin_with', shape: 'pill', logo_alignment: 'left', locale: 'es-419',
-    });
+    window.google.accounts.id.renderButton(el, icon
+      ? { type: 'icon', theme: 'filled_black', size, shape: 'circle' }
+      : { type: 'standard', theme: 'filled_black', size, text: 'signin_with', shape: 'pill', logo_alignment: 'left', locale: 'es-419' });
     return true;
   }
 
   signOut() {
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch { /* sin Google */ }
     this.profile = null;
+    this.error = null;
     storeProfile(null);
-    this.onChange(this);
+    this.changed();
   }
 }

@@ -5,6 +5,13 @@
 import { CanvasRenderer } from './graphics/canvas-renderer.js';
 import { LoadingScreen } from './graphics/c64-loading.js';
 import { SCREEN_DEFAULTS, readStoredSettings, applyScreenSettings, applyTouch, fitScreen, prefersCalm, trackViewportHeight } from './ui/screen.js';
+import { Account } from './ui/account.js';
+import { createAccountView } from './ui/account-view.js';
+
+// La cuenta de Google (src/ui/account.js): el botón para entrar está desde el principio, aunque el juego tarde en bajar.
+const account = new Account();
+const accountView = createAccountView(account);
+account.init().catch(() => {});
 
 const canvas = document.getElementById('screen');
 if (canvas) {
@@ -39,7 +46,7 @@ if (canvas) {
   play?.addEventListener('click', want);
   window.addEventListener('keydown', want);
   const boot = window.impossibleMissionBoot = {
-    renderer, intro, sizedAt: performance.now(), firstSize: size && { w: size.cssW, h: size.cssH },
+    renderer, intro, account, accountView, sizedAt: performance.now(), firstSize: size && { w: size.cssW, h: size.cssH },
     // La interfaz ya cargó: sigue ella con las rayas, en su propio bucle.
     handOff() {
       cancelAnimationFrame(raf);
@@ -48,7 +55,7 @@ if (canvas) {
       window.removeEventListener('keydown', want);
       intro.markReady(performance.now());
       this.handedOffAt = performance.now();
-      return { renderer, intro };
+      return { renderer, intro, account, accountView };
     },
   };
 }

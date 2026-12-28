@@ -119,7 +119,7 @@
   var W = PAL.VISIBLE_W;
   var H = PAL.VISIBLE_H;
   var STRIPE_COLORS = { pilot: [6, 14], off: 0 };
-  var FRAME_MS = { pilot: 20, data: 20, idle: 100 };
+  var FRAME_MS = { pilot: 20, data: 20, idle: 20 };
   var CALM_FRAME_MS = 400;
   var PAUSE_MS = 250;
   var PILOT_PULSE = 3.4;
@@ -233,11 +233,11 @@
     stripes(mode, k) {
       const f = this.frame;
       const g0 = k * PAL.LINES + PAL.VISIBLE_Y0;
-      if (mode !== "data") {
+      if (mode === "pilot") {
         for (let y = 0; y < H; y++) f.fill(STRIPE_COLORS.pilot[Math.floor((g0 + y) / PILOT_PULSE) & 1], y * W, y * W + W);
         return;
       }
-      if (this.edge === null || this.edge < g0 - 2 * PAL.LINES) this.edge = g0;
+      if (this.edge === null || this.edge < g0 - 2 * PAL.LINES || this.edge > g0 + 2 * PAL.LINES) this.edge = g0;
       let bits = 0, left = 0;
       for (let y = 0; y < H; y++) {
         const g = g0 + y;
@@ -317,7 +317,215 @@
     return size;
   }
 
+  // src/ui/account.js
+  var GSI_SRC = "https://accounts.google.com/gsi/client";
+  var ACCOUNT_KEY = "impossible-mission-c64.account.v1";
+  function decodeJwt(token) {
+    const part = String(token || "").split(".")[1];
+    if (!part) throw new Error("no es un token");
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function profileFromToken(token, clientId, now = Date.now()) {
+    const p = decodeJwt(token);
+    if (!p || !p.sub) throw new Error("el token no trae la cuenta");
+    if (clientId && p.aud !== clientId) throw new Error("el token es de otra aplicación");
+    if (!/^(https:\/\/)?accounts\.google\.com$/.test(p.iss || "")) throw new Error("el token no es de Google");
+    if (p.exp && p.exp * 1e3 < now - 6e4) throw new Error("el token está vencido");
+    const name = String(p.name || p.given_name || "Agente");
+    return { sub: String(p.sub), name, first: String(p.given_name || name.split(" ")[0]), picture: p.picture ? String(p.picture) : null };
+  }
+  function localhostUrl(loc) {
+    if (!/^https?:$/.test(loc.protocol) || !/^(127\.0\.0\.1|\[::1\])$/.test(loc.hostname)) return null;
+    return `${loc.protocol}//localhost${loc.port ? ":" + loc.port : ""}${loc.pathname}${loc.search}${loc.hash}`;
+  }
+  function loadProfile() {
+    try {
+      const p = JSON.parse(localStorage.getItem(ACCOUNT_KEY) || "null");
+      return p && typeof p.sub === "string" ? p : null;
+    } catch {
+      return null;
+    }
+  }
+  function storeProfile(p) {
+    try {
+      if (p) localStorage.setItem(ACCOUNT_KEY, JSON.stringify(p));
+      else localStorage.removeItem(ACCOUNT_KEY);
+    } catch {
+    }
+  }
+  function loadScript(src, timeout = 15e3) {
+    return new Promise((ok, fail) => {
+      if (window.google?.accounts?.id) {
+        ok();
+        return;
+      }
+      const s = document.createElement("script");
+      const timer = setTimeout(() => fail(new Error("Google no respondió")), timeout);
+      s.src = src;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => {
+        clearTimeout(timer);
+        ok();
+      };
+      s.onerror = () => {
+        clearTimeout(timer);
+        fail(new Error("no se pudo cargar el acceso de Google (¿un bloqueador de anuncios?)"));
+      };
+      document.head.appendChild(s);
+    });
+  }
+  async function findClientId() {
+    const meta = document.querySelector('meta[name="google-client-id"]')?.content?.trim();
+    if (meta) return meta;
+    try {
+      const r = await fetch("api/config", { cache: "no-store" });
+      if (!r.ok) return null;
+      const cfg = await r.json();
+      return typeof cfg.googleClientId === "string" && cfg.googleClientId.trim() ? cfg.googleClientId.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+  var Account = class {
+    constructor({ onChange = () => {
+    } } = {}) {
+      this.onChange = onChange;
+      this.profile = loadProfile();
+      this.clientId = null;
+      this.ready = false;
+      this.reason = null;
+      this.error = null;
+      this.redirect = null;
+    }
+    changed() {
+      try {
+        this.onChange(this);
+      } catch {
+      }
+    }
+    async init() {
+      if (!/^https?:$/.test(location.protocol)) {
+        this.reason = "Para entrar con Google, abrí el juego desde el sitio o con npm start (no desde el archivo).";
+        this.changed();
+        return this;
+      }
+      this.clientId = await findClientId();
+      if (!this.clientId) {
+        this.reason = "Falta configurar el acceso con Google en el servidor (GOOGLE_CLIENT_ID, ver .env.example).";
+        this.changed();
+        return this;
+      }
+      this.redirect = localhostUrl(location);
+      if (this.redirect) {
+        this.reason = "Google acepta esta página en localhost: abrila ahí para entrar.";
+        this.changed();
+        return this;
+      }
+      try {
+        await loadScript(GSI_SRC);
+        window.google.accounts.id.initialize({
+          client_id: this.clientId,
+          callback: (r) => this.signedIn(r && r.credential),
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          context: "signin"
+        });
+        this.ready = true;
+        this.reason = null;
+      } catch (err) {
+        this.reason = `No se pudo conectar con Google: ${err.message}.`;
+      }
+      this.changed();
+      return this;
+    }
+    signedIn(token) {
+      try {
+        this.profile = profileFromToken(token, this.clientId);
+        this.error = null;
+        storeProfile(this.profile);
+      } catch (err) {
+        this.error = `No se pudo entrar: ${err.message}.`;
+      }
+      this.changed();
+    }
+    // El botón oficial de Google, dibujado por Google en el elemento: el de "Acceder con Google" o, icon, sólo la G
+    // (para el celular). En el tema oscuro de Google (filled_black), que va con la página.
+    renderButton(el, { size = "medium", icon = false } = {}) {
+      if (!el || !this.ready || !window.google?.accounts?.id) return false;
+      el.innerHTML = "";
+      window.google.accounts.id.renderButton(el, icon ? { type: "icon", theme: "filled_black", size, shape: "circle" } : { type: "standard", theme: "filled_black", size, text: "signin_with", shape: "pill", logo_alignment: "left", locale: "es-419" });
+      return true;
+    }
+    signOut() {
+      try {
+        window.google?.accounts?.id?.disableAutoSelect();
+      } catch {
+      }
+      this.profile = null;
+      this.error = null;
+      storeProfile(null);
+      this.changed();
+    }
+  };
+
+  // src/ui/account-view.js
+  var escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var avatarHtml = (p) => {
+    const initial = `<span class="account-initial" aria-hidden="true">${escapeHtml((p.first || p.name || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
+    if (!p.picture) return `<span class="account-avatar">${initial}</span>`;
+    return `<span class="account-avatar"><img src="${escapeHtml(p.picture)}" alt="" referrerpolicy="no-referrer"
+    onerror="this.remove()">${initial}</span>`;
+  };
+  function createAccountView(account2, { openSaves = null } = {}) {
+    const view = { account: account2, openSaves, onChange: null };
+    let drawn = null;
+    view.render = () => {
+      const box = document.getElementById("account-area"), mini = document.getElementById("account-mini");
+      const p = account2.profile;
+      const key = p ? `cuenta:${p.sub}:${p.name}:${p.picture}` : account2.ready ? "google" : "nada";
+      if (key === drawn) return;
+      drawn = key;
+      if (box) {
+        if (p) {
+          box.innerHTML = `<span class="account-chip" title="${escapeHtml(p.name)}">${avatarHtml(p)}<span class="account-name">${escapeHtml(p.name)}</span></span>
+          <button type="button" class="btn btn-sm btn-outline-light account-out" data-signout>Salir</button>`;
+        } else if (account2.ready) {
+          box.innerHTML = '<div class="account-google"></div>';
+          account2.renderButton(box.firstElementChild, { size: "medium" });
+        } else box.innerHTML = "";
+      }
+      if (mini) {
+        if (p) {
+          mini.innerHTML = `<button type="button" class="account-mini" data-open-saves aria-label="${escapeHtml(p.name)}: tus partidas">
+          ${avatarHtml(p)}<span class="account-mini-name">${escapeHtml(p.first)}</span></button>`;
+        } else if (account2.ready) {
+          mini.innerHTML = '<div class="account-google-icon"></div>';
+          account2.renderButton(mini.firstElementChild, { size: "medium", icon: true });
+        } else mini.innerHTML = "";
+      }
+    };
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest?.("[data-signout], [data-open-saves]");
+      if (!t) return;
+      if (t.matches("[data-signout]")) account2.signOut();
+      else view.openSaves?.();
+    });
+    account2.onChange = () => {
+      view.render();
+      view.onChange?.();
+    };
+    view.render();
+    return view;
+  }
+
   // src/loader.js
+  var account = new Account();
+  var accountView = createAccountView(account);
+  account.init().catch(() => {
+  });
   var canvas = document.getElementById("screen");
   if (canvas) {
     const s = { ...SCREEN_DEFAULTS, ...readStoredSettings() };
@@ -351,6 +559,8 @@
     const boot = window.impossibleMissionBoot = {
       renderer,
       intro,
+      account,
+      accountView,
       sizedAt: performance.now(),
       firstSize: size && { w: size.cssW, h: size.cssH },
       // La interfaz ya cargó: sigue ella con las rayas, en su propio bucle.
@@ -361,7 +571,7 @@
         window.removeEventListener("keydown", want);
         intro.markReady(performance.now());
         this.handedOffAt = performance.now();
-        return { renderer, intro };
+        return { renderer, intro, account, accountView };
       }
     };
   }

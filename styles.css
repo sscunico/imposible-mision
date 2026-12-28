@@ -703,15 +703,78 @@ body.touch-on.kb-on .stage {
   font-size: 0.85rem;
   color: var(--c64-light);
 }
-.account-chip img {
-  width: 1.5rem;
-  height: 1.5rem;
+/* La foto (o la inicial, debajo: se ve si no hay foto o no carga). */
+.account-avatar {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
   border-radius: 50%;
+  overflow: hidden;
+  background: var(--c64-blue);
+  border: 1px solid var(--c64-light);
+}
+.account-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.account-initial {
+  margin: auto;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--c64-light);
+  line-height: 1;
+}
+.account-name {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-chip-big .account-avatar { width: 2.2rem; height: 2.2rem; }
+.account-chip-big .account-initial { font-size: 1rem; }
+/* En el celular, al lado del botón del menú (siempre a la vista con el menú plegado): la G de Google o la foto. */
+.account-mini-box {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  margin-right: 0.5rem;
+}
+.account-mini-box:empty { display: none; }
+.account-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.55rem 0.15rem 0.15rem;
   border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--c64-light);
+  font-size: 0.8rem;
+  max-width: 45vw;
+}
+.account-mini-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* En los celulares angostos no entran la marca, el nombre y el botón del menú en un renglón: queda sólo la foto. */
+@media (max-width: 430px) {
+  .account-mini-name { display: none; }
+  .account-mini { padding: 0.15rem; }
+  .account-mini-box { margin-right: 0.35rem; }
 }
 .account-out { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
 .saves-account { margin-bottom: 0.5rem; }
 .saves-google { min-height: 2.6rem; }
+/* El botón de Google se dibuja en un marco de accounts.google.com, en claro: si el marco hereda el oscuro de la página
+   (data-bs-theme="dark"), Chrome le pinta un fondo blanco alrededor. Con el mismo esquema que el de Google, alrededor
+   del botón queda transparente (se ve la barra). */
+.account-google, .account-google-icon, .saves-google { color-scheme: light; }
 .saves-list .saves-slot {
   background: var(--app-panel);
   border-color: var(--app-line);
