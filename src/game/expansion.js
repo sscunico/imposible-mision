@@ -88,6 +88,9 @@ export function rng(seed) {
   };
   next.int = n => Math.floor(next() * n);
   next.shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = next.int(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+  // Para guardar la partida (src/game/savegame.js): por dónde va la secuencia, y seguir desde ahí.
+  next.state = () => a;
+  next.setState = s => { a = s >>> 0; };
   return next;
 }
 

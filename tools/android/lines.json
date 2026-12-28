@@ -10188,6 +10188,726 @@
     "nabla_t_secreto_3": [
       "Quería robots que piensen.",
       "Quería que pensaran. Funcionó."
+    ],
+    "tuerca_ascensor_trae": [
+      "¡Esperá, agente! ¡Te traigo la plataforma!",
+      "¡Quedate ahí, que te la traigo!",
+      "¡Ya va, ya va! ¡Voy a buscar la plataforma!",
+      "¡Yo te la traigo, agente!",
+      "¡No te muevas! ¡Ahí va la plataforma!",
+      "¡Dejame a mí! ¡Te traigo el ascensor!"
+    ],
+    "tuerca_ascensor_subite": [
+      "¡Listo! ¡Subite, agente!",
+      "¡Acá la tenés! ¡Subite!",
+      "¡Llegó la plataforma! ¡Arriba!",
+      "¡Tomá! ¡Subite, que es tuya!",
+      "¡Ya está! ¡Subí, subí!",
+      "¡Plataforma lista, agente!"
+    ],
+    "tuerca_ascensor_sube": [
+      "¡Agarrate, agente! ¡Subimos!",
+      "¡Para arriba vamos!",
+      "¡Arriba, arriba, arriba!",
+      "¡Te subo! ¡Agarrate fuerte!",
+      "¡Allá vamos! ¡Para arriba!",
+      "¡Subimos juntos, agente!"
+    ],
+    "tuerca_ascensor_baja": [
+      "¡Agarrate! ¡Bajamos!",
+      "¡Para abajo vamos!",
+      "¡Abajo, abajo!",
+      "¡Te bajo, agente!",
+      "¡Allá vamos! ¡Para abajo!",
+      "¡Bajamos juntos!"
+    ],
+    "chaveta_ascensor_trae": [
+      "¡Jijiji! ¡Te traigo la plataformita!",
+      "Esperá, que te la traigo... ¡jejé!",
+      "¡Una plataformita para el agente!",
+      "¡Yo te la traigo! ¡Jijiji!",
+      "Quietito ahí, que ya viene...",
+      "¡Ahí va la plataformita! ¡Jejé!"
+    ],
+    "chaveta_ascensor_subite": [
+      "¡Subite! ¡Jijiji!",
+      "¡Listo, servida! ¡Jejé!",
+      "¡Acá está! ¡Subite rapidito!",
+      "¡Plataformita lista!",
+      "¡Arriba, agente! ¡Jijiji!",
+      "¡Ya llegó! ¡Subite!"
+    ],
+    "chaveta_ascensor_sube": [
+      "¡Para arriba! ¡Jijiji!",
+      "¡Agarrate, que subimos!",
+      "¡Arribita vamos! ¡Jejé!",
+      "¡Te subo, te subo!",
+      "¡Subimos! ¡Jijiji!",
+      "¡Upa! ¡Para arriba!"
+    ],
+    "chaveta_ascensor_baja": [
+      "¡Para abajo! ¡Jijiji!",
+      "¡Agarrate, que bajamos!",
+      "¡Abajito vamos! ¡Jejé!",
+      "¡Te bajo, te bajo!",
+      "¡Bajamos! ¡Jijiji!",
+      "¡Upa! ¡Para abajo!"
+    ],
+    "bulon_ascensor_trae": [
+      "Permítame, joven. Le traigo la plataforma.",
+      "Aguarde un momento: la plataforma va en camino.",
+      "Con todo respeto: espere ahí, que se la traigo.",
+      "Un cabecilla siempre trae el ascensor.",
+      "Quédese quieto, joven. Ya se la acerco.",
+      "Permiso: voy por la plataforma."
+    ],
+    "bulon_ascensor_subite": [
+      "Adelante, joven. Suba, por favor.",
+      "Su plataforma, joven. Suba usted.",
+      "Servido. Puede subir.",
+      "Con todo respeto: ya puede subir.",
+      "Plataforma a su disposición.",
+      "Suba, joven. Lo estaba esperando."
+    ],
+    "bulon_ascensor_sube": [
+      "Sujétese, joven. Subimos.",
+      "Con permiso: hacia arriba.",
+      "Ascendemos, joven.",
+      "Arriba, con todo respeto.",
+      "Agárrese bien. Subimos.",
+      "Lo subo, joven. Permítame."
+    ],
+    "bulon_ascensor_baja": [
+      "Sujétese, joven. Bajamos.",
+      "Con permiso: hacia abajo.",
+      "Descendemos, joven.",
+      "Abajo, con todo respeto.",
+      "Agárrese bien. Bajamos.",
+      "Lo bajo, joven. Permítame."
+    ],
+    "clavija_ascensor_trae": [
+      "Esperá, lindo. Te traigo la plataforma.",
+      "Quedate ahí, querido. Ya te la traigo.",
+      "Una plataforma para vos, bombón.",
+      "No te muevas, lindo. Ya viene.",
+      "Te la traigo, querido. Por vos, lo que sea.",
+      "Esperame. Ya te la acerco."
+    ],
+    "clavija_ascensor_subite": [
+      "Listo, lindo. Subite.",
+      "Tu plataforma, querido.",
+      "Servida, bombón. Arriba.",
+      "Subí, querido. Te espero.",
+      "Ya está. Subite conmigo.",
+      "Acá la tenés, lindo."
+    ],
+    "clavija_ascensor_sube": [
+      "Agarrate, querido. Subimos.",
+      "Para arriba, lindo.",
+      "Subimos juntitos, bombón.",
+      "Arriba vamos, querido.",
+      "Agarrate de mí. Subimos.",
+      "Te subo, lindo."
+    ],
+    "clavija_ascensor_baja": [
+      "Agarrate, querido. Bajamos.",
+      "Para abajo, lindo.",
+      "Bajamos juntitos, bombón.",
+      "Abajo vamos, querido.",
+      "Agarrate de mí. Bajamos.",
+      "Te bajo, lindo."
+    ],
+    "remache_ascensor_trae": [
+      "¡Esperá! ¡Te traigo la plataforma!",
+      "¡Quedate ahí! ¡Yo la traigo!",
+      "¡Dejame a mí! ¡Ya viene!",
+      "¡Ahí te la traigo, a la fuerza!",
+      "¡No te muevas! ¡La busco!",
+      "¡Yo la traigo! ¡Pum!"
+    ],
+    "remache_ascensor_subite": [
+      "¡Listo! ¡Subite!",
+      "¡Acá la tenés! ¡Arriba!",
+      "¡Subite, dale!",
+      "¡Plataforma servida! ¡Subí!",
+      "¡Arriba! ¡Rápido!",
+      "¡Ya está! ¡Subite!"
+    ],
+    "remache_ascensor_sube": [
+      "¡Agarrate! ¡Subimos!",
+      "¡Para arriba! ¡Pum!",
+      "¡Arriba, a la fuerza!",
+      "¡Te subo! ¡Agarrate!",
+      "¡Subimos! ¡Dale!",
+      "¡Arriba vamos!"
+    ],
+    "remache_ascensor_baja": [
+      "¡Agarrate! ¡Bajamos!",
+      "¡Para abajo! ¡Pum!",
+      "¡Abajo, a la fuerza!",
+      "¡Te bajo! ¡Agarrate!",
+      "¡Bajamos! ¡Dale!",
+      "¡Abajo vamos!"
+    ],
+    "tornillo_ascensor_trae": [
+      "¡Esperá! ¡Te traigo la plataforma! ¡Jajá!",
+      "¡Plataforma a domicilio! ¡Jajá!",
+      "¡Quedate ahí! ¡Ya viene el ascensor!",
+      "¡Yo te la traigo! ¡Sin chiste!",
+      "¡Pedido de plataforma! ¡En camino!",
+      "¡No te muevas! ¡Jajá!"
+    ],
+    "tornillo_ascensor_subite": [
+      "¡Llegó tu plataforma! ¡Jajá!",
+      "¡Subite! ¡No muerde!",
+      "¡Servido! ¡Arriba!",
+      "¡Plataforma entregada! ¡Jajá!",
+      "¡Subí, que nos vamos!",
+      "¡Arriba, agente! ¡Jajá!"
+    ],
+    "tornillo_ascensor_sube": [
+      "¡Agarrate! ¡Subimos! ¡Jajá!",
+      "¡Para arriba! ¡Como mi risa!",
+      "¡Arriba, arriba! ¡Jajá!",
+      "¡Te subo! ¡Sin cobrar!",
+      "¡Subimos! ¡Qué divertido!",
+      "¡Allá vamos! ¡Jajá!"
+    ],
+    "tornillo_ascensor_baja": [
+      "¡Agarrate! ¡Bajamos! ¡Jajá!",
+      "¡Para abajo! ¡Como mis chistes!",
+      "¡Abajo, abajo! ¡Jajá!",
+      "¡Te bajo! ¡Sin cobrar!",
+      "¡Bajamos! ¡Qué divertido!",
+      "¡Allá vamos! ¡Para abajo!"
+    ],
+    "perno_ascensor_trae": [
+      "E-esperá... te traigo la plataforma.",
+      "¡Q-quedate ahí! ¡Y-ya te la traigo!",
+      "Y-yo te la traigo... si puedo.",
+      "¡N-no te muevas! ¡Ya viene!",
+      "T-te la traigo, agente.",
+      "E-esperame... ya vuelvo con la plataforma."
+    ],
+    "perno_ascensor_subite": [
+      "¡L-listo! ¡Subite!",
+      "A-acá la tenés...",
+      "¡S-subite! ¡Ya está!",
+      "¡L-la traje! ¡La traje!",
+      "S-subí, agente... yo te espero.",
+      "¡Y-ya está! ¡Arriba!"
+    ],
+    "perno_ascensor_sube": [
+      "¡A-agarrate! ¡Subimos!",
+      "P-para arriba... ¡ay, qué alto!",
+      "¡S-subimos! ¡No mires abajo!",
+      "T-te subo, agente.",
+      "¡A-arriba vamos!",
+      "¡S-subiendo! ¡Agarrate fuerte!"
+    ],
+    "perno_ascensor_baja": [
+      "¡A-agarrate! ¡Bajamos!",
+      "P-para abajo... despacito.",
+      "¡B-bajamos! ¡No mires!",
+      "T-te bajo, agente.",
+      "¡A-abajo vamos!",
+      "¡B-bajando! ¡Agarrate fuerte!"
+    ],
+    "codigo_perdon": [
+      "¡Perdón, perdón, los amo!",
+      "¡Perdón, perdón, los amo! ¡A todos!"
+    ],
+    "codigo_rico": [
+      "¡Qué ricoooo!",
+      "¡Mmm! ¡Qué ricoooo!"
+    ],
+    "tuerca_codigo_perdon": [
+      "¡Perdón, perdón, los amo!",
+      "¡Perdón, perdón, los amo! ¡Mucho!"
+    ],
+    "tuerca_codigo_rico": [
+      "¡Qué ricoooo!",
+      "¡Qué ricoooo! ¡Yupi!"
+    ],
+    "nabla_codigo_perdon": [
+      "¡Perdón, perdón, los amo!",
+      "Perdón, perdón, los amo... Olvídenlo."
+    ],
+    "nabla_codigo_rico": [
+      "¡Qué ricoooo!",
+      "Mmm... ¡qué ricoooo!"
+    ],
+    "pico_codigo_perdon": [
+      "¡Perdón, perdón, los amo! ¡Rraa!",
+      "¡Rraa! ¡Perdón, perdón, los amo!"
+    ],
+    "pico_codigo_rico": [
+      "¡Qué ricoooo! ¡Rraa!",
+      "¡Rraa! ¡Qué ricoooo!"
+    ],
+    "chaveta_codigo_perdon": [
+      "¡Perdón, perdón, los amo! ¡Jijiji!",
+      "¡Perdón, perdón, los amo!"
+    ],
+    "chaveta_codigo_rico": [
+      "¡Qué ricoooo! ¡Jijiji!",
+      "¡Qué ricoooo!"
+    ],
+    "bulon_codigo_perdon": [
+      "Con todo respeto: ¡perdón, perdón, los amo!",
+      "¡Perdón, perdón, los amo!"
+    ],
+    "bulon_codigo_rico": [
+      "¡Qué ricoooo!",
+      "Con permiso: ¡qué ricoooo!"
+    ],
+    "clavija_codigo_perdon": [
+      "¡Perdón, perdón, los amo, queridos!",
+      "¡Perdón, perdón, los amo!"
+    ],
+    "clavija_codigo_rico": [
+      "¡Qué ricoooo, querido!",
+      "¡Qué ricoooo!"
+    ],
+    "remache_codigo_perdon": [
+      "¡Perdón, perdón, los amo! ¡Pero no se lo digan a nadie!",
+      "¡Perdón, perdón, los amo!"
+    ],
+    "remache_codigo_rico": [
+      "¡Qué ricoooo!",
+      "¡Pum! ¡Qué ricoooo!"
+    ],
+    "tornillo_codigo_perdon": [
+      "¡Perdón, perdón, los amo! ¡Jajá!",
+      "¡Perdón, perdón, los amo!"
+    ],
+    "tornillo_codigo_rico": [
+      "¡Qué ricoooo! ¡Jajá!",
+      "¡Qué ricoooo!"
+    ],
+    "perno_codigo_perdon": [
+      "¡P-perdón, perdón, los amo!",
+      "P-perdón, perdón, los amo... de verdad."
+    ],
+    "perno_codigo_rico": [
+      "¡Q-qué ricoooo!",
+      "¡Qué ricoooo!"
+    ],
+    "centinela_festejo": [
+      "¡Bien, agente! ¡Esto hay que festejarlo!",
+      "¡Bip, bip, hurra!",
+      "¡Mis circuitos están de fiesta!",
+      "¡Salto de alegría! ¡Y otro! ¡Y otro!",
+      "¡Lo logramos, agente! ¡Lo logramos!",
+      "¡Qué alegría! ¡Me tiemblan los tornillos!"
+    ],
+    "centinela_vueltas": [
+      "¡Una vuelta de honor para el agente!",
+      "¡Vuelta y vuelta! ¡Qué contento estoy!",
+      "¡Te doy una vuelta, agente! ¡Mirá!",
+      "¡Giro de alegría! ¡Bip!",
+      "¡Vueltita! ¡Vueltita!",
+      "¡Alrededor tuyo, agente! ¡Como un satélite!"
+    ],
+    "centinela_escapa": [
+      "¡No, no, no! ¡Me voy de acá!",
+      "¡Retirada! ¡Retirada!",
+      "¡Esto no me gusta nada! ¡Me escapo!",
+      "¡Ay! ¡Me voy volando!",
+      "¡Peligro! ¡Salgo de la sala!",
+      "¡Yo me voy! ¡Después vuelvo!"
+    ],
+    "centinela_regresa": [
+      "Ya volví. ¿Se fue el peligro?",
+      "Bueno... volví. No pasó nada, ¿no?",
+      "¡Volví, agente! Estaba... patrullando afuera.",
+      "Ejem. Ya estoy acá otra vez.",
+      "¿Me extrañaste? Volví.",
+      "Listo. Ya se me pasó el susto."
+    ],
+    "centinela_guia": [
+      "¡Agente, seguime! ¡Por acá!",
+      "¡Vení! ¡Te muestro algo!",
+      "¡Por acá, agente! ¡Seguime!",
+      "¡Seguime, que sé dónde buscar!",
+      "¡Vení, vení! ¡Acá hay algo!",
+      "¡Atención, agente! ¡Seguime!"
+    ],
+    "centinela_guia_llego": [
+      "¡Acá, agente! ¡Revisá esto!",
+      "¡Este mueble! ¡Fijate acá!",
+      "¡Acá hay algo, agente!",
+      "¡Llegamos! ¡Revisá este!",
+      "¡Este, agente! ¡Buscá acá!",
+      "¡Acá es! ¡Dale, revisalo!"
+    ],
+    "tuerca_festejo": [
+      "¡Yupiii! ¡Yupiii!",
+      "¡Bien, agente! ¡Bieeen!",
+      "¡Salto de alegría! ¡Hop, hop, hop!",
+      "¡Qué lindo! ¡Qué lindo!",
+      "¡Lo hicimos, agente! ¡Lo hicimos!",
+      "¡Hurra! ¡Hurra por el agente!"
+    ],
+    "tuerca_vueltas": [
+      "¡Vueltita, vueltita!",
+      "¡Te doy la vuelta, agente!",
+      "¡Hop! ¡Y para el otro lado!",
+      "¡Mirá cómo salto, agente!",
+      "¡Vuelta de alegría!",
+      "¡Por arriba tuyo! ¡Hop!"
+    ],
+    "tuerca_escapa": [
+      "¡Ay, no! ¡Me voy corriendo!",
+      "¡Socorro! ¡Me escapo!",
+      "¡Tengo miedo! ¡Chau, chau!",
+      "¡Patitas, para qué las quiero!",
+      "¡Me voy, me voy, me voy!",
+      "¡Uy! ¡Me escondo afuera!"
+    ],
+    "tuerca_regresa": [
+      "Ya volví... ¿se fue?",
+      "Hola otra vez, agente. ¿Ya pasó?",
+      "¡Volví! Un poquito asustado, nomás.",
+      "¿Ya está? ¡Entonces volví!",
+      "Perdón por irme. ¡Ya estoy acá!",
+      "¡Acá estoy de nuevo, agente!"
+    ],
+    "pico_festejo": [
+      "¡Fiesta! ¡Fiesta! ¡Rraa!",
+      "¡Pico contento! ¡Rraa!",
+      "¡Bravo! ¡Bravo! ¡Rraa!",
+      "¡Rraa! ¡Hurra! ¡Hurra!",
+      "¡Pico baila! ¡Rraa!",
+      "¡Bien! ¡Bien! ¡Rraa!"
+    ],
+    "pico_vueltas": [
+      "¡Vuelta! ¡Vuelta! ¡Rraa!",
+      "¡Pico da vueltas! ¡Rraa!",
+      "¡Rraa! ¡Alrededor! ¡Alrededor!",
+      "¡Pico vuela, vuela! ¡Rraa!",
+      "¡Vueltita! ¡Rraa!",
+      "¡Mareo lindo! ¡Rraa!"
+    ],
+    "pico_escapa": [
+      "¡Peligro! ¡Pico se va! ¡Rraa!",
+      "¡Rraa! ¡Huyan! ¡Huyan!",
+      "¡Pico se escapa! ¡Rraa!",
+      "¡Miedo! ¡Miedo! ¡Rraa!",
+      "¡Rraa! ¡Afuera! ¡Afuera!",
+      "¡Pico vuela lejos! ¡Rraa!"
+    ],
+    "pico_regresa": [
+      "¡Pico volvió! ¡Rraa!",
+      "¡Rraa! ¡Ya pasó! ¡Ya pasó!",
+      "¡Hola, hola! ¡Rraa!",
+      "¡Pico está de vuelta! ¡Rraa!",
+      "¡Volví! ¡Rraa! ¡Volví!",
+      "¡Rraa! ¿Me extrañaron?"
+    ],
+    "pico_guia": [
+      "¡Por acá! ¡Por acá! ¡Rraa!",
+      "¡Seguí a Pico! ¡Rraa!",
+      "¡Rraa! ¡Vení! ¡Vení!",
+      "¡Pico sabe! ¡Seguime! ¡Rraa!",
+      "¡Acá, acá! ¡Rraa!",
+      "¡Vení con Pico! ¡Rraa!"
+    ],
+    "pico_guia_llego": [
+      "¡Acá! ¡Acá! ¡Rraa!",
+      "¡Buscá acá! ¡Rraa!",
+      "¡Pico encontró! ¡Rraa!",
+      "¡Rraa! ¡Este! ¡Este!",
+      "¡Revisá! ¡Revisá! ¡Rraa!",
+      "¡Acá hay algo! ¡Rraa!"
+    ],
+    "chaveta_festejo": [
+      "¡Jijiji! ¡Qué lindo! ¡Qué lindo!",
+      "¡Saltito, saltito! ¡Jejé!",
+      "¡Bien, agente! ¡Jijiji!",
+      "¡Fiestita! ¡Jejé!",
+      "¡Hurra! ¡Jijiji!",
+      "¡Qué contento estoy! ¡Jejé!"
+    ],
+    "chaveta_vueltas": [
+      "¡Vueltita para el agente! ¡Jijiji!",
+      "¡Por arribita! ¡Jejé!",
+      "¡Hop! ¡Y otra vueltita!",
+      "¡Mirá qué saltito! ¡Jijiji!",
+      "¡Te doy la vueltita! ¡Jejé!",
+      "¡Para acá y para allá! ¡Jijiji!"
+    ],
+    "chaveta_escapa": [
+      "¡Ay, ay, ay! ¡Me voy rapidito!",
+      "¡Jijiji... no! ¡Me escapo!",
+      "¡Patitas, patitas!",
+      "¡Uy! ¡Me voy, me voy!",
+      "¡Rajemos! ¡Jijiji!",
+      "¡A esconderme afuera!"
+    ],
+    "chaveta_regresa": [
+      "Volví... ¡jijiji!",
+      "¿Ya pasó? ¡Jejé! Acá estoy.",
+      "¡Hola de nuevo! ¡Jijiji!",
+      "Ejem... yo no me fui. ¡Jejé!",
+      "¡Ya volví, agente!",
+      "Volvió Chaveta. ¡Jijiji!"
+    ],
+    "chaveta_guia": [
+      "¡Por acá, agente! ¡Jijiji!",
+      "¡Seguime, que sé un secretito!",
+      "¡Vení, vení! ¡Jejé!",
+      "¡Yo sé dónde está! ¡Seguime!",
+      "¡Psst! ¡Por acá!",
+      "¡Seguime rapidito! ¡Jijiji!"
+    ],
+    "chaveta_guia_llego": [
+      "¡Acá, agente! ¡Jijiji!",
+      "¡Revisá este mueblecito!",
+      "¡Acá hay algo! ¡Jejé!",
+      "¡Este! ¡Yo lo vi!",
+      "¡Buscá acá! ¡Jijiji!",
+      "¡Acá escondieron algo! ¡Jejé!"
+    ],
+    "bulon_festejo": [
+      "¡Excelente, joven! ¡Esto amerita un festejo!",
+      "Con todo respeto: ¡hurra!",
+      "¡Magnífico! ¡Permítame un salto!",
+      "¡Bravo, joven! ¡Bravo!",
+      "Un cabecilla también festeja. ¡Hurra!",
+      "¡Espléndido! ¡Espléndido!"
+    ],
+    "bulon_vueltas": [
+      "Permítame una vuelta de honor, joven.",
+      "Con su permiso: ¡por encima!",
+      "Una vuelta protocolar, joven.",
+      "¡Hop! Con todo respeto.",
+      "Vuelta de honor para el joven agente.",
+      "Permiso... ¡y por el otro lado!"
+    ],
+    "bulon_escapa": [
+      "Con todo respeto... ¡me retiro!",
+      "¡Retirada estratégica, joven!",
+      "Permiso, permiso... ¡me voy!",
+      "Un cabecilla sabe cuándo irse. ¡Ahora!",
+      "¡Me retiro con honores! ¡Rápido!",
+      "Disculpe, joven... ¡huyo!"
+    ],
+    "bulon_regresa": [
+      "Ya regresé, joven. Todo en orden.",
+      "Permiso. Vuelvo a mi puesto.",
+      "Ejem. Retirada concluida.",
+      "Regresé, con todo respeto.",
+      "Aquí estoy de nuevo, joven.",
+      "La retirada fue estratégica, entiéndame."
+    ],
+    "bulon_guia": [
+      "Sígame, joven. Por aquí.",
+      "Permítame guiarlo, joven.",
+      "Con todo respeto: sígame.",
+      "Por aquí, joven. Lo acompaño.",
+      "Venga conmigo, joven.",
+      "Acompáñeme, por favor."
+    ],
+    "bulon_guia_llego": [
+      "Aquí, joven. Revise este mueble.",
+      "Este, joven. Con todo respeto: revíselo.",
+      "Hemos llegado. Busque aquí.",
+      "Permítame señalarle: aquí.",
+      "Aquí hay algo, joven.",
+      "Este mueble, joven. Adelante."
+    ],
+    "clavija_festejo": [
+      "¡Ay, qué lindo! ¡Bravo, querido!",
+      "¡Bien, bombón! ¡Así se hace!",
+      "¡Me encanta! ¡Saltito para vos!",
+      "¡Bravo, lindo! ¡Bravo!",
+      "¡Qué orgullo, querido!",
+      "¡Hurra por mi agente favorito!"
+    ],
+    "clavija_vueltas": [
+      "Una vueltita para vos, lindo.",
+      "¡Hop! ¿Te gustó, querido?",
+      "Te doy la vuelta, bombón.",
+      "Por arriba tuyo... ¡y de vuelta!",
+      "Una vueltita coqueta.",
+      "¿Viste qué salto, querido?"
+    ],
+    "clavija_escapa": [
+      "¡Ay, no! ¡Me voy, querido!",
+      "¡Ni loca me quedo! ¡Chau!",
+      "¡Me voy, me voy! ¡Después te cuento!",
+      "¡Uy! ¡Me escapo!",
+      "¡Esto no es para mí! ¡Chau, lindo!",
+      "¡Me voy corriendo!"
+    ],
+    "clavija_regresa": [
+      "Volví, querido. ¿Me extrañaste?",
+      "Ya está, lindo. Acá estoy.",
+      "Volví. Y traigo chismes.",
+      "¿Se fue? Entonces volví.",
+      "Acá estoy otra vez, bombón.",
+      "Volví. Nadie se enteró, ¿no?"
+    ],
+    "clavija_guia": [
+      "Vení, lindo. Te muestro algo.",
+      "Seguime, querido. Es un secreto.",
+      "Por acá, bombón.",
+      "Vení conmigo. No te vas a arrepentir.",
+      "Seguime, que sé dónde buscar.",
+      "Psst, querido. Por acá."
+    ],
+    "clavija_guia_llego": [
+      "Acá, querido. Revisá esto.",
+      "Este mueble, lindo. Confiá en mí.",
+      "Acá hay algo. Me lo contaron.",
+      "Este, bombón. Buscá acá.",
+      "Acá. Es un secreto entre los dos.",
+      "Revisá acá, querido."
+    ],
+    "remache_festejo": [
+      "¡Eso! ¡Así se hace!",
+      "¡Bien ahí! ¡Pum!",
+      "¡Ganamos! ¡A los saltos!",
+      "¡Bravo! ¡Nadie nos para!",
+      "¡Eso es pelear bien!",
+      "¡Hurra! ¡Pum, pum!"
+    ],
+    "remache_vueltas": [
+      "¡Por arriba tuyo! ¡Pum!",
+      "¡Mirá este salto!",
+      "¡Hop! ¡Y otra vez!",
+      "¡Vuelta de campeón!",
+      "¡Saltá conmigo! Bueno, salto yo.",
+      "¡Hop! ¡Nadie salta como yo!"
+    ],
+    "remache_escapa": [
+      "¡Esto es mucho hasta para mí! ¡Me voy!",
+      "¡No es miedo! ¡Es estrategia!",
+      "¡Me voy! ¡Pero vuelvo a pelear!",
+      "¡Retirada! ¡Por ahora!",
+      "¡Uy! ¡Me rajo!",
+      "¡No huyo! ¡Me... voy rápido!"
+    ],
+    "remache_regresa": [
+      "Volví. Y no tenía miedo, ¿eh?",
+      "¡Ya estoy! ¿Quién quiere pelea?",
+      "Volví. Ni una palabra de esto.",
+      "¡De vuelta! Listo para pelear.",
+      "¿Qué miran? Fui a calentar.",
+      "Volví. Más fuerte que antes."
+    ],
+    "remache_guia": [
+      "¡Seguime! ¡Por acá!",
+      "¡Vení! ¡Te abro camino!",
+      "¡Por acá, agente! ¡Rápido!",
+      "¡Seguime y no te pierdas!",
+      "¡Dale, vení!",
+      "¡Acompañame! ¡Yo te cuido!"
+    ],
+    "remache_guia_llego": [
+      "¡Acá! ¡Revisá esto!",
+      "¡Este mueble! ¡Dale!",
+      "¡Acá hay algo! ¡Buscalo!",
+      "¡Este! ¡Rompelo! Digo, revisalo.",
+      "¡Acá, agente!",
+      "¡Revisá acá! ¡Yo vigilo!"
+    ],
+    "tornillo_festejo": [
+      "¡Jajá! ¡Qué fiesta!",
+      "¡Salto de risa! ¡Jajá!",
+      "¡Bravo! ¡Y ni siquiera es un chiste!",
+      "¡Yupi! ¡Jajá!",
+      "¡Bien, agente! ¡Jajajá!",
+      "¡Hurra! ¡Hurra! ¡Jajá!"
+    ],
+    "tornillo_vueltas": [
+      "¡Rango! ¡Por arriba del agente! ¡Jajá!",
+      "¡Hop! ¿Me viste? ¡Jajá!",
+      "¡Vuelta y vuelta! ¡Qué mareo!",
+      "¡Juguemos al rango! ¡Jajá!",
+      "¡Por arriba! ¡Y por el otro lado!",
+      "¡Soy un resorte! ¡Jajá!"
+    ],
+    "tornillo_escapa": [
+      "¡Jajá... no, en serio, me voy!",
+      "¡Esto no tiene gracia! ¡Chau!",
+      "¡Me voy antes de que me aflojen!",
+      "¡Patitas! ¡Jajá!",
+      "¡Huyo! ¡Pero con estilo!",
+      "¡Socorro! ¡Ya no me río!"
+    ],
+    "tornillo_regresa": [
+      "¡Volví! ¿Me perdí algún chiste?",
+      "¡Jajá! ¡Acá estoy otra vez!",
+      "Volví. ¿Ya se puede reír?",
+      "¡Sorpresa! ¡Volví!",
+      "¡Toc, toc! ¿Quién es? ¡Tornillo!",
+      "Volví. Era un chiste, no me asusté."
+    ],
+    "tornillo_guia": [
+      "¡Seguime! ¡Te va a encantar!",
+      "¡Por acá! ¡No es un chiste!",
+      "¡Vení, vení! ¡Jajá!",
+      "¡Seguime, que encontré algo!",
+      "¡Por acá, agente! ¡Jajá!",
+      "¡Vení! ¡Esto es en serio!"
+    ],
+    "tornillo_guia_llego": [
+      "¡Acá! ¡Revisá! ¡Jajá!",
+      "¡Este mueble! ¡En serio!",
+      "¡Acá hay algo! ¡No es broma!",
+      "¡Este! ¡Jajá! ¡Buscá!",
+      "¡Revisá acá! ¡Te va a gustar!",
+      "¡Acá, agente! ¡Jajá!"
+    ],
+    "perno_festejo": [
+      "¡B-bien! ¡Bien!",
+      "¡L-lo logramos! ¡Hurra!",
+      "¡Qué alegría! ¡N-no tengo miedo!",
+      "¡B-bravo, agente!",
+      "¡H-hurra! ¡Hurra!",
+      "¡Salto de alegría! ¡Y-y no me caí!"
+    ],
+    "perno_vueltas": [
+      "¡U-una vueltita! ¡Hop!",
+      "¡P-por arriba! ¡Ay, qué alto!",
+      "¡Hop! ¿L-lo hice bien?",
+      "¡V-vuelta de alegría!",
+      "¡Hop! ¡Y-y otra!",
+      "¡M-mirá, agente! ¡Salto!"
+    ],
+    "perno_escapa": [
+      "¡A-ay! ¡Me voy, me voy!",
+      "¡S-socorro! ¡Me escapo!",
+      "¡T-tengo miedo! ¡Chau!",
+      "¡N-no puedo! ¡Me voy corriendo!",
+      "¡M-mamita! ¡Me voy!",
+      "¡A-afuera! ¡Me voy afuera!"
+    ],
+    "perno_regresa": [
+      "¿Y-ya pasó? Volví...",
+      "V-volví... despacito.",
+      "¿S-se fue? Entonces vuelvo.",
+      "P-perdón por irme. Ya estoy.",
+      "A-acá estoy otra vez...",
+      "V-volví. Un poco menos asustado."
+    ],
+    "perno_guia": [
+      "¡P-por acá, agente!",
+      "S-seguime... es por acá.",
+      "¡V-vení! ¡Te muestro!",
+      "S-seguime, por favor.",
+      "¡E-es por acá! ¡Vení!",
+      "¡P-por aquí! ¡Seguime!"
+    ],
+    "perno_guia_llego": [
+      "¡A-acá! ¡Revisá acá!",
+      "E-este mueble, agente.",
+      "¡A-acá hay algo!",
+      "R-revisá este, por favor.",
+      "¡E-este! ¡Este!",
+      "A-acá... ¡buscá acá!"
     ]
   },
   "dialogues": {

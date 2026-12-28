@@ -260,15 +260,16 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
     if (who === 'pico') return !!(crew.pico && !crew.pico.away);
     return !!walkerOf(who);
   }
-  // Puede salir a una misión (o seguir en la que está).
-  function able(who) {
+  // Puede salir a una misión (o seguir en la que está: going; arriba de una plataforma, por ejemplo, sigue).
+  function able(who, going = false) {
     const f = an.frame;
     if (who === 'centinela') { const a = an.active; return !!(a && !a.asleep && !a.teleport && !a.call && !a.fall); }
     if (who === 'pico') { const P = crew.pico; return !!(P && !P.away); }
     const K = walkerOf(who);
     if (!K) return false;
-    if (who === 'tuerca') return !K.hurt && !K.take;
-    return K.faintUntil <= f && !K.asleep && !K.ride && !K.call && K.mode !== 'report' && !K.onto;
+    const lift = going || (!K.lift && !K.liftHelp && !K.emote);                        // (no sale si está con una plataforma o un gesto)
+    if (who === 'tuerca') return !K.hurt && !K.take && lift;
+    return K.faintUntil <= f && !K.asleep && !K.ride && !K.call && K.mode !== 'report' && !K.onto && lift;
   }
   // Dónde está (el medio del cuerpo, en la sala) y de dónde tira (la mano).
   function centerOf(who) {
@@ -415,6 +416,7 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
     for (let i = 0; i < 12; i++) an.emit.spark(OX + neck.x, OY + neck.y);
     an.sfxPlay('desarme', by);
     onEvent({ type: 'freedom-disarm', by, room: n, robot: o, left: robotCount() });
+    if (cast.emotes) K_.later(40, () => cast.emotes.start(by, 'festejo', { quiet: true }));          // (saltitos de alegría)
     return true;
   }
   F.disarm = (k, by = 'tuerca', opts = {}) => {
@@ -647,7 +649,7 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
   }
 
   // ======================= las misiones =======================
-  // Una misión: { who, kind: 'robot' | 'nabla', orig (el robot), phase, t }.
+  // Una misión: { who, kind: 'robot' | 'nabla' | 'ascensor', orig (el robot), phase, t }.
   function startMission(M) {
     F.missions.set(M.who, M);
     M.since = an.frame;
@@ -667,6 +669,7 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
     if (F.missions.get(M.who) === M) F.missions.delete(M.who);
     const K = walkerOf(M.who);
     if (K && K.mission === M) { K.mission = null; K.route = []; K.goalSeg = K.seg; K.goalX = K.x; }
+    if (K && M.kind === 'ascensor') K.liftHelp = null;
     if (M.who === 'pico' && crew.pico) crew.pico.pecking = false;
     if (M.who === 'centinela' && an.active && an.active.mission && an.active.mission.tag === M) an.active.mission = null;
     if (why === 'lejos' && M.kind === 'robot') F.unreachable.set(`${M.who}:${M.orig}`, an.frame + 900);
@@ -748,6 +751,8 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
   function stepWalkerMission(M) {
     const K = walkerOf(M.who), f = an.frame;
     if (!K || K.mission !== M) return endMission(M, 'ya-no');          // (otro: volvió a armarse la sala)
+    // Le trae una plataforma al agente o lo sube en ella (src/game/cast.js): hasta que termina.
+    if (M.kind === 'ascensor') { if (!K_.stepLiftHelp(K, M.who)) endMission(M); return; }
     if (M.kind === 'robot') {
       const r = robotByOrig(M.orig);
       if (!r) return endMission(M, 'ya-no');
@@ -834,6 +839,14 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
     if (nablaUp(N) && !(f < (N.stunUntil || 0)) && f >= F.nablaNext) {
       for (const w of idle) if (startNabla(w)) { F.nablaNext = f + 90; break; }
     }
+    // El agente espera una plataforma (quieto al lado del hueco del ascensor) o está arriba de una: el que esté libre se
+    // la trae o lo sube. (Tuerca lo hace por su cuenta, liberado o no: src/game/cast.js.)
+    if (K_.liftNeed(ag)) for (const w of idle) {
+      if (w === 'tuerca' || !WALKERS.includes(w) || F.missions.has(w)) continue;
+      if (K_.tryLiftHelp(walkerOf(w), w, ag)) { startMission({ who: w, kind: 'ascensor', phase: 'go', t: 0 }); break; }
+    }
+    // Nada más que hacer y el agente quieto un rato: uno lo guía hasta un mueble que tiene algo (src/game/emotes.js).
+    if (cast.emotes) for (const w of idle) if (!F.missions.has(w) && cast.emotes.tryGuide(w, ag)) break;
   }
   // Nabla le apunta al agente: el que esté más cerca (y pueda tirar) le corta el disparo con una tuerca rápida.
   function defend() {
@@ -874,6 +887,8 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
       an.sfxPlay('liberado', who);
       if (who === 'centinela') K_.sayCat('centinela', 'centinela_libre', { urgent: true, life: 400 });
       else K_.sayCat(who, who + '_libre', { urgent: true, life: 400, always: true });
+      // ¡Libre!: festeja dándole vueltas al agente (o, si no hay lugar, con saltitos). (src/game/emotes.js)
+      if (cast.emotes) K_.later(90, () => cast.emotes.start(who, 'vueltas', { force: true }) || cast.emotes.start(who, 'festejo', { force: true }));
       onEvent({ type: 'freedom-cheer', who });
     }
   }
@@ -904,7 +919,7 @@ export function installFreedom(m, an, cast, crew, { onEvent = () => {} } = {}) {
     stepAnnounce();
     defend();
     for (const M of [...F.missions.values()]) {
-      if (!here(M.who) || !able(M.who)) { endMission(M, 'no-puede'); continue; }
+      if (!here(M.who) || !able(M.who, true)) { endMission(M, 'no-puede'); continue; }
       if (WALKERS.includes(M.who)) stepWalkerMission(M);
       else if (M.who === 'pico' && M.phase === 'fly' && crew.pico.mode !== 'fly') endMission(M, 'ya-no');
       else if (M.who === 'centinela' && !(an.active && an.active.mission)) endMission(M, 'ya-no');

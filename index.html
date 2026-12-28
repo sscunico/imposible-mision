@@ -56,6 +56,8 @@
           <li class="nav-item"><button class="nav-link" type="button" id="btn-debug" aria-controls="debug-panel">Depuración</button></li>
         </ul>
         <div class="d-flex flex-wrap align-items-center gap-2 py-2 py-lg-0">
+          <!-- La cuenta de Google (src/ui/account.js): el botón de Google o quién entró, con Salir. No es del original. -->
+          <div id="account-area" class="account-area" aria-live="polite"></div>
           <span class="badge engine-badge" tabindex="0" data-bs-toggle="tooltip" data-bs-placement="bottom"
             data-bs-title="Ejecuta el código máquina original del D64 en un emulador propio (6510, VIC-II, CIA y SID en JavaScript), desde la inicialización del juego.">
             Emulación del original
@@ -135,6 +137,11 @@
         <span class="tip" data-tip="<strong>Mapa</strong><br>Con el truco de las llaves: muestra u oculta el mapa de toda la torre con la puerta de Elvin señalada (no es del juego original). Tecla <span class='kbd'>M</span>.">
           <button id="btn-map" type="button" class="btn btn-outline-warning" disabled aria-label="Mapa">
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3l4.5-1.5 5 1.5L15 1.5v11.5l-4.5 1.5-5-1.5L1 14.5zM6 3.2v9.6l4 1.2V4.4z"/></svg><span class="label visually-hidden">Mapa</span>
+          </button>
+        </span>
+        <span class="tip" data-tip="<strong>Partidas</strong><br>Con tu cuenta de Google: guardá la partida (en el ascensor o en un pasillo) y seguila otro día en este navegador (no es del juego original).">
+          <button id="btn-saves" type="button" class="btn btn-outline-success" aria-label="Partidas">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h9.5L14 4.5V14H2zM4 3.5v3.5h6.5V3.5zM8.2 4.2h1.4v2.1H8.2zM4 9v3.5h8V9z"/></svg><span class="label visually-hidden">Partidas</span>
           </button>
         </span>
         <span class="toolbar-sep" aria-hidden="true"></span>
@@ -328,6 +335,28 @@
         </div>
         <div class="modal-footer">
           <button type="button" id="btn-bindings-reset" class="btn btn-outline-secondary btn-sm">Restablecer</button>
+          <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Listo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Las partidas guardadas (src/ui/saves.js y src/game/savegame.js): por cuenta de Google, en este navegador. -->
+  <div class="modal fade" id="saves-modal" tabindex="-1" aria-labelledby="saves-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="saves-title">Partidas guardadas</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="saves-account" class="saves-account"></div>
+          <p id="saves-hint" class="small text-secondary"></p>
+          <ul id="saves-list" class="list-group saves-list"></ul>
+          <p id="saves-error" class="small text-warning mt-2 mb-0 d-none" role="alert"></p>
+        </div>
+        <div class="modal-footer">
+          <p class="small text-secondary me-auto mb-0">Se guardan en este navegador, con tu cuenta. Al cargar seguís en el ascensor o el pasillo donde guardaste.</p>
           <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Listo</button>
         </div>
       </div>

@@ -143,6 +143,8 @@ export const STYLES = {
   ruego: { pitch: 1.12, tempo: 1.1, rhythm: 'accel', tremolo: [6, 0.25], stutter: [1, 0.5], pauses: 0.7, shout: 0, whisper: 0 },
   // Tierno: suave, lento, un poco soplado, que se apaga al final.
   tierno: { pitch: 1.08, tempo: 0.9, rhythm: 'drag', vibrato: [5, 0.04], pauses: 1.5, whisper: 0.3, shout: 0, emphasis: 0 },
+  // Antojo: saboreándolo, más agudo y estirado, con un temblorcito de gusto ("¡Qué ricoooo!").
+  antojo: { pitch: 1.12, tempo: 0.86, rhythm: 'drag', vibrato: [6, 0.07], pauses: 1.2, whisper: 0.1, shout: 0, emphasis: 0.35 },
 };
 // Qué frases se dicen de qué forma: siempre, o [forma, probabilidad].
 export const CATEGORY_STYLE = {
@@ -154,6 +156,10 @@ export const CATEGORY_STYLE = {
   // Cerca de la terminal: si ya lo durmieron, ruega; si no, avisa medio amenazante. Al irse, amenaza; a los robots,
   // les grita las órdenes; los muebles, a veces con burla.
   terminal_miedo: 'ruego', terminal_cerca: ['amenaza', 0.4], no_saldras: ['amenaza', 0.5], perdon: 'tierno',
+  // Las combinaciones de teclas (src/game/android.js): el perdón, tierno; el "¡Qué ricoooo!", con antojo. De todos.
+  codigo_perdon: 'tierno', codigo_rico: 'antojo',
+  ...Object.fromEntries(['tuerca', 'nabla', 'pico', 'chaveta', 'bulon', 'clavija', 'remache', 'tornillo', 'perno']
+    .flatMap(w => [[w + '_codigo_perdon', 'tierno'], [w + '_codigo_rico', 'antojo']])),
   // Tuerca: las pistas, en voz baja (a veces); con miedo, rogando. Centinela: los reportes a Elvin, formales.
   tuerca_pista: ['susurro', 0.5], pista: ['susurro', 0.6], pista_oculta: 'susurro', tuerca_miedo: 'ruego', tuerca_susto: 'ruego',
   // El "aparte" del teatro: lo que Tuerca le dice al agente sin que lo oiga el jefe, en voz baja.

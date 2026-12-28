@@ -693,7 +693,7 @@ test('Enojado le sale humo por las orejas (más y más oscuro furioso); contento
   assert.equal(an.fx.puffs.length, 0);
 });
 
-test('Hay una combinación de teclas que sólo funciona con él en la sala', () => {
+test('Hay dos combinaciones de teclas (el perdón y el antojo) que, sin nadie más, sólo funcionan con él en la sala', () => {
   const { m, an, ram } = hostGame();
   const find = () => {
     const hits = [];
@@ -712,21 +712,26 @@ test('Hay una combinación de teclas que sólo funciona con él en la sala', () 
   frames(m, 100);
   quiet(m, an);
   const hits = find();
-  assert.equal(hits.length, 1, 'una sola combinación');
-  m.framesDone += 200;
-  for (const ch of hits[0]) an.typed(ch);
-  assert.equal(an.talk.cat, 'perdon');
-  assert.match(an.talk.text, /perdón, perdón, los amo/i);
-  assert.equal(an.talk.voice.style, 'tierno');
+  assert.equal(hits.length, 2, `dos combinaciones: ${hits}`);
+  const said = code => { m.framesDone += 200; for (const ch of code) an.typed(ch); return an.talk; };
+  const perdon = hits.map(said).find(t => t && t.cat === 'codigo_perdon');
+  assert.ok(perdon, 'una es el perdón');
+  assert.match(perdon.text, /perdón, perdón, los amo/i);
+  assert.equal(perdon.voice.style, 'tierno');
+  an.talk = null;
+  const rico = hits.map(said).find(t => t && t.cat === 'codigo_rico');
+  assert.ok(rico, 'la otra, el antojo');
+  assert.match(rico.text, /qué ricoooo/i);
+  assert.equal(rico.voice.style, 'antojo');
   // Dormido no puede hablar.
   an.talk = null;
   for (const fn of m.hooks.get(0xA0E2)) fn(m);
   ram[0x47] = 0x40;
   frames(m, 3);
   m.framesDone += 200;
-  let said = false;
-  for (const ch of hits[0]) said = an.typed(ch) || said;
-  assert.equal(said, false);
+  let any = false;
+  for (const code of hits) { m.framesDone += 200; for (const ch of code) any = an.typed(ch) || any; }
+  assert.equal(any, false);
 });
 
 test('Mientras el agente revisa un mueble habla de ese mueble, y al terminar comenta qué salió, con su nombre', () => {

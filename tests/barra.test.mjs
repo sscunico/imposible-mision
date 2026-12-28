@@ -131,7 +131,7 @@ test('Agachan la cabeza: si les saltan por arriba, Tuerca y los diablitos bajan 
     mode: 'idle', decided: an.frame + 1e6, nextHint: Infinity, breath: 0, breathAt: an.frame + 1e6, hop: null, mood: 'neutral', moodUntil: 0 });
   const freeze = () => { freezeT(); hold(an, Bu, s, xs[1]); hold(an, K, s, xs[2]); };
   // El agente, en otra plataforma (que no los asuste).
-  const far = cast.nav.segs.find(q => q.id !== s.id && Math.abs(q.y - s.y) > 20);
+  const far = cast.nav.segs.find(q => !q.lift && q.id !== s.id && Math.abs(q.y - s.y) > 20);
   placeAgent(m, (far.x0 + far.x1) / 2, far.row);
   // Las filas que ocupa (en las columnas del medio, donde está la cabeza): lo que se dibujó encima de la imagen del VIC-II
   // (así los robots, que se mueven, no cuentan).
@@ -297,7 +297,7 @@ test('De guardia: aparecen separados y escondidos; con el tiempo se buscan para 
   assert.ok(here.filter(w => crew[w].hidden).length >= 3, `escondidos: ${here.filter(w => crew[w].hidden)}`);
   assert.ok(here.every(w => crew[w].post), 'cada uno con su puesto');
   // El agente, lejos de todos.
-  const far = cast.nav.segs.slice().sort((a, b) => Math.min(...here.map(w => Math.hypot(crew[w].x - (a.x0 + a.x1) / 2, crew[w].y - a.y)))
+  const far = cast.nav.segs.filter(q => !q.lift).sort((a, b) => Math.min(...here.map(w => Math.hypot(crew[w].x - (a.x0 + a.x1) / 2, crew[w].y - a.y)))
     - Math.min(...here.map(w => Math.hypot(crew[w].x - (b.x0 + b.x1) / 2, crew[w].y - b.y)))).pop();
   placeAgent(m, (far.x0 + far.x1) / 2, far.row);
   frames(m, 5);
@@ -343,7 +343,7 @@ test('De guardia: aparecen separados y escondidos; con el tiempo se buscan para 
 test('Sentirse seguros: a salvo, te insultan; si te acercás más que su distancia de huida, se escapan ("¡Mamááá!"); con un jefe al lado, se agrandan', () => {
   const { m, an, cast, crew, events } = game({ centinela: false, who: ['remache', 'perno', 'nabla'] });
   const s = longest(cast), Rm = crew.remache, Pe = crew.perno, mid = Math.round((s.x0 + s.x1) / 2);
-  const away = cast.nav.segs.filter(q => q.id !== s.id).sort((a, b) => Math.abs(b.y - s.y) - Math.abs(a.y - s.y))[0];
+  const away = cast.nav.segs.filter(q => !q.lift && q.id !== s.id).sort((a, b) => Math.abs(b.y - s.y) - Math.abs(a.y - s.y))[0];
   placeAgent(m, (away.x0 + away.x1) / 2, away.row);                                // (el agente, lejos)
   frames(m, 5);
   // Cada uno con su distancia de huida: Perno, el más miedoso, la más grande; Remache, el más guapo, la más chica.
@@ -379,7 +379,7 @@ test('Le hacen bullying a Tuerca: lo rodean, lo insultan, Remache lo empuja, Tor
   const { m, an, cast, crew, events } = game({ centinela: false, who: ['tuerca', 'remache', 'tornillo', 'perno'] });
   const s = longest(cast), T = cast.tuerca, mid = Math.round((s.x0 + s.x1) / 2);
   cast.visit.tuercaSaw = true; T.take = null;
-  const far = cast.nav.segs.filter(q => q.id !== s.id).sort((a, b) => Math.hypot((b.x0 + b.x1) / 2 - mid, b.y - s.y) - Math.hypot((a.x0 + a.x1) / 2 - mid, a.y - s.y))[0];
+  const far = cast.nav.segs.filter(q => !q.lift && q.id !== s.id).sort((a, b) => Math.hypot((b.x0 + b.x1) / 2 - mid, b.y - s.y) - Math.hypot((a.x0 + a.x1) / 2 - mid, a.y - s.y))[0];
   placeAgent(m, (far.x0 + far.x1) / 2, far.row);
   Object.assign(T, { seg: s.id, x: mid, y: s.y, route: [], goalSeg: s.id, goalX: mid, hidden: null, hideBehind: null, mode: 'idle', decided: an.frame + 1e6, nextHint: Infinity });
   ['remache', 'tornillo', 'perno'].forEach((w, i) => hold(an, crew[w], s, mid - 50 + 30 * i + (i > 0 ? 40 : 0)));

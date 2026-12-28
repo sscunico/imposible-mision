@@ -26,6 +26,8 @@ export async function start({ port = process.env.PORT || 8065, host = process.en
   console.log(!loaded.ai ? `ELVIN (la IA de las terminales) apagado: ${loaded.reason}`
     : key ? `ELVIN (la IA de las terminales): ${loaded.ai.model}, con clave de la API`
       : 'ELVIN (la IA de las terminales): falta la clave. Poné ANTHROPIC_API_KEY=tu-clave en el archivo .env del juego y volvé a correr npm start.');
+  console.log(process.env.GOOGLE_CLIENT_ID ? 'Partidas guardadas: se entra con la cuenta de Google (GOOGLE_CLIENT_ID)'
+    : 'Partidas guardadas: apagadas (falta GOOGLE_CLIENT_ID en el .env; ver .env.example).');
   return server;
 }
 

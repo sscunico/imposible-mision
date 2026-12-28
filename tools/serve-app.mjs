@@ -1,6 +1,7 @@
 // El servidor de la versión web (lo arranca tools/serve.mjs; los tests lo usan sin arrancarlo): archivos estáticos
-// (nunca .env, .git ni node_modules) y la IA de la terminal estilo Commodore 64 (tools/terminal-ai.mjs) en
-// /api/terminal: la credencial de la API de Anthropic queda acá y nunca llega a la página.
+// (nunca .env, .git ni node_modules), la IA de la terminal estilo Commodore 64 (tools/terminal-ai.mjs) en
+// /api/terminal (la credencial de la API de Anthropic queda acá y nunca llega a la página) y, en /api/config, el
+// identificador público de Google para entrar con la cuenta y guardar partidas (GOOGLE_CLIENT_ID; src/ui/account.js).
 
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -49,6 +50,11 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
   const recent = [];
 
   async function api(req, res, url) {
+    // Lo que la página necesita saber del servidor. El Client ID de Google es público (va en la página igual).
+    if (req.method === 'GET' && url.pathname === '/api/config') {
+      json(res, 200, { googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim() || null });
+      return;
+    }
     if (req.method === 'GET' && url.pathname === '/api/terminal') {
       // key: si hay una clave en el entorno (el SDK también puede usar un perfil de `ant auth login`).
       const key = !!(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);

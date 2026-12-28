@@ -166,6 +166,7 @@ export function installBarra(ctx) {
     K_.stepWalker(K);
     if (K.jump || K.anticip) return;
     if (K.mission) return;                                                              // liberado (src/game/freedom.js)
+    if (K.emote) return;                                                                // en un gesto (src/game/emotes.js)
     if (K.onto) { mount(K); return; }
     if (K.call) { ctx.stepCall(K, ag); return; }
     if (K.mode === 'report') { stepReport(K); return; }
@@ -250,6 +251,7 @@ export function installBarra(ctx) {
   function farSpot(K, ag) {
     let best = null, bd = -1;
     for (const s of cast.nav.segs) {
+      if (s.lift) continue;                      // (no se escapa a una plataforma móvil)
       if (s.id !== K.seg && !K_.route(K.seg, s.id)) continue;
       for (const x of [s.x0 + 4, s.x1 - 4, (s.x0 + s.x1) / 2]) {
         const c = { seg: s.id, x: Math.round(x), y: s.y };
@@ -778,6 +780,7 @@ export function installBarra(ctx) {
   function pickPosts(hosted, ag) {
     const cands = [];
     for (const s of cast.nav.segs) {
+      if (s.lift) continue;                                                             // (en un piso de ascensor, no: se mueve)
       let any = false;
       for (const fz of cast.nav.furnitureOn[s.id]) {
         // (los mismos lugares donde se puede esconder: los costados de los muebles anchos y arriba de los bajos)
@@ -953,6 +956,8 @@ export function installBarra(ctx) {
       if (i === 0) say(w, w + '_aguanta', { life: 200, delay: 20 });
       goPost(K, ag);
       if (K.mode === 'return') K.speed = DEVILS[w].run;                                // corriendo
+      // Perno, del susto, a veces se escapa de la sala (y vuelve más tarde: src/game/emotes.js).
+      if (w === 'perno' && cast.emotes && cast.emotes.chance(0.5)) later(50, () => { if (crew.perno === K) cast.emotes.start('perno', 'escapa'); });
     });
     onEvent({ type: 'barra-scold', by: boss, who: C.members.slice() });
   }
@@ -1069,7 +1074,7 @@ export function installBarra(ctx) {
   function towerPlan(Bs, target) {
     let best = null, bd = Infinity;
     for (const s of cast.nav.segs) {
-      if (s.id === target.id || s.y <= target.y) continue;
+      if (s.lift || s.id === target.id || s.y <= target.y) continue;
       const r = s.id === Bs.seg ? [] : K_.route(Bs.seg, s.id);
       if (!r) continue;
       const riderY = s.y - 15 + 1 + hatTop(Bs) - 1;                                    // los pies del de arriba

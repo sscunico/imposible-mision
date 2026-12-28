@@ -180,6 +180,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
       for (const c of pick) out.push({ x: c.x, y: c.y, floor: 8 * f.floor - 1, f });
     }
     for (const s of cast.nav.segs) {
+      if (s.lift) continue;                      // (no se posa en una plataforma móvil: se va)
       const near = x => cast.info.furniture.some(f => f.floor === s.row && x > 8 * f.col - 10 && x < 8 * (f.col + f.w) + 10);
       for (let x = s.x0 + 3; x <= s.x1 - 3; x += 5) {
         if (near(x)) continue;
@@ -253,6 +254,56 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     P.wing++;
     if (F.i >= F.pts.length) { P.fly = null; P.mode = 'perch'; P.x = Math.round(P.x); P.y = Math.round(P.y); if (F.then) F.then(); }
   }
+  // ---- los gestos (src/game/emotes.js) ----
+  //  - vueltas: vuela en círculos alrededor de la cabeza del agente (dos vueltas) y se va a posar.
+  //  - festejo: un vuelito en el lugar (una vuelta chiquita, aleteando) y vuelve a donde estaba.
+  //  - escapa: se va volando por la puerta más cercana y vuelve un rato después (P.backAt).
+  const ORBIT = { vueltas: { rx: 20, ry: 7, up: 14, turns: 2, speed: 0.11 }, festejo: { rx: 7, ry: 5, up: 8, turns: 1, speed: 0.16 } };
+  function picoEmote(P, kind, opts = {}) {
+    if (!P || P.away || BUSY.has(P.mode) || P.report || cast.scene) return false;
+    const f = an.frame, ag = K_.agentPos();
+    if (kind === 'escapa') {
+      if (!fleeRoom(P, 'pico_escapa')) return false;
+      P.backAt = f + 480 + (f % 300);                                                   // (sin sortear: no cambia el azar de los demás)
+      return true;
+    }
+    const O = ORBIT[kind];
+    if (!O) return false;
+    if (kind === 'vueltas' && (ag.dead || hyp(ag.cx - P.x, ag.cy - P.y) > 160)) return false;
+    const home = { x: P.x, y: P.y };
+    const center = kind === 'vueltas' ? () => ({ x: ag.cx, y: K_.agentPos().cy - O.up }) : () => ({ x: home.x, y: home.y - O.up });
+    const c = center();
+    P.orbit = { kind, O, center, home, th: Math.atan2((P.y - c.y) / O.ry, (P.x - c.x) / O.rx), left: O.turns * 2 * Math.PI, near: false };
+    P.mode = 'orbit'; P.perch = null; P.hop = null;
+    feelP(P, 'contento', 240);
+    return true;
+  }
+  function stepOrbit(P, ag) {
+    const B = P.orbit;
+    if (!B) { P.mode = 'perch'; moveSomewhere(P, ag); return; }
+    const c = B.center(), O = B.O;
+    const tx = c.x + O.rx * Math.cos(B.th), ty = c.y + O.ry * Math.sin(B.th);
+    const d = hyp(tx - P.x, ty - P.y);
+    if (!B.near && d > 3) {                                                             // primero llega al círculo
+      const sp = 2.6;
+      P.x += (tx - P.x) / d * Math.min(sp, d); P.y += (ty - P.y) / d * Math.min(sp, d);
+      if (Math.abs(tx - P.x) > 0.5) P.face = Math.sign(tx - P.x);
+    } else {
+      B.near = true;
+      const px = P.x;
+      B.th += O.speed; B.left -= O.speed;
+      P.x = c.x + O.rx * Math.cos(B.th); P.y = c.y + O.ry * Math.sin(B.th);
+      if (Math.abs(P.x - px) > 0.2) P.face = Math.sign(P.x - px);
+      if (an.frame % 16 === 0) an.quietNote(OX + P.x, OY + P.y - 14, true);
+    }
+    P.wing += 2;                                                                        // aletea más rápido
+    if (B.left <= 0 || (B.kind === 'vueltas' && ag.dead)) {
+      P.orbit = null;
+      if (B.kind === 'festejo') flyTo(P, B.home.x, B.home.y);
+      else { P.mode = 'perch'; P.perch = null; moveSomewhere(P, ag); }
+      onEvent({ type: 'emote-end', who: 'pico', kind: B.kind, why: 'ok' });
+    }
+  }
   function newPico(ag) {
     const ps = perches();
     if (!ps.length) return null;
@@ -277,7 +328,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
   // Lo que ve: despierto, sin comer ni bañarse y posado, las cosas que están cerca (a PICO_SIGHT píxeles o menos) y en
   // su plataforma (el tramo de piso del mueble donde está posado, o donde está parado).
   const mySeg = P => (P.perch ? K_.segAt(P.perch.x, P.perch.floor) : null);
-  const BUSY = new Set(['sleep', 'eat', 'fly', 'bath', 'shake', 'cookie', 'shoulder', 'tuerca', 'devil', 'mission']);
+  const BUSY = new Set(['sleep', 'eat', 'fly', 'bath', 'shake', 'cookie', 'shoulder', 'tuerca', 'devil', 'mission', 'orbit']);
   function picoSeesPoint(P, x, feet) {
     if (!P || P.away || BUSY.has(P.mode) || !P.perch) return false;
     const s = mySeg(P), t = K_.segAt(x, feet);
@@ -443,6 +494,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     feelP(P, 'miedo', 400);
     squawk(P, cat, 'miedo', 250);
     const out = d.col < 20 ? -14 : 334, y = 8 * (d.row + 2) + 4;
+    P.fledDoor = d;
     flyTo(P, d.col < 20 ? 10 : 310, y, () => {
       P.fly = { pts: [[out, y]], i: 0, follow: null, aim: { x: out, y }, replanAt: 0, then: () => {
         P.away = true; P.fled = true;
@@ -520,6 +572,17 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     }
     // ---- fue a buscar a Centinela: vuelve con él, en su hombro (aparecen juntos, teletransportados) ----
     if (P.away) {
+      // Se escapó por un susto (src/game/emotes.js): un rato después vuelve por la misma puerta.
+      if (P.fled && P.backAt && f >= P.backAt && !cast.scene && P.fledDoor) {
+        const d = P.fledDoor;
+        P.away = false; P.fled = false; P.backAt = 0;
+        P.x = d.col < 20 ? -14 : 334; P.y = 8 * (d.row + 2) + 4;
+        flyTo(P, d.col < 20 ? 18 : 302, P.y, () => { P.mode = 'perch'; P.perch = null; moveSomewhere(P, K_.agentPos()); });
+        feelP(P, 'contento', 200);
+        squawk(P, 'pico_regresa', 'contento', 300);
+        onEvent({ type: 'emote-back', who: 'pico' });
+        return;
+      }
       if (P.fetching && an.active && an.active.summoned) {
         P.away = false; P.fetching = false; P.mode = 'shoulder'; P.fly = null; P.perch = null; P.side = undefined;
         const s = an.shoulderPos();
@@ -538,6 +601,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     const want = { sorpresa: 3, enojado: 3, contento: 2, neutral: 1, miedo: 0, triste: 0 }[P.mood] ?? 1;
     if (P.mode === 'sleep') P.crest = 0; else if (f % 3 === 0) P.crest += Math.sign(want - P.crest);
     if (P.mode === 'fly') { stepFly(P, ag); return; }
+    if (P.mode === 'orbit') { stepOrbit(P, ag); return; }
     // ---- liberado, en una misión (src/game/freedom.js): picotea un robot hasta desarmarlo, o a Nabla ----
     if (P.mode === 'mission') { if (!crew.missionStep || !crew.missionStep(P, ag)) { P.mode = 'perch'; P.perch = null; P.pecking = false; moveSomewhere(P, ag); } return; }
     // ---- arriba de la cabeza de un diablito (Remache, su enemigo íntimo: src/game/barra.js) ----
@@ -862,7 +926,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     if (P.away) return;
     const f = an.frame, tumbling = f < (P.tumbleUntil || 0), mirror = tumbling ? !!((f >> 2) & 1) : P.face < 0;   // da vueltas
     if ((P.mode === 'shoulder' || P.mode === 'cookie') && an.active && an.active.teleport && an.active.teleport.t < 55) return;   // llega con el jefe
-    const sleeping = P.mode === 'sleep', eating = P.mode === 'eat' || P.mode === 'cookie', flying = P.mode === 'fly' || !!P.hop;
+    const sleeping = P.mode === 'sleep', eating = P.mode === 'eat' || P.mode === 'cookie', flying = P.mode === 'fly' || P.mode === 'orbit' || !!P.hop;
     const flapping = !flying && f < (P.flapUntil || 0);                                        // aletea para no caerse
     const ducking = !flying && f < (P.duckUntil || 0);                                          // le saltan por arriba: se achata
     const sad = P.mood === 'triste' && !sleeping && !flying;                                 // la cabeza gacha
@@ -872,7 +936,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     const peck = eating ? ((f >> 3) & 1 ? 3 : 1) : P.pecking ? ((f >> 2) & 1 ? 3 : 1)      // picotea (un robot, a Nabla)
       : bathing ? ((f >> 3) & 1) * 2 : 0;                                                   // en el agua, mete la cabeza
     const left = Math.round(P.x) - 6 + jitter;
-    const top = Math.round(P.y) - 12 + (sleeping ? 1 : 0) + (ducking ? 2 : 0) + (P.mode === 'fly' ? Math.round(Math.sin(P.wing / 3)) : 0);
+    const top = Math.round(P.y) - 12 + (sleeping ? 1 : 0) + (ducking ? 2 : 0) + (P.mode === 'fly' || P.mode === 'orbit' ? Math.round(Math.sin(P.wing / 3)) : 0);
     const rim = bathing && P.bath ? P.bath.rim : null;
     const raw = (x, y, c) => { if (x >= 0 && x < 320 && y >= 0 && y < 200) frame[(y + OY) * W + x + OX] = c; };
     const put = (x, y, c) => { if (rim !== null && y >= rim && K_.drawnAt(x, y)) return; raw(x, y, c); };   // en el agua: lo tapa la bañera
@@ -941,6 +1005,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
       .map(x => K_.coverage(f, x, s.y)))));
     let best = null, bs = -Infinity;
     for (const s of nav.segs) {
+      if (s.lift) continue;                      // (no aparece arriba de una plataforma móvil)
       const c = cover(s);
       const score = (c >= 0.7 ? 120 : nav.furnitureOn[s.id].length ? 40 : 0) + Math.min(120, Math.abs((s.x0 + s.x1) / 2 - ag.cx)) + R() * 30;
       if (score > bs) { bs = score; best = s; }
@@ -1099,6 +1164,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     K_.stepWalker(K);
     if (K.jump || K.anticip) return;
     if (K.mission) return;                                // liberado, en una misión (src/game/freedom.js)
+    if (K.emote) return;                                  // en un gesto (src/game/emotes.js)
     if (K.call) { stepCall(K, ag); return; }
     const sees = chavetaSees(K, ag);
     // Lo que falta en los muebles de su plataforma (no vio cuándo se lo llevaron): ¡a buchonear!
@@ -1322,7 +1388,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
   cast.extra.here.push(() => !!(crew.pico || crew.chaveta));
   // La pandilla: dónde está cada uno (si se lo puede alcanzar), cómo se lastima, cómo se va, cómo se agacha y el gesto
   // de enojo.
-  cast.extra.memberAt.pico = () => { const P = crew.pico; return P && !P.away ? { x: P.x, y: P.y - 6, feet: P.y, mood: P.mood, flying: P.mode === 'fly' } : null; };
+  cast.extra.memberAt.pico = () => { const P = crew.pico; return P && !P.away ? { x: P.x, y: P.y - 6, feet: P.y, mood: P.mood, flying: P.mode === 'fly' || P.mode === 'orbit' } : null; };
   cast.extra.memberAt.chaveta = () => { const K = crew.chaveta; return K && K.faintUntil <= an.frame ? { x: K.x, y: K.y - 8, feet: Math.round(K.y), mood: K.mood } : null; };
   cast.extra.hurt.pico = source => hurtPico(source);
   cast.extra.hurt.chaveta = source => {
@@ -1433,7 +1499,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
   });
 
   // Para las tarjetas de liberar (src/game/freedom.js): volar, graznar, sentir, volver a un lugar, señalar, esconderse.
-  crew.kit = { flyTo, flyFollow, squawk, feelP, feelK, moveSomewhere, picoHead, talk, popOut };
+  crew.kit = { flyTo, flyFollow, squawk, feelP, feelK, moveSomewhere, picoHead, talk, popOut, picoEmote };   // (picoEmote: src/game/emotes.js)
   // Para las pruebas.
   crew.snitch = () => crew.chaveta && snitch(crew.chaveta, 'agente');
   crew.faint = () => crew.chaveta && faint(crew.chaveta);

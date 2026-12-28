@@ -23,6 +23,9 @@ import { installFreedom } from './game/freedom.js';
 import { installKeys } from './game/keys.js';
 import { installTalk, TALK_NAMES } from './game/talk.js';
 import { installSplitFix } from './game/split-fix.js';
+import { canSave, snapshot, restore, describe as describeSave } from './game/savegame.js';
+import { Account } from './ui/account.js';
+import { SaveStore, SLOTS } from './ui/saves.js';
 
 const $ = window.jQuery;
 const bs = window.bootstrap;
@@ -50,6 +53,8 @@ const MOD_SWITCHES = {
   '#opt-android': 'android', '#opt-cast': 'cast', '#opt-terminal': 'terminal', '#opt-free-codes': 'freeCodes',
   '#opt-keys': 'keys', '#opt-keys-cheat': 'keysCheat', '#opt-talk': 'talk',
 };
+// Las opciones que cambian la partida (las modificaciones): van con cada partida guardada y se reponen al cargarla.
+const SAVE_SETTINGS = [...Object.values(MOD_SWITCHES), 'exitRule'];
 const EXIT_RULES = { cards: 'aparece al armar las 9 tarjetas', pieces: 'aparece al encontrar las 36 piezas',
   always: 'está abierta desde el principio' };
 const ACTION_LABELS = { up: 'Arriba', down: 'Abajo', left: 'Izquierda', right: 'Derecha', fire: 'Fuego', talk: 'Hablar', map: 'Mapa (truco de las llaves)' };
@@ -63,6 +68,9 @@ const nameList = list => (list.length > 1 ? list.slice(0, -1).map(w => NAMES[w])
 
 const hex = (v, n = 2) => '$' + v.toString(16).toUpperCase().padStart(n, '0');
 const bcd = v => v.toString(16).padStart(2, '0');
+// Una computadora: el puntero principal es un mouse o un trackpad (no un dedo).
+const isDesktop = () => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function loadSettings() {
   try {
@@ -122,6 +130,10 @@ class App {
     // IA de la terminal: sólo con la página servida por tools/serve.mjs (npm start), que guarda la clave de la API.
     this.terminalAI = /^https?:$/.test(location.protocol) ? httpAI() : null;
     this.welcomeHistory = loadWelcomeHistory();
+    // La cuenta de Google y las partidas guardadas en este navegador (src/ui/account.js, src/ui/saves.js).
+    this.account = new Account({ onChange: () => { this.renderAccount(); if ($('#saves-modal').hasClass('show')) this.renderSaves(); } });
+    this.saves = new SaveStore();
+    this.savesPaused = false;    // la ventana de partidas pausó el juego (y lo sigue al cerrarse)
   }
 
   init() {
@@ -137,6 +149,8 @@ class App {
     this.bindUi();
     this.initTooltips();
     this.setupTouch();
+    this.renderAccount();
+    this.account.init().catch(() => {});
     this.layout();
     $(window).on('resize', () => this.layout());
     // Ctrl+V (o pegar del menú del navegador) con una terminal abierta: el texto entra en la terminal.
@@ -315,6 +329,23 @@ class App {
       if (this.machine) { this.modsDirty = true; this.setStatus('Cambio guardado: se aplica al cerrar Opciones (partida nueva).'); }
     });
 
+    // partidas guardadas (con la cuenta de Google): con la ventana abierta el juego espera.
+    $('#btn-saves').on('click', () => { this.hideTooltips(); bs.Modal.getOrCreateInstance($('#saves-modal')[0]).show(); });
+    $('#saves-modal').on('show.bs.modal', () => {
+      this.savesPaused = !!this.machine && !this.paused;
+      if (this.savesPaused) this.togglePause();
+      this.renderSaves();
+    });
+    $('#saves-modal').on('hidden.bs.modal', () => {
+      if (this.savesPaused && this.paused) this.togglePause();
+      this.savesPaused = false;
+      this.focusScreen();
+    });
+    $('#saves-list').on('click', '[data-save]', e => this.saveGame(Number($(e.currentTarget).data('save'))));
+    $('#saves-list').on('click', '[data-load]', e => this.loadGame(Number($(e.currentTarget).data('load'))));
+    $('#saves-list').on('click', '[data-delete]', e => this.deleteSave(Number($(e.currentTarget).data('delete'))));
+    $('#account-area, #saves-account').on('click', '[data-signout]', () => this.account.signOut());
+
     // controles
     $('#controls-modal').on('show.bs.modal', () => this.renderBindings());
     $('#controls-modal').on('hidden.bs.modal', () => { this.capture = null; this.focusScreen(); });
@@ -454,7 +485,9 @@ class App {
       if (!e.repeat) this.mapKey();
       return;
     }
-    if (!e.repeat && /^[0-9]$/.test(e.key)) this.mods?.android?.typed?.(e.key);
+    // Las combinaciones de números (src/game/android.js CODES): por ahora sólo en la computadora (con mouse o trackpad);
+    // en el celular y la tablet no andan, aunque tengan un teclado conectado (pedido del usuario: después se ve cómo).
+    if (!e.repeat && /^[0-9]$/.test(e.key) && isDesktop()) this.mods?.android?.typed?.(e.key);
     // Atajos del navegador con Ctrl/Cmd (salvo teclas asignadas al joystick) se dejan pasar.
     if ((e.ctrlKey || e.metaKey) && !this.keyboard.joyByCode.has(e.code) && !/^Control/.test(e.code)) return;
     if (this.keyboard.handles(e.code)) {
@@ -557,6 +590,116 @@ class App {
     const modText = this.modsSummary(mods);
     this.setStatus(`En marcha (mapa al azar) en ${Math.round(performance.now() - t0)} ms.${modText ? ' ' + modText : ''}`);
     this.updateButtons();
+  }
+
+  // ---------------- cuenta de Google y partidas guardadas ----------------
+  // Arriba a la derecha: el botón de Google, o quién entró (con Salir).
+  renderAccount() {
+    const a = this.account, p = a.profile, box = $('#account-area');
+    if (p) {
+      box.html(`<span class="account-chip">${p.picture ? `<img src="${escapeHtml(p.picture)}" alt="" referrerpolicy="no-referrer">` : ''}
+        <span class="account-name">${escapeHtml(p.first)}</span></span>
+        <button type="button" class="btn btn-sm btn-outline-light account-out" data-signout>Salir</button>`);
+    } else if (a.ready) {
+      box.html('<div class="account-google"></div>');
+      a.renderButton(box.find('.account-google')[0], { size: 'small' });
+    } else box.empty();
+  }
+
+  savesError(text) { $('#saves-error').text(text || '').toggleClass('d-none', !text); }
+
+  async renderSaves() {
+    const a = this.account, p = a.profile;
+    const head = $('#saves-account'), list = $('#saves-list'), hint = $('#saves-hint');
+    this.savesError(a.error);
+    if (!p) {
+      head.html(`<p class="mb-2">Entrá con tu cuenta de Google para guardar la partida y seguirla otro día.</p>
+        <div class="saves-google"></div>`);
+      if (!a.renderButton(head.find('.saves-google')[0], { size: 'large' })) {
+        head.find('.saves-google').html(`<p class="small text-warning mb-0">${escapeHtml(a.reason || 'Conectando con Google…')}</p>`);
+      }
+      hint.text('');
+      list.empty();
+      return;
+    }
+    head.html(`<div class="d-flex align-items-center gap-2 mb-2"><span class="account-chip">${p.picture
+      ? `<img src="${escapeHtml(p.picture)}" alt="" referrerpolicy="no-referrer">` : ''}<span>${escapeHtml(p.name)}</span></span>
+      <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-signout>Salir</button></div>`);
+    const here = !!this.machine && canSave(this.machine, this.mods);
+    hint.text(!this.machine ? 'Elegí una partida para cargarla, o empezá a jugar para guardar una.'
+      : here ? 'Estás en el ascensor o en un pasillo: podés guardar.'
+        : 'Para guardar, salí de la sala: se guarda en el ascensor o en un pasillo.');
+    let slots;
+    try { slots = await this.saves.list(p.sub); } catch (err) { this.savesError(`No se pueden leer las partidas: ${err.message}.`); list.empty(); return; }
+    const when = t => new Date(t).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' });
+    list.html(slots.map((s, i) => {
+      const n = i + 1, m = s?.meta || {};
+      const info = s ? `<div class="small">${escapeHtml(when(s.savedAt))}</div>
+        <div class="small text-secondary">Piezas ${m.pieces ?? '?'}/36 · Claves armadas ${m.solved ?? 0} · Hora ${escapeHtml(m.clock || '?')}${
+          m.cards ? ` · Tarjetas ${m.cards}` : ''}${m.keys ? ` · Llaves ${m.keys}` : ''}</div>` : '<div class="small text-secondary">Vacío</div>';
+      return `<li class="list-group-item saves-slot d-flex align-items-center gap-2">
+        <span class="saves-num">${n}</span><div class="flex-grow-1">${info}</div>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Lugar ${n}">
+          <button type="button" class="btn btn-outline-success" data-save="${n}" ${here ? '' : 'disabled'}>Guardar</button>
+          <button type="button" class="btn btn-outline-light" data-load="${n}" ${s ? '' : 'disabled'}>Cargar</button>
+          <button type="button" class="btn btn-outline-danger" data-delete="${n}" ${s ? '' : 'disabled'} aria-label="Borrar el lugar ${n}">✕</button>
+        </div></li>`;
+    }).join(''));
+  }
+
+  async saveGame(slot) {
+    const p = this.account.profile, m = this.machine;
+    if (!p) { this.savesError('Entrá con tu cuenta de Google para guardar.'); return; }
+    if (!m || !canSave(m, this.mods)) { this.savesError('Sólo se puede guardar en el ascensor o en un pasillo.'); return; }
+    try {
+      const settings = Object.fromEntries(SAVE_SETTINGS.map(k => [k, this.settings[k]]));
+      await this.saves.put(p.sub, slot, snapshot(m, this.mods, { settings, meta: describeSave(m, this.mods) }));
+      this.setStatus(`Partida guardada en el lugar ${slot}.`);
+    } catch (err) { this.savesError(`No se pudo guardar: ${err.message}.`); }
+    this.renderSaves();
+  }
+
+  async loadGame(slot) {
+    const p = this.account.profile;
+    if (!p) return;
+    let data;
+    try { data = await this.saves.get(p.sub, slot); } catch (err) { this.savesError(`No se pudo leer: ${err.message}.`); return; }
+    if (!data) { this.savesError('Ese lugar está vacío.'); return; }
+    // Con las opciones con que se guardó (las modificaciones tienen que ser las mismas).
+    for (const k of SAVE_SETTINGS) if (data.settings && k in data.settings) this.settings[k] = data.settings[k];
+    this.save(false);
+    this.applySettingsToUi();
+    this.savesPaused = false;
+    if (this.machine) this.boot(); else this.start();
+    try {
+      restore(this.machine, this.mods, data);
+    } catch (err) {
+      this.boot();
+      this.savesError(`No se pudo cargar esa partida (${err.message}). Empezó una nueva.`);
+      return;
+    }
+    const m = this.machine;
+    m.sid.setSampleRate(this.audio.sampleRate);
+    m.voiceHD = this.settings.voiceHD !== false;
+    m.releaseAllKeys();
+    this.keyboard.reset();
+    this.audio.clear();
+    this.paused = false;
+    this.cycleBudget = 0;
+    this.lastTs = performance.now();
+    this.lastDrawn = -1;
+    this.metrics = { t: performance.now(), frames: m.framesDone, cycles: m.cycles, draws: 0, emuMs: 0 };
+    this.showElvin();
+    this.updateButtons();
+    this.setStatus(`Partida cargada (lugar ${slot}, guardada el ${new Date(data.savedAt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}).`);
+    bs.Modal.getInstance($('#saves-modal')[0])?.hide();
+  }
+
+  async deleteSave(slot) {
+    const p = this.account.profile;
+    if (!p || !window.confirm(`¿Borrar la partida del lugar ${slot}?`)) return;
+    try { await this.saves.remove(p.sub, slot); } catch (err) { this.savesError(`No se pudo borrar: ${err.message}.`); }
+    this.renderSaves();
   }
 
   modsSummary(mods) {

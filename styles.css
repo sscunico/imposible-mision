@@ -687,3 +687,44 @@ body.touch-on.kb-on .stage {
   body.touch-on.kb-on .app-nav,
   body.touch-on.kb-on .toolbar { display: none !important; }
 }
+
+/* ---------- cuenta de Google y partidas guardadas (src/ui/account.js, src/ui/saves.js; no son del original) ---------- */
+.account-area {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.8rem;
+}
+.account-area:empty { display: none; }
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--c64-light);
+}
+.account-chip img {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--app-line);
+}
+.account-out { padding: 0.1rem 0.5rem; font-size: 0.78rem; }
+.saves-account { margin-bottom: 0.5rem; }
+.saves-google { min-height: 2.6rem; }
+.saves-list .saves-slot {
+  background: var(--app-panel);
+  border-color: var(--app-line);
+}
+.saves-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 6px;
+  background: var(--c64-blue);
+  color: var(--c64-light);
+  font-weight: 600;
+}

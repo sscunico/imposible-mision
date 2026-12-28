@@ -63,6 +63,8 @@ import { CPU_HZ } from '../machine/c64.js';
 import { meet, tell, knows, createGaze, stepGaze, lookAt, blink as blinkGaze, observe, hadInside, contentKind } from './mind.js';
 import { createGang, hurt as gangHurt, witness, calm as gangCalm, stance, response, silence, isFree, obeysSiesta, WATCH, MEMBERS, BARRA } from './gang.js';
 import { aimPose, handKind, drawHand, AIM } from './hands.js';
+import { installLifts, rowAt as liftRowAt, stops as liftStops, PLATFORM_GAP } from './lifts.js';
+import { installEmotes } from './emotes.js';
 
 export const CAST_HOOKS = {
   init: 0x38D2, roomLoop: 0x724C, roomSwitch: 0xA248, robotInit: 0xA6BD, terminal: 0x9D09, pocket: 0x3AC6,
@@ -280,6 +282,9 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     chat: { log: [], muted: {}, lastShout: -1e9 },
   };
   m.cast = cast;
+  // Las plataformas móviles (src/game/lifts.js): los que caminan suben y bajan en ellas y ayudan al agente con ellas.
+  const lifts = m.lifts || installLifts(m, { onEvent });
+  cast.lifts = lifts;
 
   // ---- en qué salas está cada uno ----
   // Todos al azar y espaciados (pedido del usuario: "reparti todos los personajes aleatoriamente, que no aparezcan
@@ -439,6 +444,7 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   }
   const sayCat = (who, cat, opts = {}) => {
     if (opts.cool && !ready(cat, opts.cool)) return false;
+    if (cast.emotes && cast.emotes.away(who)) return false;                            // (escapado: afuera de la sala)
     // Tuerca no le habla al agente por su cuenta antes de presentarse (con el jefe en la sala lo presentan las escenas
     // o se anima con una pista en voz baja).
     if (who === 'tuerca' && !cast.mem.met && !centinelaAwake() && !opts.always) return false;
@@ -664,6 +670,7 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
       T.mood = 'miedo'; T.moodUntil = an.frame + ATTACK.end;
       an.emit.emote('!', tuercaHead, 30, [7, 1]);
     } else if (cast.extra.scare[target]) cast.extra.scare[target](ATTACK.end);     // se queda duro del miedo
+    if (cast.emotes) cast.emotes.scare(target);                                    // los que miran: alguno se escapa
     onEvent({ type: 'cast-attack', target });
     return true;
   }
@@ -793,12 +800,16 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     }
     return best;
   }
-  // Los saltos para ir de una plataforma a otra (null si no se puede).
+  // Los saltos para ir de una plataforma a otra (null si no se puede). Si saltando no se llega, se prueba con las
+  // plataformas móviles (liftRoute).
   function route(from, to) {
     if (from === to) return [];
+    return staticRoute(from, to) ?? liftRoute(from, to);
+  }
+  function staticRoute(from, to) {
     const prev = new Map([[from, null]]), q = [from];
     for (let i = 0; i < q.length; i++) {
-      for (const j of cast.nav.jumps[q[i]]) {
+      for (const j of cast.nav.jumps[q[i]] || []) {
         if (prev.has(j.to)) continue;
         prev.set(j.to, { s: q[i], j });
         if (j.to === to) {
@@ -812,19 +823,187 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     return null;
   }
   function goTo(T, seg, x, speed) {
+    if (T.lift) return true;                     // viajando en una plataforma: primero llega (después se decide de nuevo)
     const r = route(T.seg, seg);
     if (!r) return false;
     T.route = r; T.goalSeg = seg; T.goalX = clamp(x, cast.nav.segs[seg].x0, cast.nav.segs[seg].x1); T.speed = speed;
     return true;
   }
   cast.goTo = (seg, x, speed = 0.8) => cast.tuerca && goTo(cast.tuerca, seg, x, speed);
+
+  // ---- las plataformas móviles: pisos que se mueven (pedido del usuario) ----
+  // Cada plataforma de cada ascensor de la sala es un piso más (lift: { i: el ascensor, k: la plataforma, 0 la de
+  // arriba }) que se agrega al final de nav.segs, sin saltos fijos ni muebles. Se mueve con la lista del juego: cuando
+  // la mueve alguien, paso a paso (lifts.onStep, también a los que van parados en ella); quieta, desde la lista.
+  function addLiftSegs(nav) {
+    lifts.list().forEach((l, i) => {
+      for (let k = 0; k <= l.n; k++) {
+        const row = l.row - PLATFORM_GAP * k;
+        if (row < 3 || row > 24) continue;
+        nav.segs.push({ id: nav.segs.length, row, c0: l.col, c1: l.col + 2, x0: 8 * l.col + 7, x1: 8 * l.col + 17, y: 8 * row - 1, lift: { i, k } });
+        nav.jumps.push([]);
+        nav.furnitureOn.push([]);
+      }
+    });
+  }
+  const liftSegs = () => (cast.nav ? cast.nav.segs.filter(s => s.lift) : []);
+  // Los que caminan: Tuerca, Chaveta y los de la barra.
+  const walkers = () => [cast.tuerca, ...(cast.crew ? ['chaveta', ...BARRA].map(w => cast.crew[w]) : [])].filter(Boolean);
+  const onLift = (K, i) => { const s = cast.nav && cast.nav.segs[K.seg]; return !!(s && s.lift && (i === undefined || s.lift.i === i)); };
+  lifts.onStep.push((i, dy) => {
+    if (!cast.nav || !cast.room) return;
+    for (const s of liftSegs()) if (s.lift.i === i) s.y += dy;
+    for (const K of walkers()) if (onLift(K, i) && !K.jump) { K.y += dy; if (K.nextJump) K.nextJump.ya += dy; }
+  });
+  function syncLifts() {
+    if (!cast.nav || lifts.busy()) return;
+    const list = lifts.list();
+    for (const s of liftSegs()) {
+      const l = list[s.lift.i];
+      if (!l) continue;
+      const row = l.row - PLATFORM_GAP * s.lift.k, y = 8 * row - 1;
+      if (s.y === y && s.row === row) continue;
+      s.row = row; s.y = y;
+      for (const K of walkers()) if (K.seg === s.id && !K.jump) K.y = y;
+    }
+  }
+  // Pisos de al lado (entre uno y otro, el hueco del ascensor o una columna más).
+  const nextTo = (A, B) => (B.c0 - A.c1 >= 1 && B.c0 - A.c1 <= 2) || (A.c0 - B.c1 >= 1 && A.c0 - B.c1 <= 2);
+  // Un saltito de un piso al de al lado, a la misma altura (para subirse a la plataforma o bajarse).
+  function hopTo(A, B, extra) {
+    const right = B.c0 > A.c1, xa = right ? A.x1 : A.x0, xb = right ? B.x0 : B.x1;
+    const a = cast.nav.arc(xa, A.y, xb, A.y, [6, 10, 16]) || { top: A.y - 6, k: 1, dur: 14 };
+    return { to: B.id, xa, xb, top: a.top, k: a.k, dur: a.dur, ...extra };
+  }
+  // Lo que se puede hacer desde un lugar del camino: un piso fijo (subirse a una plataforma que está ahí), una
+  // plataforma (bajarse donde está, o viajar a otra parada) o una plataforma cuando llegue a la parada s ("id@s":
+  // bajarse ahí).
+  function liftEdges(key) {
+    const nav = cast.nav, out = [];
+    if (typeof key === 'string') {
+      const [pid, s] = key.split('@').map(Number), P = nav.segs[pid], l = P && lifts.list()[P.lift.i];
+      if (!l) return out;
+      const at = { ...P, y: 8 * liftRowAt(l, P.lift.k, s) - 1 };
+      for (const B of nav.segs) if (!B.lift && B.y === at.y && nextTo(P, B)) out.push(hopTo(at, B, { exit: true }));
+      return out;
+    }
+    const A = nav.segs[key];
+    if (!A) return out;
+    if (!A.lift) {
+      for (const P of nav.segs) if (P.lift && P.y === A.y && nextTo(A, P)) out.push(hopTo(A, P, { board: true }));
+      return out;
+    }
+    for (const B of nav.segs) if (!B.lift && B.y === A.y && nextTo(A, B)) out.push(hopTo(A, B, { exit: true }));
+    const l = lifts.list()[A.lift.i];
+    if (l) for (let s = 0; s < liftStops(l); s++) {
+      const row = liftRowAt(l, A.lift.k, s);
+      if (s !== l.stop && row >= 3 && row <= 24) out.push({ ride: true, lift: A.lift.i, k: A.lift.k, stop: s, to: `${A.id}@${s}` });
+    }
+    return out;
+  }
+  // El camino con las plataformas: a lo ancho, con los saltos de siempre, los saltitos para subirse y bajarse y los
+  // viajes (cada ascensor, una vez por camino).
+  function liftRoute(from, to) {
+    if (!cast.nav || !cast.nav.segs.some(s => s.lift)) return null;
+    const prev = new Map([[from, null]]), q = [from];
+    const ridden = key => { const out = new Set(); for (let k = key; prev.get(k); k = prev.get(k).s) if (prev.get(k).j.ride) out.add(prev.get(k).j.lift); return out; };
+    for (let n = 0; n < q.length && n < 600; n++) {
+      const key = q[n];
+      const edges = [...(typeof key === 'number' ? cast.nav.jumps[key] || [] : []), ...liftEdges(key)];
+      for (const j of edges) {
+        if (prev.has(j.to) || (j.ride && ridden(key).has(j.lift))) continue;
+        prev.set(j.to, { s: key, j });
+        if (j.to === to) { const out = []; for (let k = to; prev.get(k); k = prev.get(k).s) out.unshift(prev.get(k).j); return out; }
+        q.push(j.to);
+      }
+    }
+    return null;
+  }
+
+  // ---- ayudar al agente con las plataformas ----
+  //  - "Te la traigo": el agente espera quieto al lado del hueco de un ascensor cuya plataforma quedó en otro piso. El
+  //    que ayuda se sube a esa plataforma (si llega caminando y saltando) y la trae hasta el piso del agente; se queda
+  //    arriba ("¡Subite!").
+  //  - "Te subo": están los dos en el mismo ascensor y el agente se queda quieto: lo sube una parada (o lo baja, si
+  //    más arriba no hay).
+  // Lo hace Tuerca (a escondidas del jefe, como las pistas) y los liberados (src/game/freedom.js, misión 'ascensor').
+  const LIFT_HELP = { still: 75, cool: 260, timeout: 900 };
+  cast.still = { x: null, feet: null, since: 0 };
+  function trackStill(ag) {
+    const S = cast.still;
+    if (ag.dead || ag.jumping || ag.falling || S.x !== ag.cx || S.feet !== ag.feet) { S.x = ag.cx; S.feet = ag.feet; S.since = an.frame; }
+  }
+  // Lo que necesita el agente: { kind: 'subir', i } o { kind: 'traer', i, k, stop, seg } (null: nada).
+  function liftNeed(ag) {
+    if (!cast.nav || ag.dead || ag.jumping || ag.falling || an.frame - cast.still.since < LIFT_HELP.still || lifts.busy()) return null;
+    const list = lifts.list();
+    if (!list.length) return null;
+    const on = lifts.agent();
+    if (on) return { kind: 'subir', i: on.i };
+    const A = segAt(ag.cx, ag.feet);
+    if (!A || A.lift) return null;
+    for (const P of liftSegs()) {
+      const l = list[P.lift.i];
+      if (!l || !nextTo(A, P)) continue;
+      // Si alguna plataforma de ese ascensor ya está en su piso, la puede usar él.
+      let docked = false;
+      for (let k = 0; k <= l.n; k++) if (liftRowAt(l, k, l.stop) === A.row) docked = true;
+      if (docked) continue;
+      for (let s = 0; s < liftStops(l); s++) if (liftRowAt(l, P.lift.k, s) === A.row) return { kind: 'traer', i: P.lift.i, k: P.lift.k, stop: s, seg: P.id };
+    }
+    return null;
+  }
+  // Empieza a ayudar (devuelve si pudo).
+  function startLiftHelp(K, who, plan) {
+    if (!plan || K.lift || K.jump || K.anticip || K.emote) return false;
+    if (plan.kind === 'subir') {
+      if (!onLift(K, plan.i)) return false;
+      const l = lifts.list()[plan.i];
+      const up = l.stop + 1 < liftStops(l), stop = up ? l.stop + 1 : l.stop - 1;
+      if (stop < 0) return false;
+      K.route = []; K.goalSeg = K.seg; K.goalX = K.x;
+      K.lift = { job: lifts.request(plan.i, stop, { by: who }) };
+      K.liftHelp = { kind: 'subir', until: an.frame + LIFT_HELP.timeout };
+      sayCat(who, `${who}_ascensor_${up ? 'sube' : 'baja'}`, { life: 150, always: true });
+      onEvent({ type: 'cast-lift-help', who, kind: 'subir', lift: plan.i, stop });
+      return true;
+    }
+    const P = cast.nav.segs[plan.seg];
+    const r = K.seg === P.id ? [] : route(K.seg, P.id);
+    if (!r || r.some(j => j.ride)) return false;           // (hasta la plataforma, sin otro viaje en el medio)
+    K.route = [...r, { ride: true, lift: plan.i, k: plan.k, stop: plan.stop, to: `${P.id}@${plan.stop}` }];
+    K.goalSeg = P.id; K.goalX = (P.x0 + P.x1) / 2; K.speed = 1;
+    K.liftHelp = { kind: 'traer', until: an.frame + LIFT_HELP.timeout };
+    sayCat(who, `${who}_ascensor_trae`, { life: 150, always: true });
+    onEvent({ type: 'cast-lift-help', who, kind: 'traer', lift: plan.i, stop: plan.stop });
+    return true;
+  }
+  // Mientras ayuda: true (sigue en eso). Al terminar de traerla, "¡Subite!".
+  function stepLiftHelp(K, who) {
+    const H = K.liftHelp;
+    if (!H) return false;
+    if (an.frame > H.until) { K.liftHelp = null; return false; }
+    if (K.lift || K.jump || K.anticip || K.route.length) return true;
+    K.liftHelp = null;
+    if (H.kind === 'traer') sayCat(who, `${who}_ascensor_subite`, { life: 150, always: true });
+    return false;
+  }
+  // ¿Puede ayudar ahora? (nadie más está ayudando con una plataforma y pasó el descanso)
+  const liftHelpFree = K => an.frame >= (K.liftCool || 0) && !walkers().some(W => W !== K && W.liftHelp);
+  function tryLiftHelp(K, who, ag) {
+    if (!liftHelpFree(K)) return false;
+    const plan = liftNeed(ag);
+    if (!plan || !startLiftHelp(K, who, plan)) return false;
+    K.liftCool = an.frame + LIFT_HELP.cool;
+    return true;
+  }
   // La siesta (la clave de dormir de la terminal) es una orden: los de la banda que todavía la obedecen (los leales,
   // src/game/gang.js) se duermen parados donde están, apenas pisan el piso; los que ya no son leales, y los liberados,
   // siguen despiertos. Dormido cuenta como desmayado para todo lo demás (faintUntil): no ve, no habla y no lo ven.
   // Tuerca y Pico nunca se duermen. Devuelve si está dormido.
   function napStep(K) {
     const f = an.frame, want = !!cast.siesta && obeysSiesta(cast.gang, K.who);
-    if (want && !K.asleep && !K.jump && !K.anticip && !K.ride && !K.onto) {
+    if (want && !K.asleep && !K.jump && !K.anticip && !K.ride && !K.onto && !K.lift) {
       Object.assign(K, { asleep: true, napAt: f, route: [], goalSeg: K.seg, goalX: K.x, moving: false, call: null, report: null,
         task: null, mode: 'idle', cackleUntil: 0, duckUntil: 0, fistUntil: 0, pointUntil: 0, mood: 'neutral', moodUntil: 0,
         hop: null, squash: 0, arms: 'down', legs: 'stand' });
@@ -838,6 +1017,7 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     // Aparece en una plataforma lejos del agente, si puede al lado de un mueble (para esconderse).
     let best = null, bestScore = -Infinity;
     for (const s of nav.segs) {
+      if (s.lift) continue;                      // (no aparece arriba de una plataforma móvil)
       const x = (s.x0 + s.x1) / 2;
       const score = Math.min(140, Math.abs(x - ag.cx)) + Math.min(50, Math.abs(s.y - ag.feet) / 2)
         + (nav.furnitureOn[s.id].length ? 30 : 0) + cast.rand() * 25;
@@ -863,6 +1043,20 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
       T.hop.t++;
       if (T.hop.t >= T.hop.dur) T.hop = null;
     }
+    // Un gesto (src/game/emotes.js): si este cuadro lo mueve él (saliendo o entrando por la puerta), nada más.
+    if (cast.emotes && cast.emotes.step(T)) return;
+    // Viajando en una plataforma móvil (src/game/lifts.js): quieto, la plataforma lo lleva (lifts.onStep). Al llegar
+    // sigue el camino; si no se pudo (salió de la sala, se murió el agente), lo deja.
+    if (T.lift) {
+      T.moving = false;
+      T.legs = 'stand';
+      const J = T.lift.job;
+      if (J.done || J.cancelled) {
+        T.lift = null;
+        if (!J.done) { T.route = []; T.goalSeg = T.seg; T.goalX = T.x; }
+      }
+      return;
+    }
     // Antes de saltar se agacha (la anticipación de la animación clásica): 4 cuadros y recién ahí sale.
     if (T.anticip > 0) {
       T.anticip--;
@@ -885,7 +1079,7 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     }
     if (T.squash > 0) { T.squash--; T.legs = T.squash ? 'squash' : 'stand'; return; }
     const seg = nav.segs[T.seg];
-    let tx = T.route.length ? T.route[0].xa : T.seg === T.goalSeg ? T.goalX : null;
+    let tx = T.route.length ? (T.route[0].ride ? T.x : T.route[0].xa) : T.seg === T.goalSeg ? T.goalX : null;
     if (tx === null) { T.moving = false; T.legs = 'stand'; return; }
     tx = clamp(tx, seg.x0, seg.x1);
     const d = tx - T.x;
@@ -893,6 +1087,17 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
       T.x = tx;
       if (T.route.length) {
         const J = T.route.shift();
+        const drop = () => { T.route = []; T.goalSeg = T.seg; T.goalX = T.x; T.moving = false; T.legs = 'stand'; };
+        // El viaje: "aprieta" la plataforma en la que está parado hasta la parada del camino.
+        if (J.ride) {
+          if (!seg.lift || seg.lift.i !== J.lift) { drop(); return; }
+          T.lift = { job: lifts.request(J.lift, J.stop, { by: T.who || 'tuerca' }) };
+          T.moving = false; T.legs = 'stand';
+          onEvent({ type: 'cast-lift', who: T.who || 'tuerca', lift: J.lift, stop: J.stop });
+          return;
+        }
+        // Para subirse a la plataforma (o bajarse) tiene que estar ahí, a la misma altura (el agente la pudo mover).
+        if ((J.board || J.exit) && nav.segs[J.to].y !== seg.y) { drop(); return; }
         T.nextJump = { ...J, t: 0, ya: seg.y, yb: nav.segs[J.to].y };
         T.anticip = 4;
         T.face = Math.sign(J.xb - J.xa) || T.face;
@@ -1264,6 +1469,8 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   }
   function decideTuerca(T, ag) {
     if (T.mission) return;                       // liberado, en una misión (src/game/freedom.js): la maneja la misión
+    if (T.lift) return;                          // viajando en una plataforma: primero llega
+    if (T.emote) return;                         // en un gesto (src/game/emotes.js): festejando, escapado...
     const C = centinelaPos(), awake = centinelaAwake(), N = cast.nabla;
     const agSeg = !ag.dead && !ag.jumping && !ag.falling ? segAt(ag.cx, ag.feet) : null;
     if (agSeg) T.agSeg = agSeg.id;
@@ -1294,9 +1501,16 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     // Escondido del jefe: se queda hasta que se aleja (desde ahí le susurra las pistas al agente).
     if (T.mode === 'hide' && awake && C && hyp(C.x - T.x, C.y - T.y) < 100 && !cast.siesta) return;
     T.hidden = null;
+    // Le trae una plataforma o lo sube en ella: sigue en eso. Si no, ¿la necesita? (a escondidas del jefe: lo de arriba
+    // ya lo mandó a esconderse si lo estaba mirando).
+    if (stepLiftHelp(T, 'tuerca')) { T.mode = 'ascensor'; T.hidden = null; T.hideBehind = null; return; }
     // Lleva al agente hasta un mueble (o se lo está señalando): sigue en eso.
     if (T.errand) { T.mode = 'lleva'; return; }
     if (an.frame < (T.pointStay || 0)) return;
+    if (!(awake && C && hyp(C.x - T.x, C.y - T.y) < 100 && !cast.siesta) && tryLiftHelp(T, 'tuerca', ag)) {
+      T.mode = 'ascensor'; T.hidden = null; T.hideBehind = null;
+      return;
+    }
     // Ayuda: se pone cerca del agente (a 30-50 píxeles), del lado contrario a Centinela.
     if (T.agSeg !== null && !ag.dead) {
       const s = cast.nav.segs[T.agSeg];
@@ -1965,6 +2179,7 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     cast.room = room;
     cast.info = an.roomInfo(room);
     cast.nav = buildNav(cast.info);
+    addLiftSegs(cast.nav);
     const bg = vic.regs[0x21] & 15, first = list => list.find(k => k !== bg) ?? list[0];
     cast.colors = { h: first([15, 12, 1]), H: first([11, 0, 12]), s: first([12, 15, 11]), b: first([8, 10, 7]),
       B: first([9, 2, 8]), n: first([7, 1, 13]), o: first([9, 0, 2]), bulb: first([7, 13, 1]), rim: first([12, 15, 11]) };
@@ -1983,6 +2198,22 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   }
   // ¿Hay alguien de la familia en la sala (además de Centinela)?
   const anyone = () => !!(cast.tuerca || cast.nabla || cast.extra.here.some(fn => fn()));
+  // Las combinaciones de teclas (src/game/android.js) sin Centinela despierto: la dice el primero que esté en la sala
+  // (Tuerca, Pico, Chaveta, los de la barra y, si no hay nadie más, Nabla), con su voz. Devuelve si alguien la dijo.
+  an.codeSpeaker = cat => {
+    if (!cast.room) return false;
+    const f = an.frame, crew = cast.crew || {};
+    const up = K => !!K && !K.asleep && !(K.faintUntil > f) && !K.hurt;
+    const who = [
+      ['tuerca', up(cast.tuerca)],
+      ['pico', !!(crew.pico && !crew.pico.away && crew.pico.mode !== 'sleep')],
+      ...['chaveta', ...BARRA].map(w => [w, up(crew[w])]),
+      ['nabla', !!(cast.nabla && !cast.nabla.asleep && !cast.nabla.arrive)],
+    ].find(([w, ok]) => ok && (an.voice.categories[`${w}_${cat}`] || []).length);
+    if (!who) return false;
+    // (urgente, y espera hasta 15 segundos: si está en medio de una escena, la dice al terminar)
+    return sayCat(who[0], `${who[0]}_${cat}`, { life: 900, always: true, urgent: true });
+  };
   // Para la memoria y la mirada de los otros (src/game/android.js): quién está mirando y dónde está.
   an.present.tuerca = () => !!(cast.tuerca && !cast.tuerca.hurt);
   an.present.nabla = () => !!(cast.nabla && !cast.nabla.asleep);
@@ -2082,6 +2313,22 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
 
   // ---- pistas de Tuerca ----
   // Lo que sabe de la sala: qué mueble tiene una pieza o una clave, cuáles están vacíos y por dónde se sale.
+  // Los muebles que tienen algo (una pieza, una clave, una llave de colores, una tarjeta de liberar), sin revisar: adonde
+  // lo llevan los que lo guían (src/game/emotes.js).
+  function goodies() {
+    if (!cast.room) return [];
+    const info = an.roomInfo(cast.room), kOf = f => info.furniture.indexOf(f);
+    return info.furniture.filter(f => f.cat && !NOT_SEARCHABLE.has(f.type) && f.content !== SEARCHED && !an.isGone(f) && !an.beingSearched(f)
+      && (f.content < 36 || f.content === SNOOZE || f.content === RESET || !!(an.keyAt && an.keyAt(kOf(f))) || !!(an.cardAt && an.cardAt(kOf(f)))));
+  }
+  // Los amigos del agente: Tuerca (si ya se conocen), Centinela liberado y los de la banda liberados (o que ya no le
+  // son leales: src/game/freedom.js).
+  function isFriend(who) {
+    if (who === 'tuerca') return !!(cast.tuerca && cast.mem.met);
+    if (who === 'centinela') return !!(an.freed && an.freed());
+    const F = m.freedom;
+    return F && F.rebel ? !!F.rebel(who) : !!(cast.gang && isFree(cast.gang, who));
+  }
   function hintLine(ag) {
     const info = an.roomInfo(cast.room), V = cast.visit;
     const key = f => f.row * 40 + f.col;
@@ -2251,11 +2498,13 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     if (!room) return;
     cast.away = false;
     if (cast.room !== room) activate(room);
+    syncLifts();
     const T = cast.tuerca, N = cast.nabla, V = cast.visit, f = an.frame;
     stepFlash();
     if (!anyone()) { cast.pending = []; an.castLock = false; return; }
     stepLater();
     const ag = agentPos(), awake = centinelaAwake(), C = centinelaPos();
+    trackStill(ag);
     if (cast.glitch && f >= cast.glitch.until) endGlitch();
     // La siesta de la terminal: Nabla también es una máquina de Elvin y se duerme; Tuerca no (tiene una pila aparte)
     // y aprovecha: habla tranquilo y le da más pistas al agente.
@@ -2633,6 +2882,8 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     segAt, goTo, route, stepWalker: stepTuerca, hide, peekAmount, coverage, queue, sayCat, say, startScene, ready, mark,
     later, present, furnitureByAgent, describeFor, lineOf, draw1, beginHunt, showing, line, contract, hurtTuerca,
     noteTalk, muted, memberHead, inRoom, respond, arc: (xa, ya, xb, yb, hs) => cast.nav.arc(xa, ya, xb, yb, hs), napStep,
+    lifts, liftNeed, startLiftHelp, stepLiftHelp, tryLiftHelp, walkers, onLift, pointAt, goodies, isFriend,
   };
+  installEmotes(m, an, cast, { onEvent });
   return cast;
 }

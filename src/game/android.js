@@ -313,7 +313,9 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
     an.rand = rng((st.seed || 1) ^ 0xB10E5EED);
     // Lo que los tres recuerdan del agente (src/game/mind.js): al empezar la partida nadie lo conoce.
     an.mind = createMemory();
-    an.idle = createIdle((st.seed || 1) ^ 0x1D1E);
+    // (con la semilla a mano: al cargar una partida guardada se vuelve a armar igual, src/game/savegame.js)
+    an.idleSeed = ((st.seed || 1) ^ 0x1D1E) >>> 0;
+    an.idle = createIdle(an.idleSeed);
     an.bags = new Map();
     an.cool = new Map();
     an.lastEnd = -1e9;
@@ -771,23 +773,34 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
   }
   an.cheatLine = cheatLine;
 
+  // Las combinaciones de tres números (pedido del usuario): una, "¡Perdón, perdón, los amo!"; otra, "¡Qué ricoooo!".
+  // Las dice Centinela si está despierto en la sala; si no, el primero de los otros que esté (an.codeSpeaker, en
+  // src/game/cast.js), con su voz. (Van por su valor, no escritas: que no se lean en el código.)
   let typedKeys = '', typedAt = -1e9;
   const keysValue = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7);
+  const CODES = [
+    { value: 7900, cat: 'codigo_perdon', old: /^¡?perdón, perdón, los amo/i },
+    { value: 8893, cat: 'codigo_rico' },
+  ];
   an.typed = ch => {
     if (!/^[0-9]$/.test(ch)) return false;
     if (m.framesDone - typedAt > 150) typedKeys = '';
     typedAt = m.framesDone;
     typedKeys = (typedKeys + ch).slice(-3);
-    if (typedKeys.length < 3 || keysValue(typedKeys) !== 7900) return false;
+    const code = typedKeys.length === 3 && CODES.find(c => c.value === keysValue(typedKeys));
+    if (!code) return false;
     typedKeys = '';
     const a = an.active;
-    if (!a || a.asleep) return false;
-    const entry = Object.values(voice.categories).flat().find(e => /^¡?perdón, perdón, los amo/i.test(e.text));
-    if (!entry) return false;
+    if (!a || a.asleep) return !!(an.codeSpeaker && an.codeSpeaker(code.cat));
+    let utt = pick(code.cat);
+    // (sin la categoría propia, la frase de siempre, de donde esté)
+    const old = !utt && code.old && Object.values(voice.categories).flat().find(e => code.old.test(e.text));
+    if (old) utt = { ...bank.line(old), cat: code.cat, id: old.clip };
+    if (!utt) return false;
     stopTalk();
     an.script = null;
     an.queue = [];
-    speak({ ...bank.line(entry), cat: 'perdon', id: entry.clip });
+    speak(utt);
     return true;
   };
   an.scene = kind => speak(scene(kind));
@@ -1055,6 +1068,8 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
     if (a.cookie) return 'show';                         // le muestra la galletita al loro, con el brazo en alto
     if (a.call && a.call.phase !== 'go') return 'typing'; // tecleando en la terminal
     if (an.frame < (a.swatUntil || 0)) return 'swat';    // se la agarra con el loro: un manotazo
+    if (a.cheer || a.orbit) return 'happy';              // festejando, dando vueltas (an.emote)
+    if (a.guide && a.guide.phase === 'wait') return (an.frame >> 4) & 1 ? 'happy' : 'show';   // "¡Por acá!"
     if (mood === 'risa') return 'laugh';
     if (mood === 'furioso') return 'furious';
     if (mood === 'asustado') return a.moving || (an.frame >> 7) & 1 ? 'scared' : 'cover';
@@ -1111,6 +1126,11 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
     if (a.asleep) { dx = 0; dy = a.fall && a.fall.landed && ((f + a.phase) % 90) < 40 ? -1 : 0; a.hop = null; a.tantrum = null; }
     // Contento: cada tanto, un saltito de alegría (ya no da vueltas).
     else if (mood === 'contento' && !a.hop && f >= a.nextHop) { a.hop = { t: 0 }; a.nextHop = f + 220 + an.rand.int(200); }
+    // Festejando (an.emote): tres saltitos seguidos, con notas.
+    if (a.cheer && !a.hop && !a.asleep) {
+      if (a.cheer.n-- > 0) { a.hop = { t: 0 }; quietNote(Math.round(a.x) + 20, Math.round(a.y) - 22); }
+      else a.cheer = null;
+    }
     if (a.hop) { dy += HOP_DY[a.hop.t]; if (++a.hop.t >= HOP_DY.length) a.hop = null; }
     // Enojado o furioso: cada tanto, la rabieta (más seguido furioso).
     if (!a.asleep && (mood === 'enojado' || mood === 'furioso') && !a.tantrum && f >= a.nextTantrum && !a.cookie
@@ -1586,18 +1606,109 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
   an.furnitureAt = () => (an.active ? furnitureAt(an.active, agent(), 8) : null);   // para las pruebas
 
   // ---- decisiones y movimiento ----
+  // ---- los gestos (src/game/emotes.js): festejo (tres saltitos), vueltas (volando alrededor del agente: dos vueltas
+  // en óvalo, pasándole por arriba y por adelante) y guiar (liberado: vuela hasta el mueble que tiene algo, lo llama y lo
+  // espera; cuando llega, opts.onArrive). Devuelve si empezó. ----
+  const EMOTE_WAIT = 900, ORBIT = { rx: 30, ry: 8, up: 8, speed: 0.075, turns: 2, near: 80 };
+  // (Las notas de los gestos, sin sortear: que no cambien el azar de lo demás.)
+  // (el contador va en an: se guarda con la partida, src/game/savegame.js)
+  an.noteSeq = 0;
+  const quietNote = (x, y, small = false) => an.fx.notes.push({ x, y, age: 0, life: small ? 60 : 70, phase: (an.noteSeq++ * 2.4) % 6.28, small });
+  an.quietNote = quietNote;
+  const orbitAt = (cx, base, th) => ({ x: cx + ORBIT.rx * Math.cos(th), y: base - ORBIT.up - ORBIT.ry * Math.sin(th) });
+  const validAt = (a, x, y) => {
+    const c = Math.round((x - 24) / 8), r = Math.round((y - 52) / 8);
+    return c >= 1 && c <= 36 && r >= 1 && r <= 21 && !!a.grid.valid[r * 40 + c];
+  };
+  an.emote = (kind, opts = {}) => {
+    const a = an.active;
+    if (!a || a.asleep || a.strike || a.mission || a.call || a.teleport || a.fall || a.tantrum || a.cookie) return false;
+    if (a.cheer || a.orbit || a.guide) return false;
+    if (kind === 'festejo') { a.cheer = { n: 3 }; return true; }
+    const ag = agent();
+    if (ag.dead) return false;
+    if (kind === 'vueltas') {
+      const cx = ag.x + 12, base = 8 * ag.row + 28;
+      if (Math.abs(a.x - cx) > ORBIT.near || Math.abs(a.y - base) > 30) return false;   // (lejos: no)
+      for (let k = 0; k < 8; k++) { const p = orbitAt(cx, base, k * Math.PI / 4); if (!validAt(a, p.x, p.y)) return false; }
+      a.orbit = { th: Math.atan2(-(a.y - base + ORBIT.up) / ORBIT.ry, (a.x - cx) / ORBIT.rx), left: ORBIT.turns * 2 * Math.PI, near: false };
+      a.path = [];
+      return true;
+    }
+    if (kind === 'guia') {
+      const T = opts.target;
+      if (!T || !T.f) return false;
+      a.guide = { phase: 'go', fx: T.fx, floor: T.f.floor, f: T.f, onArrive: opts.onArrive || null, onDone: opts.onDone || null, until: 0 };
+      a.path = []; a.decided = -1e9;
+      return true;
+    }
+    return false;
+  };
+  an.emoting = () => !!(an.active && (an.active.cheer || an.active.orbit || an.active.guide));
+  function stepOrbit(a, ag) {
+    const O = a.orbit, cx = ag.x + 12, base = 8 * ag.row + 28;
+    const p = orbitAt(cx, base, O.th), ex = p.x - a.x, ey = p.y - a.y, d = Math.hypot(ex, ey);
+    if (!O.near && d > 2) {
+      const sp = Math.min(2.4, d);
+      a.vx = ex / d * sp; a.vy = ey / d * sp;
+    } else {
+      O.near = true;
+      O.th += ORBIT.speed; O.left -= ORBIT.speed;
+      const q = orbitAt(cx, base, O.th);
+      a.vx = q.x - a.x; a.vy = q.y - a.y;
+      if (an.frame % 20 === 0) quietNote(Math.round(a.x) + 20, Math.round(a.y) - 22);
+    }
+    a.x += a.vx; a.y += a.vy;
+    a.moving = true;
+    if (Math.abs(a.vx) > 0.2) a.face = a.vx > 0 ? FACE.right : FACE.left;
+    if (O.left <= 0 || ag.dead || ag.falling || !validAt(a, a.x, a.y)) {
+      a.orbit = null; a.vx = a.vy = 0;
+      a.cell = nearestCell(a); a.path = []; a.decided = -1e9;
+      onEvent({ type: 'emote-end', who: 'centinela', kind: 'vueltas' });
+    }
+    return true;
+  }
+  // Guiando: ya en el mueble, ¿llegó el agente? (o se cansó de esperarlo)
+  function stepEmote(ag) {
+    const a = an.active, G = a.guide;
+    if (!G || G.phase !== 'wait') return;
+    const near = !ag.dead && ag.row === G.floor && Math.abs(ag.x - G.fx) < 40;
+    if (near || an.frame > G.until || (an.isGone && an.isGone(G.f))) {
+      a.guide = null;
+      if (near && G.onArrive) G.onArrive();
+      if (G.onDone) G.onDone(near ? 'ok' : 'no vino');
+      onEvent({ type: 'emote-end', who: 'centinela', kind: 'guia', why: near ? 'ok' : 'no vino' });
+    }
+  }
   function decide(ag) {
     const a = an.active, g = a.grid, mood = an.moodName;
     if (a.asleep) { a.mode = 'sleep'; a.path = []; return; }     // dormido por la siesta: no va a ningún lado
     if (a.strike) { a.mode = 'mission'; a.path = []; return; }   // pegando: no se mueve (se mueve el dibujo)
     // Liberado, en una misión (src/game/freedom.js): vuela hasta al lado de lo que tiene que golpear (un robot, Nabla).
     if (a.mission) {
+      if (a.orbit || a.guide) { const G = a.guide; a.orbit = null; a.guide = null; if (G && G.onDone) G.onDone('mision'); }
       a.mode = 'mission';
       const p = a.mission.pos();
       if (!p) { a.mission = null; a.path = []; return; }
       const goal = k => g.valid[k] && Math.abs(8 * (k % 40) + 12 - p.x) <= 14 && Math.abs(8 * Math.floor(k / 40) + 11 - p.y) <= 12;
       a.path = goal(a.cell) ? [] : g.path(a.cell, goal) || [];
       if (!a.path.length && !goal(a.cell)) { const M = a.mission; a.mission = null; if (M.onFail) M.onFail(); }
+      return;
+    }
+    // Los gestos (an.emote): dando vueltas alrededor del agente (las mueve move); guiándolo, vuela hasta el mueble
+    // (al piso del mueble, encima) y ahí lo espera.
+    if (a.orbit) { a.mode = 'orbit'; a.path = []; return; }
+    if (a.guide) {
+      const G = a.guide;
+      a.mode = 'guide';
+      const goal = k => g.floor[k] && Math.floor(k / 40) + 3 === G.floor && Math.abs(8 * (k % 40) + 12 - G.fx) <= 12;
+      if (G.phase === 'go') {
+        if (goal(a.cell) && !a.path.length) { G.phase = 'wait'; G.until = an.frame + EMOTE_WAIT; }
+        else if (!a.path.length) {
+          a.path = g.path(a.cell, goal) || [];
+          if (!a.path.length) { a.guide = null; if (G.onDone) G.onDone('lejos'); }
+        }
+      } else a.path = [];
       return;
     }
     // Va a una terminal a llamar a Nabla (alguien no colabora): eso primero; ahí, quieto, teclea.
@@ -1661,6 +1772,7 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
   function move(ag) {
     const a = an.active;
     if (a.strike) { a.vx = a.vy = 0; a.moving = false; a.face = a.strike.dir > 0 ? FACE.right : FACE.left; return false; }
+    if (a.orbit && !a.mission) return stepOrbit(a, ag);
     if (a.pause > 0 && !a.path.length) a.pause--;
     const max = SPEED[a.mode] || 1.2, acc = max >= 2 ? 0.16 : 0.09;
     while (a.path.length > 1 && Math.abs(cellX(a.path[0] % 40) - a.x) <= 2 && Math.abs(cellY(Math.floor(a.path[0] / 40)) - a.y) <= 2) {
@@ -2098,6 +2210,7 @@ export function installAndroid(m, { voice = VOICE, onEvent = () => {}, flags = {
     move(ag);
     stepCall();
     stepMission();
+    stepEmote(ag);
     stepStrike();
     centinelaGaze(ag);
     draw(ag);

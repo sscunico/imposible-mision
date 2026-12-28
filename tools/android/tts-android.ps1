@@ -33,13 +33,40 @@ function VoiceNamed([string]$name) {
   $v
 }
 
+# Las palabras que la síntesis lee mal (la deletrea): tartamudeos ("J-jefe"), interjecciones sin vocales ("Mmm", "Shh",
+# "Psst") y vocales estiradas ("¡Nooo!"). tools/android/speakable.mjs arma la tabla (pron.json: palabra -> SSML) a partir
+# de lines.json; el subtítulo no cambia. Con -keep se vuelven a grabar sólo las frases cuya pronunciación cambió: lo que
+# ya se grabó con la tabla queda anotado en <carpeta>/pron-made.json.
+$pron = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+$pronPath = Join-Path $PSScriptRoot 'pron.json'
+if (Test-Path $pronPath) { foreach ($p in (Get-Content -Raw -Encoding UTF8 $pronPath | ConvertFrom-Json).words) { $pron[[string]$p[0]] = [string]$p[1] } }
+$madePath = Join-Path $out 'pron-made.json'
+$made = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+if ($keep -and (Test-Path $madePath)) { foreach ($p in (Get-Content -Raw -Encoding UTF8 $madePath | ConvertFrom-Json)) { $made[[string]$p[0]] = [string]$p[1] } }
+$script:regrabadas = 0
+# El texto para la síntesis (dentro de <prosody>), con la tabla o sin ella ($fixed): las palabras de la tabla se marcan
+# antes de escapar el XML y después se ponen en su lugar.
+function Body([string]$text, [bool]$fixed) {
+  $tokens = New-Object 'System.Collections.Generic.List[string]'
+  $marked = [regex]::Replace($text, '\p{L}+(?:-\p{L}+)*', [System.Text.RegularExpressions.MatchEvaluator] {
+    param($m)
+    if ($fixed -and $pron.ContainsKey($m.Value)) { $tokens.Add($pron[$m.Value]); [string][char]1 + ($tokens.Count - 1) + [char]2 } else { $m.Value }
+  })
+  $t = [Security.SecurityElement]::Escape($marked)
+  $t = [regex]::Replace($t, '\x01(\d+)\x02', [System.Text.RegularExpressions.MatchEvaluator] { param($m) $tokens[[int]$m.Groups[1].Value] })
+  # Los puntos suspensivos son una pausa de verdad (las pausas de Pinter: lo que no se dice).
+  $t -replace '\.\.\.', '...<break time="350ms"/>'
+}
+
 function Say([string]$text, [string]$name, $prosody, [string]$who = 'centinela') {
-  if ($keep -and (Test-Path (Join-Path $out "$name.wav"))) { return }
+  $t = Body $text $true
+  $plain = Body $text $false
+  if ($keep -and (Test-Path (Join-Path $out "$name.wav"))) {
+    if ($t -eq $plain -or ($made.ContainsKey($name) -and $made[$name] -eq $t)) { return }
+  }
   $want = if ($data.speakers -and $data.speakers.$who) { $data.speakers.$who.voice } else { 'Raul' }
   if ($synth.Voice.DisplayName -notlike "*$want*") { $synth.Voice = VoiceNamed $want }
-  $t = [Security.SecurityElement]::Escape($text)
-  # Los puntos suspensivos son una pausa de verdad (las pausas de Pinter: lo que no se dice).
-  $t = $t -replace '\.\.\.', '...<break time="350ms"/>'
+  if ($t -ne $plain) { $made[$name] = $t; $script:regrabadas++ }
   $ssml ='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="es-MX"><prosody pitch="' + $prosody.pitch + '" rate="' + $prosody.rate + '">' + $t + '</prosody></speak>'
   $stream = Await ($synth.SynthesizeSsmlToStreamAsync($ssml)) ([Windows.Media.SpeechSynthesis.SpeechSynthesisStream])
   $size = [uint32]$stream.Size
@@ -140,4 +167,6 @@ if ($data.objectInfo) {
 for ($n = 0; $n -le 99; $n++) { Say "$n" "n-$n" $default }
 foreach ($w in $data.numberWords.fem.PSObject.Properties) { Say $w.Value "nf-$($w.Name)" $default }
 foreach ($w in $data.numberWords.masc.PSObject.Properties) { Say $w.Value "nm-$($w.Name)" $default }
-"$count frases, escenas y plantillas, y los números -> $out"
+$pairs = @($made.GetEnumerator() | Sort-Object Key | ForEach-Object { ,@($_.Key, $_.Value) })
+[IO.File]::WriteAllText($madePath, (ConvertTo-Json -InputObject $pairs -Compress -Depth 3), (New-Object Text.UTF8Encoding $false))
+"$count frases, escenas y plantillas, y los números -> $out ($script:regrabadas con la pronunciación arreglada)"

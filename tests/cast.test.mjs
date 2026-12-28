@@ -852,3 +852,37 @@ test('Escondido, el mueble lo tapa sólo donde tiene dibujo (es transparente en 
   assert.ok(styles.size >= 1, 'se escondió');
   assert.ok([...styles].every(x => ['top', 'left', 'right'].includes(x)), [...styles].join(', '));
 });
+
+test('Sin Centinela, las combinaciones de teclas (el perdón y el antojo) las dice otro de la sala, con su voz', () => {
+  const { m, an, cast } = castGame({ centinela: false, nabla: false });
+  cast.mem.met = true; cast.mem.presented = true;                                     // (ya se presentó)
+  enter(m, cast);
+  frames(m, 90);
+  // (Como en la de Centinela: se buscan probando, no se escriben.)
+  const hits = [];
+  for (let i = 0; i < 1000; i++) {
+    const code = String(i).padStart(3, '0');
+    m.framesDone += 200;
+    let said = false;
+    for (const ch of code) said = an.typed(ch) || said;
+    if (said) hits.push(code);
+  }
+  assert.equal(hits.length, 2, `dos combinaciones: ${hits}`);
+  cast.pending.length = 0;
+  const heard = [];
+  for (const code of hits) {
+    m.framesDone += 200;
+    for (const ch of code) an.typed(ch);
+    for (let k = 0; k < 600 && !heard.some(t => t.code === code); k++) {
+      m.runFrame();
+      const t = an.talk;
+      if (t && t.who === 'tuerca' && /_codigo_/.test(t.cat || '') && !heard.some(h => h.talk === t)) heard.push({ talk: t, code, cat: t.cat, text: t.text, style: t.voice.style });
+    }
+  }
+  const perdon = heard.find(t => t.cat === 'tuerca_codigo_perdon'), rico = heard.find(t => t.cat === 'tuerca_codigo_rico');
+  assert.ok(perdon && rico, `los dijo Tuerca: ${heard.map(t => t.cat)}`);
+  assert.match(perdon.text, /perdón, perdón, los amo/i);
+  assert.equal(perdon.style, 'tierno');
+  assert.match(rico.text, /qué ricoooo/i);
+  assert.equal(rico.style, 'antojo');
+});
