@@ -90,7 +90,7 @@ export class Account {
   changed() { try { this.onChange(this); } catch { /* lo que dibuja no frena la cuenta */ } }
 
   async init() {
-    if (this.profile) this.checkServer();
+    const server = this.profile ? this.checkServer() : null;
     if (!/^https?:$/.test(location.protocol)) {
       this.reason = 'Para entrar con Google, abrí el juego desde el sitio o con npm start (no desde el archivo).';
       this.changed();
@@ -114,12 +114,18 @@ export class Account {
       window.google.accounts.id.initialize({
         client_id: this.clientId,
         callback: r => this.signedIn(r && r.credential),
-        auto_select: false,
+        // Quien ya había entrado vuelve a entrar solo (Google no pregunta), para abrir la sesión del servidor.
+        auto_select: !!this.profile,
         cancel_on_tap_outside: true,
         context: 'signin',
+        use_fedcm_for_prompt: true,
       });
       this.ready = true;
       this.reason = null;
+      // Con la cuenta en el navegador pero sin la sesión en el servidor (se entró antes, o la sesión venció): una vez.
+      if (server && (await server) === 'none' && this.profile) {
+        try { window.google.accounts.id.prompt(); } catch { /* si Google no puede, queda el botón para salir y entrar */ }
+      }
     } catch (err) {
       this.reason = `No se pudo conectar con Google: ${err.message}.`;
     }
@@ -156,10 +162,13 @@ export class Account {
     this.changed();
   }
   // Al volver: si el servidor todavía tiene la sesión de esta misma cuenta (y si es la del administrador).
+  // 'ok' (la tiene), 'none' (no la tiene: hay que volver a entrar) o null (un servidor sin sesiones).
   async checkServer() {
     const yo = await this.server('api/yo');
     const admin = !!(yo && yo.admin && this.profile && yo.sub === this.profile.sub);
     if (admin !== this.admin) { this.admin = admin; this.changed(); }
+    if (!yo) return null;
+    return yo.sesion && this.profile && yo.sub === this.profile.sub ? 'ok' : 'none';
   }
 
   // El botón oficial de Google, dibujado por Google en el elemento: el de "Acceder con Google" o, icon, sólo la G

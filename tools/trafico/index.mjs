@@ -5,7 +5,10 @@
 //                      anota el nombre y la foto y abre la sesión (una cookie firmada, tools/trafico/sesion.mjs)
 //   POST /api/salir    cierra la sesión
 //   POST /api/ping     el aviso de cada página abierta (src/ui/presence.js; tools/trafico/registro.mjs)
-//   GET  /api/trafico  lo que muestra la página Tráfico (?dia=AAAA-MM-DD): sólo para el administrador
+//   GET  /api/trafico  lo que muestra la página Tráfico (?dia=AAAA-MM-DD): sólo para el administrador (a los demás,
+//                      "no encontrado", como la página misma: tools/serve-app.mjs pregunta isAdminRequest)
+// La cookie no lleva el correo: lleva una marca de él (HMAC con el secreto), así quien entró antes de que se cargara
+// TRAFICO_ADMIN (o de que se cambie) es administrador apenas el correo está en la lista, sin volver a entrar.
 // Los datos van a TRAFICO_DIR (si no, ~/.imposible-mision/trafico: fuera de la carpeta del juego, que el servidor de
 // archivos muestra entera). Dónde juega cada uno: por la IP con ip-api.com (TRAFICO_UBICACION=ip, lo normal), sólo
 // por la zona horaria (zona) o nada (no); tools/trafico/lugar.mjs.
@@ -13,7 +16,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHmac } from 'node:crypto';
 import { createGoogleVerifier } from './google.mjs';
 import { COOKIE, signSession, readSession, parseCookies, sessionCookie } from './sesion.mjs';
 import { createLocator, clientIp } from './lugar.mjs';
@@ -50,7 +53,11 @@ export function createTrafico({ dir = defaultTraficoDir(), clientId = null, admi
   dir = resolve(dir);
   mkdirSync(dir, { recursive: true });
   const secret = secreto || loadSecret(dir);
-  const adminSet = new Set(String(admins || '').split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean));
+  // (los correos, sin comillas ni espacios: en un panel de variables es fácil poner "correo@gmail.com" con comillas)
+  const adminSet = new Set(String(admins || '').split(/[\s,;]+/).map(s => s.trim().replace(/^["'`]+|["'`]+$/g, '').trim().toLowerCase())
+    .filter(s => s.includes('@')));
+  const mark = email => createHmac('sha256', secret).update(`correo|${email}`).digest('base64url').slice(0, 32);
+  const adminMarks = new Set([...adminSet].map(mark));
   const registro = createRegistro({ dir, zona: zona || undefined, now, ubicar: createLocator({ fetch, mode: ubicacion, now }) });
   const verifyToken = verify || createGoogleVerifier({ clientId, now });
   const limits = new Map();
@@ -64,8 +71,10 @@ export function createTrafico({ dir = defaultTraficoDir(), clientId = null, admi
     return ++e.n > max;
   }
   const session = req => readSession(secret, parseCookies(req.headers.cookie)[COOKIE], now());
-  const isAdmin = s => !!(s && s.adm && adminSet.has(String(s.adm).toLowerCase()));
-  const cookie = (req, s) => sessionCookie(s ? signSession(secret, { sub: s.sub, adm: s.adm || null }, now()) : '', { secure: isHttps(req) });
+  // em: la marca del correo verificado. adm: el correo, en las cookies de antes (sólo las del administrador lo tenían).
+  const markOf = s => (s && typeof s.em === 'string' ? s.em : s && typeof s.adm === 'string' ? mark(s.adm.toLowerCase()) : null);
+  const isAdmin = s => { const m = markOf(s); return !!(m && adminMarks.has(m)); };
+  const cookie = (req, s) => sessionCookie(s ? signSession(secret, { sub: s.sub, em: markOf(s) }, now()) : '', { secure: isHttps(req) });
 
   // true si el pedido era del tráfico (y ya se respondió).
   async function handle(req, res, url, { json, readBody }) {
@@ -73,13 +82,15 @@ export function createTrafico({ dir = defaultTraficoDir(), clientId = null, admi
     if (!ROUTES.has(p)) return false;
     const s = session(req);
     if (req.method === 'GET' && p === '/api/yo') {
-      if (s) json(res, 200, { sesion: true, sub: s.sub, admin: isAdmin(s) }, { 'Set-Cookie': cookie(req, s) });
+      // Una cookie de antes sin la marca del correo (de alguien que no era administrador al entrar): se cierra, así la
+      // página vuelve a entrar con Google (sin pedir nada) y la sesión nueva ya la trae.
+      if (s && !('em' in s) && !isAdmin(s)) json(res, 200, { sesion: false, admin: false }, { 'Set-Cookie': cookie(req, null) });
+      else if (s) json(res, 200, { sesion: true, sub: s.sub, admin: isAdmin(s) }, { 'Set-Cookie': cookie(req, s) });
       else json(res, 200, { sesion: false, admin: false });
       return true;
     }
     if (req.method === 'GET' && p === '/api/trafico') {
-      if (!s) json(res, 401, { error: 'Entrá con la cuenta de Google del administrador.' });
-      else if (!isAdmin(s)) json(res, 403, { error: 'Esta cuenta no puede ver el tráfico.' });
+      if (!isAdmin(s)) json(res, 404, { error: 'No encontrado.' });
       else json(res, 200, registro.informe({ dia: url.searchParams.get('dia') }));
       return true;
     }
@@ -104,16 +115,18 @@ export function createTrafico({ dir = defaultTraficoDir(), clientId = null, admi
     try { claims = await verifyToken(body.credential); } catch (err) { json(res, 401, { error: `No se pudo verificar la cuenta: ${err.message}.` }); return true; }
     const verified = claims.email_verified === true || claims.email_verified === 'true';
     const email = verified && typeof claims.email === 'string' ? claims.email.toLowerCase() : null;
-    const admin = !!(email && adminSet.has(email));
+    const em = email ? mark(email) : null;
+    const admin = !!(em && adminMarks.has(em));
     const sub = String(claims.sub);
     registro.entrar({ sub, nombre: claims.name || claims.given_name, foto: claims.picture });
-    json(res, 200, { admin }, { 'Set-Cookie': cookie(req, { sub, adm: admin ? email : null }) });
+    json(res, 200, { admin }, { 'Set-Cookie': cookie(req, { sub, em }) });
     return true;
   }
 
   let timer = null;
   return {
     dir, registro, handle, admins: adminSet.size,
+    isAdminRequest: req => isAdmin(session(req)),
     iniciar() {
       if (timer) return;
       timer = setInterval(() => { try { registro.tick(); } catch (err) { console.error(`Tráfico: ${err.message}`); } }, 60000);

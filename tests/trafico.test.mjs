@@ -56,8 +56,8 @@ test('El token de Google: firmado por Google, de Google, para esta aplicación y
 
 test('La sesión: una cookie firmada que no se puede cambiar, que vence y que la página no lee', () => {
   const secret = 's'.repeat(40);
-  const v = signSession(secret, { sub: '42', adm: 'a@example.com' }, T0);
-  assert.deepEqual({ ...readSession(secret, v, T0), exp: 0 }, { sub: '42', adm: 'a@example.com', exp: 0 });
+  const v = signSession(secret, { sub: '42', em: 'marca' }, T0);
+  assert.deepEqual({ ...readSession(secret, v, T0), exp: 0 }, { sub: '42', em: 'marca', exp: 0 });
   const [body, sig] = v.split('.');
   const forged = b64({ sub: '42', adm: 'jefe@example.com', exp: T0 / 1000 + 9e6 });
   assert.equal(readSession(secret, `${forged}.${sig}`, T0), null, 'otro contenido con la misma firma');
@@ -206,13 +206,14 @@ test('El registro: gente al mismo tiempo, visitas, quiénes entraron y de dónde
 test('La página Tráfico la ve sólo el administrador; los avisos y la sesión, sólo desde la misma página', async () => {
   const root = tmp();
   writeFileSync(join(root, 'index.html'), '<!doctype html>');
+  writeFileSync(join(root, 'trafico.html'), '<!doctype html><title>Tráfico</title>');
   const datos = join(root, 'datos');
   const cuentas = {
     jefa: { sub: '1', email: 'Jefa@Example.com', email_verified: true, name: 'La Jefa', picture: 'https://lh3.googleusercontent.com/a/j' },
     otro: { sub: '2', email: 'otro@example.com', email_verified: true, name: 'Otro' },
     falsa: { sub: '3', email: 'jefa@example.com', email_verified: false, name: 'No verificada' },
   };
-  const trafico = createTrafico({ dir: datos, admins: 'jefa@example.com, segunda@example.com', secreto: 'z'.repeat(40), ubicacion: 'no',
+  const trafico = createTrafico({ dir: datos, admins: '"jefa@example.com", segunda@example.com', secreto: 'z'.repeat(40), ubicacion: 'no',
     verify: async tok => { if (cuentas[tok]) return cuentas[tok]; throw new Error('token malo'); } });
   const server = createServer(createApp({ root, trafico }));
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
@@ -221,13 +222,19 @@ test('La página Tráfico la ve sólo el administrador; los avisos y la sesión,
   const enter = async tok => { const r = await post('/api/entrar', { credential: tok }); return { r, body: await r.json(), cookie: (r.headers.get('set-cookie') || '').split(';')[0] }; };
   try {
     assert.equal(trafico.admins, 2);
-    assert.equal((await fetch(`${base}/api/trafico`)).status, 401);
+    assert.equal((await fetch(`${base}/api/trafico`)).status, 404, 'sin sesión: no existe');
+    const sinSesion = await fetch(`${base}/trafico.html`);
+    assert.equal(sinSesion.status, 404);
+    assert.match(await sinSesion.text(), /Página no encontrada/);
+    assert.equal((await fetch(`${base}/TRAFICO.HTML`)).status, 404);
     assert.deepEqual(await (await fetch(`${base}/api/yo`)).json(), { sesion: false, admin: false });
 
     const otro = await enter('otro');
     assert.deepEqual([otro.r.status, otro.body], [200, { admin: false }]);
     assert.match(otro.r.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/);
-    assert.equal((await fetch(`${base}/api/trafico`, { headers: { cookie: otro.cookie } })).status, 403);
+    assert.equal((await fetch(`${base}/api/trafico`, { headers: { cookie: otro.cookie } })).status, 404);
+    assert.equal((await fetch(`${base}/trafico.html`, { headers: { cookie: otro.cookie } })).status, 404);
+    assert.doesNotMatch(decodeURIComponent(otro.cookie), /otro@example/, 'la cookie no lleva el correo');
     const falsa = await enter('falsa');
     assert.equal(falsa.body.admin, false, 'el correo del administrador sin verificar no alcanza');
     assert.equal((await enter('malo')).r.status, 401);
@@ -237,6 +244,21 @@ test('La página Tráfico la ve sólo el administrador; los avisos y la sesión,
     const yo = await fetch(`${base}/api/yo`, { headers: { cookie: jefa.cookie } });
     assert.deepEqual(await yo.json(), { sesion: true, sub: '1', admin: true });
     assert.match(yo.headers.get('set-cookie'), /^im_sesion=/, 'la sesión se renueva');
+    const pagina = await fetch(`${base}/trafico.html`, { headers: { cookie: jefa.cookie } });
+    assert.deepEqual([pagina.status, await pagina.text()], [200, '<!doctype html><title>Tráfico</title>']);
+
+    // Quien entró cuando su correo todavía no estaba en TRAFICO_ADMIN: con la lista nueva, ya es administrador.
+    const despues = createTrafico({ dir: join(root, 'datos2'), admins: 'otro@example.com', secreto: 'z'.repeat(40), ubicacion: 'no' });
+    assert.equal(despues.isAdminRequest({ headers: { cookie: otro.cookie } }), true);
+    assert.equal(despues.isAdminRequest({ headers: { cookie: jefa.cookie } }), false);
+    // Una cookie de antes, sin la marca del correo: /api/yo la cierra (la página vuelve a entrar sola).
+    const vieja = `im_sesion=${signSession('z'.repeat(40), { sub: '2', adm: null })}`;
+    const yoViejo = await fetch(`${base}/api/yo`, { headers: { cookie: vieja } });
+    assert.deepEqual(await yoViejo.json(), { sesion: false, admin: false });
+    assert.match(yoViejo.headers.get('set-cookie'), /Max-Age=0/);
+    // La de antes del administrador (con su correo) sigue andando.
+    const viejaJefa = `im_sesion=${signSession('z'.repeat(40), { sub: '1', adm: 'jefa@example.com' })}`;
+    assert.equal((await fetch(`${base}/api/trafico`, { headers: { cookie: viejaJefa } })).status, 200);
 
     // Los avisos: desde la misma página sí; desde otra, no; y tienen que ser JSON.
     assert.equal((await post('/api/ping', { sesion: 'sesion-1', visitante: 'visitante-1', jugando: true }, { cookie: jefa.cookie })).status, 204);

@@ -28,6 +28,18 @@ export async function loadTerminalAI() {
   }
 }
 
+// Lo que no existe (o no es para quien lo pide): una página "no encontrada" que va con el resto del sitio.
+const NOT_FOUND = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Página no encontrada · Impossible Mission · C64</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070b16;color:#efefef;font:16px system-ui,sans-serif}
+main{text-align:center;padding:2rem}h1{font-size:1.6rem;margin:0 0 .6rem}p{color:#9aa3b8;margin:0 0 1.4rem}
+a{color:#efefef;border:1px solid rgba(255,255,255,.3);border-radius:.4rem;padding:.45rem .9rem;text-decoration:none}a:hover{background:rgba(255,255,255,.08)}</style>
+</head><body><main><h1>Página no encontrada</h1><p>La página que buscás no está.</p><a href="/">Volver al juego</a></main></body></html>`;
+function notFound(res) {
+  res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(NOT_FOUND);
+}
+
 function json(res, code, body, headers = {}) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(JSON.stringify(body));
@@ -52,6 +64,11 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
   const recent = [];
   // La carpeta del tráfico (nombres y lugares de quienes juegan) nunca se sirve, aunque quede dentro de la del juego.
   const hidden = trafico?.dir ? resolve(trafico.dir) : null;
+  // La página Tráfico (y su código) sólo para el administrador; para los demás no existe. Se compara la ruta ya
+  // resuelta (en Windows, TRAFICO.HTML es el mismo archivo).
+  const fold = p => (sep === '\\' ? p.toLowerCase() : p);
+  const adminOnly = new Set(['trafico.html', 'build/trafico.js', 'src/ui/traffic-page.js', 'src/ui/traffic-charts.js'].map(p => fold(resolve(root, p))));
+  const forbidden = (req, path) => adminOnly.has(fold(path)) && !(trafico && trafico.isAdminRequest(req));
 
   async function api(req, res, url) {
     if (trafico && await trafico.handle(req, res, url, { json, readBody })) return;
@@ -89,16 +106,17 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) { await api(req, res, url); return; }
       const segs = decodeURIComponent(url.pathname).split(/[\\/]/);
-      if (segs.some(s => s.startsWith('.') || s === 'node_modules')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado'); return; }
+      if (segs.some(s => s.startsWith('.') || s === 'node_modules')) { notFound(res); return; }
       let path = resolve(root, '.' + decodeURIComponent(url.pathname));
       if (!path.startsWith(resolve(root) + sep) && path !== resolve(root)) { res.writeHead(403).end(); return; }
-      if (hidden && (path === hidden || path.startsWith(hidden + sep))) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado'); return; }
+      if (hidden && (path === hidden || path.startsWith(hidden + sep))) { notFound(res); return; }
       if ((await stat(path).catch(() => null))?.isDirectory()) path = resolve(path, 'index.html');
+      if (forbidden(req, path)) { notFound(res); return; }
       const body = await readFile(path);
       res.writeHead(200, { 'Content-Type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
       res.end(body);
     } catch (err) {
-      if (!res.headersSent) res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado');
+      if (!res.headersSent) notFound(res);
     }
   };
 }

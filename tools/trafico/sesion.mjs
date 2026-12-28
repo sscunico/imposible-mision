@@ -1,5 +1,5 @@
 // La sesión del servidor para quien entró con Google (tools/trafico/index.mjs): una cookie firmada (HMAC-SHA256 con
-// el secreto del servidor) con la cuenta ya verificada y, si es la del administrador, su correo. La página no la
+// el secreto del servidor) con la cuenta ya verificada y una marca de su correo (no el correo). La página no la
 // puede leer (HttpOnly) ni cambiar sin que se note (la firma). Dura 30 días y se renueva al volver.
 
 import { createHmac, timingSafeEqual } from 'node:crypto';

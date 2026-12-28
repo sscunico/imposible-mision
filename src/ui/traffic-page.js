@@ -232,9 +232,7 @@ async function load() {
   document.body.classList.add('tr-cargando');
   try {
     const r = await fetch(`api/trafico${state.dia ? `?dia=${encodeURIComponent(state.dia)}` : ''}`, { cache: 'no-store', credentials: 'same-origin' });
-    if (r.status === 401) aviso('La página Tráfico es sólo para el administrador: entrá con su cuenta de Google (el botón de arriba).');
-    else if (r.status === 403) aviso('Esta cuenta de Google no puede ver el tráfico.');
-    else if (r.status === 404) aviso('Este servidor no anota el tráfico del sitio.');
+    if (r.status === 404 || r.status === 401 || r.status === 403) aviso('Página no encontrada: la sesión del administrador se cerró. Volvé a entrar con Google desde el juego.');
     else if (!r.ok) aviso(`El servidor respondió ${r.status}; se vuelve a probar en un rato.`, { hide: !state.data });
     else render(await r.json());
   } catch {
