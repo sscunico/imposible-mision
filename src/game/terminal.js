@@ -7,7 +7,8 @@
 // SIESTA, MENÚ, LIMPIAR, HORA, ELVIN, SALIR. Lo que no es un comando se lo pregunta a ELVIN, la computadora central de
 // la fortaleza: una IA que corre en el servidor local (npm start + una clave de la API de Anthropic,
 // tools/terminal-ai.mjs), que contesta y puede pedir una de las acciones de la terminal. El encabezado dice si la
-// terminal está conectada a ELVIN; sin conexión, ELVIN avisa qué falta.
+// terminal está conectada a ELVIN; sin conexión, ELVIN avisa qué falta. Sin IA (ai: null, como en la página), la
+// terminal es la del Commodore 64: lo que no es un comando ni BASIC contesta "?SYNTAX  ERROR".
 //
 // Las acciones no se reimplementan: el comando elige la misma opción del menú original y "aprieta fuego" en el bucle
 // del menú, y el juego decide si hay clave, la gasta y hace lo suyo, igual que con el joystick. Con la opción
@@ -190,7 +191,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     active: false, cells: Array.from({ length: ROWS }, () => Array(COLS).fill(' ')), x: 0, y: 0,
     out: [], speed: FAST, input: '', history: [], hist: -1, typeahead: '', paste: '', waiting: null, pending: null, busy: null,
     fire: false, joy: 0, verdict: null, lent: null, frame: 0, opened: 0, request: 0, siesta: null, zframe: 0,
-    ai: { state: ai ? 'checking' : 'off', model: null, reason: null, why: ai ? null : 'sin-pagina', session: null },
+    ai: { state: ai ? 'checking' : 'none', model: null, reason: null, why: null, session: null },
     flags,
     // Colores de la pantalla (null: los de la terminal) y de cada letra; letras invertidas (BASIC).
     ink: null, border: null, paper: null, rvs: false, basicInput: false,
@@ -398,7 +399,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
       ' MENÚ       EL MENÚ ORIGINAL: 1, 2, 3',
       ' HORA       EL RELOJ DE LA MISIÓN',
       ' LIMPIAR    BORRA LA PANTALLA',
-      ' ELVIN      ESTADO DE LA CONEXIÓN',
+      ...(t.ai.state === 'none' ? [] : [' ELVIN      ESTADO DE LA CONEXIÓN']),
       ' SPRITES    CÓMO HACER SPRITES EN BASIC',
       ...t.extra.help.flatMap(fn => fn()),
       ' SALIR      CIERRA LA SESIÓN (O ESC)',
@@ -406,8 +407,9 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
       'BASIC DEL C64: PRINT 2+2, 10 PRINT "HOLA"',
       ' 20 GOTO 10, RUN, LIST, NEW, POKE 53280,0',
       ' CTRL+C CORTA EL PROGRAMA; ESC SALE.',
-      'LO DEMÁS SE LO PREGUNTA A ELVIN (LA IA).',
+      ...(t.ai.state === 'none' ? [] : ['LO DEMÁS SE LO PREGUNTA A ELVIN (LA IA).']),
     ]);
+    if (t.ai.state === 'none') return;
     if (t.ai.state === 'on') rows([statusLine() + '.']);
     else if (t.ai.state === 'nokey') say('ELVIN SIN CLAVE: PONÉ ANTHROPIC_API_KEY=TU-CLAVE EN EL ARCHIVO .ENV DEL JUEGO Y REINICIÁ NPM START.');
     else if (t.ai.state === 'checking') rows([AI_LABEL.checking]);
@@ -507,6 +509,8 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     // BASIC del C64: un renglón de programa (con número) o algo para ejecutar ya. El castellano no se confunde con
     // BASIC ("LISTAME LAS SALAS" va a ELVIN).
     if (basic.classify(line)) { runBasic(line); return; }
+    // Sin IA: como el BASIC del C64.
+    if (t.ai.state === 'none') { rows(['?SYNTAX  ERROR']); ready(); return; }
     const ia = cmd.match(/^(IA|AI|ELVIN)( (.*))?$/);
     if (ia && !ia[3]) {
       const label = statusLine();
@@ -803,7 +807,7 @@ export function installTerminal(m, { ai = null, onEvent = () => {}, flags = {}, 
     const banner = () => {
       if (shown || !t.active || t.opened !== opened) return;
       shown = true;
-      rows([` ${statusLine()}`, ...t.extra.banner.flatMap(fn => fn()), '',
+      rows([...(t.ai.state === 'none' ? [] : [` ${statusLine()}`]), ...t.extra.banner.flatMap(fn => fn()), '',
         t.ai.state === 'on' ? 'ESCRIBÍ /HELP, O PREGUNTALE A ELVIN.' : 'ESCRIBÍ /HELP PARA VER LOS COMANDOS.']);
       ready();
     };

@@ -42,7 +42,8 @@ test('Al entrar a una terminal se ve una pantalla de Commodore 64: borde celeste
   const text = term.screenText();
   assert.match(text, /\*\*\*\* SISTEMA DE SEGURIDAD DE ELVIN \*\*\*\*/);
   assert.match(text, /PUESTO DE CONTROL 28/);
-  assert.ok(text.includes(' SIN CONEXIÓN CON ELVIN (VER /HELP)'), 'el estado de la conexión con ELVIN');
+  assert.ok(!text.includes('ELVIN ('), 'sin IA, el encabezado no habla de la conexión');
+  assert.ok(text.includes('ESCRIBÍ /HELP PARA VER LOS COMANDOS.'));
   assert.match(text, /LISTO\.\n/);
   const f = m.frontFrame, W = PAL.VISIBLE_W;
   assert.equal(f[0], COLORS.border, 'borde celeste');
@@ -59,11 +60,10 @@ test('/HELP muestra los comandos; HELP, AYUDA y ? también', async () => {
   term.type('/help\n');
   settle(m, term);
   let text = term.screenText();
-  for (const cmd of ['COMANDOS:', '/HELP', 'ESTADO', 'REINICIAR', 'SIESTA', 'MENÚ', 'HORA', 'LIMPIAR', 'ELVIN', 'SALIR']) {
+  for (const cmd of ['COMANDOS:', '/HELP', 'ESTADO', 'REINICIAR', 'SIESTA', 'MENÚ', 'HORA', 'LIMPIAR', 'SALIR']) {
     assert.ok(text.includes(cmd), cmd);
   }
-  assert.ok(text.includes('LO DEMÁS SE LO PREGUNTA A ELVIN (LA IA).'));
-  assert.ok(flat(term).includes('ESTA PÁGINA NO ESTÁ CONECTADA'), 'avisa cómo conectar a ELVIN');
+  assert.ok(!text.includes('LO DEMÁS SE LO PREGUNTA A ELVIN'), 'sin IA, la ayuda no la menciona');
   term.type('limpiar\n');
   settle(m, term);
   assert.equal(term.screenText().trim(), 'LISTO.', 'limpiar borra la pantalla');
@@ -177,20 +177,23 @@ test('Escribir con el teclado: mayúsculas, tildes, borrar, Enter, historial con
   assert.equal(m.bus.ram[0x8A], 2, 'escribir no movió el menú del juego');
 });
 
-test('Lo que no es un comando va a ELVIN; sin conexión, ELVIN dice qué falta (no hay error de sintaxis)', async () => {
+test('Sin IA (como en la página): lo que no es un comando ni BASIC dice ?SYNTAX  ERROR, como el C64', async () => {
   const { m, term, events } = await terminalGame();
+  const opening = flat(term);
+  assert.ok(!opening.includes('ELVIN (') && !opening.includes('CONECTADO A ELVIN') && !opening.includes('SIN CONEXIÓN CON ELVIN'), opening);
   term.type('abracadabra\n');
   settle(m, term);
-  const text = flat(term);
-  assert.ok(!text.includes('ERROR DE SINTAXIS'));
-  assert.ok(text.includes('ELVIN NO RESPONDE: ESTA PÁGINA NO ESTÁ CONECTADA. ABRÍ EL JUEGO CON NPM START'), text);
-  assert.ok(events.some(e => e.type === 'terminal-ai' && e.question === 'ABRACADABRA'), 'se lo pasó a ELVIN');
+  assert.ok(flat(term).includes('?SYNTAX  ERROR'), flat(term));
+  assert.ok(!events.some(e => e.type === 'terminal-ai'), 'no se lo pasa a nadie');
   for (const cmd of ['ia', 'elvin']) {
     term.type('limpiar\n' + cmd + '\n');
     settle(m, term);
-    assert.ok(flat(term).includes('ELVIN NO RESPONDE'), cmd);
+    assert.ok(flat(term).includes('?SYNTAX  ERROR'), cmd);
   }
-  assert.ok(events.some(e => e.type === 'terminal-ai-status' && e.state === 'off'), 'avisa el estado a la página');
+  term.type('limpiar\n/help\n');
+  settle(m, term);
+  assert.ok(!flat(term).includes('ELVIN'), 'la ayuda no habla de ELVIN');
+  assert.ok(events.some(e => e.type === 'terminal-ai-status' && e.state === 'none'), 'avisa el estado a la página');
 });
 
 test('Sin servidor o sin el SDK, ELVIN explica qué falta; con el servidor sin clave, pide la clave', async () => {
@@ -392,10 +395,10 @@ test('BASIC del C64 en la terminal: PRINT, un programa con GOTO que se corta con
   let yellow = 0;
   for (let y = 35; y < 43; y++) for (let x = 32; x < 32 + 64; x++) if (f[y * W + x] === 7) yellow++;
   assert.ok(yellow > 20, 'letras amarillas');
-  // Lo que no es BASIC sigue yendo a ELVIN.
+  // Lo que no es BASIC ni un comando: error de sintaxis.
   term.type('listame las salas\n');
   settle(m, term);
-  assert.ok(flat(term).includes('ELVIN NO RESPONDE'), 'castellano: a ELVIN');
+  assert.ok(flat(term).includes('?SYNTAX  ERROR'), 'castellano: error de sintaxis');
   // Con el programa corriendo, Esc sale de la terminal.
   term.type('run\n');
   frames(m, 10);
@@ -437,7 +440,7 @@ test('Corregir lo escrito: flechas izquierda/derecha, Inicio, Fin, Supr y Retroc
   assert.equal(term.screenText().split('\n').slice(1, 3).join(''), term.input);
   key(term, 'Enter');
   settle(m, term);
-  assert.ok(flat(term).includes('ELVIN NO RESPONDE'), 'Enter manda todo el renglón');
+  assert.ok(flat(term).includes('?SYNTAX  ERROR'), 'Enter manda todo el renglón');
 });
 
 test('Pegar en la terminal: el texto entra de a un renglón (cada Enter espera la respuesta) y se saltea lo que no se puede mostrar', async () => {

@@ -16,7 +16,11 @@ export async function start({ port = process.env.PORT || 8065, host = process.en
   if (!socket) port = Number(port);
   // La clave de la API se puede dejar en el archivo .env del juego (ANTHROPIC_API_KEY=...): se lee al arrancar.
   try { process.loadEnvFile(resolve(ROOT, '.env')); } catch { /* sin .env: se usa el entorno */ }
-  const loaded = ai === undefined ? await loadTerminalAI() : { ai, reason: ai ? null : 'IA apagada' };
+  // ELVIN (la IA de las terminales) está apagado: el servidor lo carga sólo con IM_TERMINAL_IA=si (si no, la clave de
+  // la API no se usa aunque esté).
+  const iaOn = /^(1|si|sí|true|yes)$/i.test(String(process.env.IM_TERMINAL_IA || '').trim());
+  const loaded = ai !== undefined ? { ai, reason: ai ? null : 'IA apagada' }
+    : iaOn ? await loadTerminalAI() : { ai: null, reason: 'las terminales no usan IA (para prenderla, IM_TERMINAL_IA=si)' };
   // El tráfico del sitio (tools/trafico/index.mjs): la página Tráfico la ve el correo de TRAFICO_ADMIN.
   let trafico = null, traficoReason = null;
   try {

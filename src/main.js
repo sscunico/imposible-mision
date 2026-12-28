@@ -18,7 +18,7 @@ import { installExpansion, summary as towerSummary, WORLD_ROWS } from './game/ex
 import { installAndroid } from './game/android.js';
 import { installCast } from './game/cast.js';
 import { installCrew } from './game/crew.js';
-import { installTerminal, httpAI } from './game/terminal.js';
+import { installTerminal } from './game/terminal.js';
 import { installFreedom } from './game/freedom.js';
 import { installKeys } from './game/keys.js';
 import { installTalk, TALK_NAMES } from './game/talk.js';
@@ -41,10 +41,10 @@ const DEFAULT_BINDINGS = {
 const DEFAULTS = {
   ...SCREEN_DEFAULTS,   // paleta, proporción, borde, escala entera y la carga con rayas al abrir (src/ui/screen.js)
   sound: true, volume: 80, voiceHD: true, showFps: true, debug: false, bindings: DEFAULT_BINDINGS,
-  // Las modificaciones (no son del original) de entrada: todas prendidas, también los trucos (robots que no matan,
-  // tiempo infinito, terminales sin clave, el de las llaves), las llaves y la charla.
-  noRobotDeath: true, infiniteTime: true, spanishTexts: true, spanishSpeech: true,
-  expansion: true, exitRule: 'cards', android: true, cast: true, terminal: true, freeCodes: true, keys: true, keysCheat: true,
+  // Las modificaciones (no son del original) de entrada: prendidas, salvo los robots que no matan y el tiempo infinito
+  // (los robots atacan y el reloj corre), las llaves y su truco (el mapa completo).
+  noRobotDeath: false, infiniteTime: false, spanishTexts: true, spanishSpeech: true,
+  expansion: true, exitRule: 'cards', android: true, cast: true, terminal: true, freeCodes: true, keys: false, keysCheat: false,
   talk: true,
 };
 const MOD_SWITCHES = {
@@ -75,7 +75,7 @@ function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {};
     // Una sola vez: las modificaciones como vienen de entrada (DEFAULTS); después, lo que elija el jugador queda guardado.
-    if (!s.modsV4) { for (const k of Object.values(MOD_SWITCHES)) s[k] = DEFAULTS[k]; s.exitRule = DEFAULTS.exitRule; s.modsV4 = true; }
+    if (!s.modsV5) { for (const k of Object.values(MOD_SWITCHES)) s[k] = DEFAULTS[k]; s.exitRule = DEFAULTS.exitRule; s.modsV5 = true; }
     return { ...DEFAULTS, ...s, bindings: { ...DEFAULT_BINDINGS, ...(s.bindings || {}) } };
   } catch {
     return { ...DEFAULTS, bindings: { ...DEFAULT_BINDINGS } };
@@ -127,7 +127,9 @@ class App {
     this.intro = null;           // las rayas de carga al estilo C64 (src/graphics/c64-loading.js), hasta que arranca el juego
     this.autoStartedAt = null;   // cuándo arrancó solo, al terminar las rayas (performance.now())
     // IA de la terminal: sólo con la página servida por tools/serve.mjs (npm start), que guarda la clave de la API.
-    this.terminalAI = /^https?:$/.test(location.protocol) ? httpAI() : null;
+    // Las terminales sin IA (como el Commodore 64: lo que no es un comando dice "?SYNTAX  ERROR"). ELVIN, la IA, queda
+    // en el código (httpAI, tools/terminal-ai.mjs) pero apagado.
+    this.terminalAI = null;
     this.welcomeHistory = loadWelcomeHistory();
     // La cuenta de Google y las partidas guardadas en este navegador (src/ui/account.js, src/ui/saves.js).
     this.account = null;         // (la arma build/loader.js, para que el botón esté desde el principio; ver init)
@@ -882,6 +884,7 @@ class App {
 
   showElvin() {
     const ai = this.machine?.terminal?.ai;
+    $('#elvin-status').toggleClass('d-none', !ai || ai.state === 'none');
     $('#elvin-status').text('ELVIN (la IA de las terminales): ' + this.elvinText().replace(/^conectadas a ELVIN/, 'conectado'))
       .toggleClass('text-success', ai?.state === 'on').toggleClass('text-warning', !!ai && ai.state !== 'on' && ai.state !== 'checking');
     this.showMods();
