@@ -1,6 +1,7 @@
 // Lo que anota el servidor para la página Tráfico (tools/trafico/index.mjs): las visitas abiertas ahora, cuánta gente
 // hubo al mismo tiempo minuto a minuto, quiénes vinieron cada día y, para la historia, cada navegador (un número al
-// azar, sin datos de la persona) y cada cuenta de Google que entró (el nombre y la foto). Los días van con la hora de
+// azar) con su última IP (la ve el administrador, para los que no entraron con Google) y cada cuenta de Google que
+// entró (el nombre y la foto). Los días van con la hora de
 // la zona del tráfico (TRAFICO_ZONA; si no, la de Argentina). Una visita sin noticias en 90 segundos terminó (los
 // navegadores espacian los avisos de las pestañas de fondo hasta un minuto).
 //
@@ -34,7 +35,7 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
   const leer = (name, def) => { try { return JSON.parse(readFileSync(join(dir, name), 'utf8')); } catch { return def; } };
   const escribir = (name, data) => { const f = join(dir, name); writeFileSync(`${f}.tmp`, JSON.stringify(data)); renameSync(`${f}.tmp`, f); };
 
-  const visitantes = leer('visitantes.json', {});   // id del navegador → { primera, ultima, sesiones, segundos, lugar, sub }
+  const visitantes = leer('visitantes.json', {});   // id del navegador → { primera, ultima, sesiones, segundos, lugar, sub, ip }
   const usuarios = leer('usuarios.json', {});       // cuenta de Google → { nombre, foto, primera, ultima, sesiones, segundos, lugar }
   const lugares = leer('lugares.json', {});         // clave → { ciudad, region, pais, cc, lat, lon, fuente }
   const resumen = leer('resumen.json', {});         // día → { visitantes, conCuenta, sesiones, segundos, pico, picoMinuto }
@@ -62,10 +63,13 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
     v.ultima = Math.max(v.ultima, t);
     if (s.sub) v.sub = s.sub;
     if (s.lugar) v.lugar = s.lugar;
+    if (s.ip) v.ip = s.ip;
     const dv = d.visitantes[s.visitante] ??= { lugar: null, sub: null, celular: false };
     if (s.sub) dv.sub = s.sub;
     if (s.lugar) dv.lugar = s.lugar;
     if (s.celular) dv.celular = true;
+    if (s.ip) dv.ip = s.ip;
+    dv.ultima = t;
     if (s.sub) {
       d.usuarios[s.sub] ??= { sesiones: 0, segundos: 0 };
       const u = usuarios[s.sub];
@@ -113,6 +117,8 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
     const key = enZona(s.desde).dia, d = dia(key);
     d.sesiones++;
     d.segundos += seg;
+    const dv = d.visitantes[s.visitante];
+    if (dv) { dv.sesiones = (dv.sesiones || 0) + 1; dv.segundos = (dv.segundos || 0) + seg; }
     sucios.add(`dia:${key}`);
     const v = visitantes[s.visitante];
     if (v) { v.sesiones++; v.segundos += seg; sucios.add('visitantes'); }
@@ -146,6 +152,7 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
     s.idioma = texto(p.idioma, 35) || null;
     s.zona = typeof p.zona === 'string' && p.zona.length <= 64 && ZONA_RE.test(p.zona) ? p.zona : null;
     if (sub) s.sub = sub;
+    if (ip) s.ip = ip;
     anotar(s, t);
     muestra(t);
     ubicarSesion(s, ip);
@@ -205,7 +212,8 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
 
     const vivo = {
       sesiones: ahora.map(s => ({ ...persona(s.sub), conCuenta: !!s.sub, lugar: lugar(s.lugar), desde: s.desde, segundos: segundos(s),
-        jugando: !!(s.jugando && s.visible), visible: s.visible !== false, celular: !!s.celular, idioma: s.idioma || null })),
+        jugando: !!(s.jugando && s.visible), visible: s.visible !== false, celular: !!s.celular, idioma: s.idioma || null,
+        ip: s.sub ? null : s.ip || null })),
       enLaPagina: ahora.length,
       jugando: ahora.filter(s => s.jugando && s.visible).length,
       conCuenta: ahora.filter(s => s.sub).length,
@@ -236,6 +244,12 @@ export function createRegistro({ dir, zona = 'America/Argentina/Buenos_Aires', n
       usuarios: [...porCuenta].filter(([sub]) => usuarios[sub]).map(([sub, x]) => ({ ...persona(sub), lugar: lugar(usuarios[sub].lugar),
         sesiones: x.sesiones, segundos: Math.round(x.segundos), ultima: ultimaDe(sub) })).sort((a, b) => (b.ultima || 0) - (a.ultima || 0)),
       lugares: lugaresDe(Object.values(d.visitantes).map(v => v.lugar)),
+      // Los que no entraron con Google: su IP, de dónde, el dispositivo y cuánto estuvieron (con las visitas abiertas).
+      sinCuenta: Object.entries(d.visitantes).filter(([id, v]) => !v.sub && !abiertas.some(s => s.visitante === id && s.sub)).map(([id, v]) => {
+        const open = abiertas.filter(s => s.visitante === id);
+        return { ip: open.find(s => s.ip)?.ip || v.ip || null, lugar: lugar(v.lugar), celular: !!v.celular, ultima: v.ultima || null,
+          sesiones: (v.sesiones || 0) + open.length, segundos: Math.round((v.segundos || 0) + open.reduce((a, s) => a + segundos(s), 0)) };
+      }).sort((a, b) => (b.ultima || 0) - (a.ultima || 0)).slice(0, 300),
     };
 
     // La historia: un renglón por día (hoy, al momento) y los totales de los últimos 7, 30 y 90 días y de siempre.

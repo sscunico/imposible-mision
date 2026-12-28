@@ -1,6 +1,6 @@
 // Dónde juega cada uno, para el mapa de la página Tráfico (tools/trafico/registro.mjs). Por la IP, con el servicio
 // gratuito ip-api.com: la ciudad aproximada (el gratuito es por http, hasta 45 consultas por minuto y sólo para uso no
-// comercial). De la IP no se guarda nada: se usa para preguntar y queda un rato en memoria para no preguntar dos
+// comercial). Acá la IP se usa para preguntar y queda un rato en memoria para no preguntar dos
 // veces. Si no se puede (una red local, el límite del servicio, sin respuesta), por la zona horaria del navegador:
 // la ciudad de esa zona (tools/trafico/zonas.json, de la base de zonas horarias de la IANA; aproximado).
 

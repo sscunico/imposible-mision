@@ -579,7 +579,14 @@
     if (p && p.nombre) {
       el.innerHTML = avatarHtml({ name: p.nombre, first: p.nombre, picture: p.foto });
       el.append(h("span", { class: "tr-person-name", text: p.nombre }));
-    } else el.append(h("span", { class: "tr-anon", "aria-hidden": "true" }), h("span", { class: "text-secondary", text: "Sin cuenta" }));
+    } else {
+      el.append(h("span", { class: "tr-anon", "aria-hidden": "true" }), h(
+        "span",
+        { class: "tr-person-anon" },
+        h("span", { class: "text-secondary", text: "Sin cuenta" }),
+        p && p.ip ? h("span", { class: "tr-ip", text: p.ip }) : null
+      ));
+    }
     return el;
   }
   function tile(label, value, sub = null, hero = false) {
@@ -699,6 +706,19 @@
       ["Persona", "Lugar", "Sesiones", "Tiempo", "Última vez"],
       d.usuarios.map((u) => [personCell(u), lugarCell(u.lugar), fmtN2(u.sesiones), dur(u.segundos), u.ultima ? cuando(u.ultima) : "—"]),
       "Ese día nadie entró con Google."
+    ));
+    $("tr-dia-sincuenta").replaceChildren(table(
+      "Los que no entraron con Google ese día",
+      ["IP", "Lugar", "Dispositivo", "Sesiones", "Tiempo", "Última vez"],
+      (d.sinCuenta || []).map((v) => [
+        h("span", { class: "tr-ip-cell", text: v.ip || "—" }),
+        lugarCell(v.lugar),
+        v.celular ? "Celular" : "Computadora",
+        fmtN2(v.sesiones),
+        dur(v.segundos),
+        v.ultima ? cuando(v.ultima) : "—"
+      ]),
+      "Ese día no vino nadie sin cuenta."
     ));
     $("tr-dia-lugares").replaceChildren(table(
       "De dónde vinieron ese día",

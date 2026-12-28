@@ -871,6 +871,9 @@ body.touch-on.kb-on .stage {
 .tr-table td, .tr-table th { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-responsive > .tr-table > :not(caption) > tr > :first-child { position: sticky; left: 0; z-index: 1; background-color: var(--tr-surface); }
 .tr-place { display: inline-block; min-width: 9rem; white-space: normal; }
+.tr-person-anon { display: inline-flex; flex-direction: column; line-height: 1.2; }
+.tr-ip { color: var(--tr-text-2); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.tr-ip-cell { font-variant-numeric: tabular-nums; }
 .tr-place-how { display: block; color: var(--tr-text-2); font-size: 0.72rem; }
 .tr-empty { margin: 0; color: var(--tr-text-2); font-size: 0.85rem; }
 /* (centrada en la fila: el ícono de "Sin cuenta" no tiene línea de base y la fila crecía) */

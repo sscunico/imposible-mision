@@ -1,6 +1,6 @@
 // El tráfico del sitio (tools/trafico/): el servidor verifica el token de Google (firma, emisor, aplicación,
-// vencimiento), la sesión es una cookie firmada, de la IP sólo se pregunta la ciudad (ip-api.com, acá simulado; sin
-// salir a internet) o se usa la zona horaria, el registro cuenta la gente al mismo tiempo, las visitas y quiénes
+// vencimiento), la sesión es una cookie firmada, por la IP se pregunta la ciudad (ip-api.com, acá simulado; sin
+// salir a internet) o se usa la zona horaria (y la de los que no entraron con Google la ve el administrador), el registro cuenta la gente al mismo tiempo, las visitas y quiénes
 // entraron, lo guarda y lo vuelve a leer, y la página Tráfico la ve sólo el administrador.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -141,16 +141,19 @@ test('El registro: gente al mismo tiempo, visitas, quiénes entraron y de dónde
     let reg = make();
     const P = (sesion, visitante, extra = {}) => ({ sesion: `sesion-${sesion}`, visitante: `visitante-${visitante}`, zona: 'America/Buenos_Aires', ...extra });
     assert.equal(reg.ping({ sesion: 'x', visitante: 'visitante-1' }), false, 'ids raros');
-    assert.equal(reg.ping(P('a', 1, { jugando: true, abierta: 120 })), true);
-    reg.ping(P('b', 2, { celular: true, zona: 'Europe/Madrid' }));
+    assert.equal(reg.ping(P('a', 1, { jugando: true, abierta: 120 }), { ip: '181.1.1.1' }), true);
+    reg.ping(P('b', 2, { celular: true, zona: 'Europe/Madrid' }), { ip: '181.2.2.2' });
     reg.entrar({ sub: 'g-1', nombre: 'Ana Pérez', foto: 'https://lh3.googleusercontent.com/a/x' });
-    reg.ping(P('c', 3, { jugando: true, visible: false }), { sub: 'g-1' });
+    reg.ping(P('c', 3, { jugando: true, visible: false }), { sub: 'g-1', ip: '181.3.3.3' });
     await reg.esperar();
     let inf = reg.informe();
     assert.equal(inf.hoy, '2026-12-28');
     assert.deepEqual([inf.vivo.enLaPagina, inf.vivo.jugando, inf.vivo.conCuenta, inf.vivo.celular], [3, 1, 1, 1]);
     assert.equal(inf.vivo.sesiones[0].segundos, 120, 'abierta: desde cuándo está la página');
     assert.deepEqual(inf.vivo.sesiones.map(s => s.nombre), [null, null, 'Ana Pérez']);
+    assert.deepEqual(inf.vivo.sesiones.map(s => s.ip), ['181.1.1.1', '181.2.2.2', null], 'la IP, sólo de los que no entraron con Google');
+    assert.deepEqual(inf.dia.sinCuenta.map(v => v.ip).sort(), ['181.1.1.1', '181.2.2.2']);
+    assert.deepEqual(inf.dia.sinCuenta.find(v => v.ip === '181.2.2.2').celular, true);
     assert.deepEqual(inf.vivo.lugares.map(l => [l.ciudad, l.visitantes]), [['Buenos Aires', 2], ['Madrid', 1]]);
     assert.deepEqual([inf.dia.visitantes, inf.dia.conCuenta, inf.dia.celular, inf.dia.sesiones], [3, 1, 1, 3]);
     assert.deepEqual(inf.dia.pico, { n: 3, minuto: 720 });
