@@ -1,9 +1,11 @@
 // La cuenta de Google del jugador (Google Identity Services: el botón oficial "Acceder con Google"). No es del juego
 // original. Sirve para saber quién juega y guardar sus partidas en este navegador (src/ui/saves.js, por cuenta). El
 // botón lo dibuja Google (google.accounts.id.renderButton): al entrar, Google da un token con la cuenta, el nombre, la
-// foto y el correo; de ahí se toman la cuenta, el nombre y la foto (el correo no se guarda) y el token se descarta. No
-// se manda a ningún servidor (no hace falta: las partidas no salen del navegador). Los alcances son los básicos de
-// "Acceder con Google" (openid, email, profile): no hay que agregar ninguno en la pantalla de consentimiento.
+// foto y el correo; de ahí la página toma la cuenta, el nombre y la foto (el correo no lo guarda). El token va también
+// al servidor del juego (/api/entrar, tools/trafico/): lo verifica, anota el nombre y la foto para el tráfico del sitio
+// y abre una sesión; si la cuenta es la del administrador (TRAFICO_ADMIN), aparece la página Tráfico (admin). Las
+// partidas no salen del navegador. Los alcances son los básicos de "Acceder con Google" (openid, email, profile): no
+// hay que agregar ninguno en la pantalla de consentimiento.
 //
 // El identificador de cliente (Client ID) de Google lo da la página en <meta name="google-client-id"> o el servidor
 // en /api/config (tools/serve-app.mjs, con GOOGLE_CLIENT_ID en el .env). Google sólo dibuja el botón en las
@@ -81,11 +83,14 @@ export class Account {
     this.reason = null;             // por qué no (para mostrarlo)
     this.error = null;              // lo que salió mal al entrar
     this.redirect = null;           // la misma página en localhost (si se abrió en 127.0.0.1)
+    this.admin = false;             // la cuenta es la del administrador (lo dice el servidor): la página Tráfico
+    this.onSession = null;          // el servidor abrió la sesión (src/ui/presence.js avisa enseguida quién es)
   }
 
   changed() { try { this.onChange(this); } catch { /* lo que dibuja no frena la cuenta */ } }
 
   async init() {
+    if (this.profile) this.checkServer();
     if (!/^https?:$/.test(location.protocol)) {
       this.reason = 'Para entrar con Google, abrí el juego desde el sitio o con npm start (no desde el archivo).';
       this.changed();
@@ -127,10 +132,34 @@ export class Account {
       this.profile = profileFromToken(token, this.clientId);
       this.error = null;
       storeProfile(this.profile);
+      this.enterServer(token);
     } catch (err) {
       this.error = `No se pudo entrar: ${err.message}.`;
     }
     this.changed();
+  }
+
+  // La sesión del servidor del juego (tools/trafico/index.mjs). Sin servidor, o sin el tráfico, no pasa nada.
+  async server(path, body) {
+    if (!/^https?:$/.test(location.protocol)) return null;
+    try {
+      const r = await fetch(path, body === undefined ? { cache: 'no-store', credentials: 'same-origin' }
+        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  }
+  async enterServer(token) {
+    const yo = await this.server('api/entrar', { credential: token });
+    if (!yo || !this.profile) return;
+    this.admin = !!yo.admin;
+    this.onSession?.();
+    this.changed();
+  }
+  // Al volver: si el servidor todavía tiene la sesión de esta misma cuenta (y si es la del administrador).
+  async checkServer() {
+    const yo = await this.server('api/yo');
+    const admin = !!(yo && yo.admin && this.profile && yo.sub === this.profile.sub);
+    if (admin !== this.admin) { this.admin = admin; this.changed(); }
   }
 
   // El botón oficial de Google, dibujado por Google en el elemento: el de "Acceder con Google" o, icon, sólo la G
@@ -146,7 +175,9 @@ export class Account {
 
   signOut() {
     try { window.google?.accounts?.id?.disableAutoSelect(); } catch { /* sin Google */ }
+    this.server('api/salir', {});
     this.profile = null;
+    this.admin = false;
     this.error = null;
     storeProfile(null);
     this.changed();

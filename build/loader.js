@@ -399,6 +399,8 @@
       this.reason = null;
       this.error = null;
       this.redirect = null;
+      this.admin = false;
+      this.onSession = null;
     }
     changed() {
       try {
@@ -407,6 +409,7 @@
       }
     }
     async init() {
+      if (this.profile) this.checkServer();
       if (!/^https?:$/.test(location.protocol)) {
         this.reason = "Para entrar con Google, abrí el juego desde el sitio o con npm start (no desde el archivo).";
         this.changed();
@@ -446,10 +449,37 @@
         this.profile = profileFromToken(token, this.clientId);
         this.error = null;
         storeProfile(this.profile);
+        this.enterServer(token);
       } catch (err) {
         this.error = `No se pudo entrar: ${err.message}.`;
       }
       this.changed();
+    }
+    // La sesión del servidor del juego (tools/trafico/index.mjs). Sin servidor, o sin el tráfico, no pasa nada.
+    async server(path, body) {
+      if (!/^https?:$/.test(location.protocol)) return null;
+      try {
+        const r = await fetch(path, body === void 0 ? { cache: "no-store", credentials: "same-origin" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+        return r.ok ? await r.json() : null;
+      } catch {
+        return null;
+      }
+    }
+    async enterServer(token) {
+      const yo = await this.server("api/entrar", { credential: token });
+      if (!yo || !this.profile) return;
+      this.admin = !!yo.admin;
+      this.onSession?.();
+      this.changed();
+    }
+    // Al volver: si el servidor todavía tiene la sesión de esta misma cuenta (y si es la del administrador).
+    async checkServer() {
+      const yo = await this.server("api/yo");
+      const admin = !!(yo && yo.admin && this.profile && yo.sub === this.profile.sub);
+      if (admin !== this.admin) {
+        this.admin = admin;
+        this.changed();
+      }
     }
     // El botón oficial de Google, dibujado por Google en el elemento: el de "Acceder con Google" o, icon, sólo la G
     // (para el celular). En el tema oscuro de Google (filled_black), que va con la página.
@@ -464,7 +494,9 @@
         window.google?.accounts?.id?.disableAutoSelect();
       } catch {
       }
+      this.server("api/salir", {});
       this.profile = null;
+      this.admin = false;
       this.error = null;
       storeProfile(null);
       this.changed();
@@ -483,6 +515,7 @@
     const view = { account: account2, openSaves, onChange: null };
     let drawn = null;
     view.render = () => {
+      for (const el of document.querySelectorAll("[data-admin]")) el.classList.toggle("d-none", !account2.admin);
       const box = document.getElementById("account-area"), mini = document.getElementById("account-mini");
       const p = account2.profile;
       const key = p ? `cuenta:${p.sub}:${p.name}:${p.picture}` : account2.ready ? "google" : "nada";
@@ -521,11 +554,93 @@
     return view;
   }
 
+  // src/ui/presence.js
+  var KEY = "impossible-mission-c64.visitante.v1";
+  var EVERY = 3e4;
+  var randomId = () => crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  function visitorId() {
+    try {
+      let id = localStorage.getItem(KEY);
+      if (!/^[A-Za-z0-9-]{8,64}$/.test(id || "")) {
+        id = randomId();
+        localStorage.setItem(KEY, id);
+      }
+      return id;
+    } catch {
+      return randomId();
+    }
+  }
+  function startPresence({ playing = () => false } = {}) {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== "function") return null;
+    const visitor = visitorId();
+    let session = randomId(), opened = performance.now(), stopped = false, timer = 0;
+    const zone = (() => {
+      try {
+        return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+      } catch {
+        return null;
+      }
+    })();
+    const mobile = matchMedia("(pointer: coarse)").matches;
+    const send = (extra = {}, keepalive = false) => {
+      if (stopped) return;
+      const visible = document.visibilityState === "visible";
+      const body = JSON.stringify({
+        sesion: session,
+        visitante: visitor,
+        zona: zone,
+        idioma: navigator.language || null,
+        celular: mobile,
+        visible,
+        jugando: visible && !!playing(),
+        abierta: Math.round((performance.now() - opened) / 1e3),
+        ...extra
+      });
+      fetch("api/ping", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive, credentials: "same-origin" }).then((r) => {
+        if (r.status === 404 || r.status === 405) stop();
+      }).catch(() => {
+      });
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        send();
+        schedule();
+      }, EVERY);
+    };
+    const stop = () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+    const now = () => {
+      send();
+      schedule();
+    };
+    document.addEventListener("visibilitychange", now);
+    window.addEventListener("pagehide", () => send({ fin: true }, true));
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        session = randomId();
+        opened = performance.now();
+        now();
+      }
+    });
+    setTimeout(now, 1500);
+    return { now, stop, get session() {
+      return session;
+    }, visitor };
+  }
+
   // src/loader.js
   var account = new Account();
   var accountView = createAccountView(account);
   account.init().catch(() => {
   });
+  var presence = startPresence({ playing: () => {
+    const app = window.impossibleMission;
+    return !!(app && app.machine && !app.paused);
+  } });
+  account.onSession = () => presence?.now();
   var canvas = document.getElementById("screen");
   if (canvas) {
     const s = { ...SCREEN_DEFAULTS, ...readStoredSettings() };

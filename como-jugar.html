@@ -372,8 +372,7 @@ SIESTA</div>
           <div class="card-header">Guardar la partida <span class="text-warning fw-normal">(con tu cuenta de Google)</span></div>
           <div class="card-body small">
             <p>Arriba a la derecha, <strong>Acceder con Google</strong> (el botón de Google; en el celular, la <strong>G</strong>
-              al lado del menú): con tu cuenta podés guardar la partida y seguirla otro día. Las partidas quedan <strong>en este navegador</strong>, separadas por cuenta (no se suben a ningún lado; de
-              tu cuenta sólo se usan el nombre y la foto).</p>
+              al lado del menú): con tu cuenta podés guardar la partida y seguirla otro día. Las partidas quedan <strong>en este navegador</strong>, separadas por cuenta (no se suben a ningún lado).</p>
             <p>El botón <strong>Partidas</strong> (el disquete de la barra) abre la lista: cinco lugares por cuenta, cada uno con
               la fecha, las piezas, las claves armadas y la hora del juego. Mientras está abierta, el juego espera.</p>
             <ul class="keys mb-2">
@@ -382,8 +381,13 @@ SIESTA</div>
               <li><strong>Cargar</strong> te deja en el mismo ascensor o pasillo, con la misma torre, lo que revisaste, lo que
                 encontraste y lo que cada personaje recuerda de vos. Usa las opciones con las que guardaste.</li>
             </ul>
-            <p class="mb-0 text-secondary">Abriendo index.html desde el disco no se puede entrar con Google: hace falta el
+            <p class="text-secondary">Abriendo index.html desde el disco no se puede entrar con Google: hace falta el
               sitio o <code>npm start</code>.</p>
+            <p class="mb-0 text-secondary"><strong>Las visitas.</strong> Para las estadísticas del sitio, mientras la página
+              está abierta el servidor del juego anota un número al azar de este navegador, si se está jugando, si es un
+              celular, el idioma y la ciudad aproximada desde donde se juega (por la IP, con el servicio ip-api.com: la IP
+              no se guarda; si no, por la zona horaria). Si entraste con Google, también tu nombre y tu foto. Lo ve sólo el
+              administrador del sitio.</p>
           </div>
         </section>
       </div>
@@ -424,6 +428,7 @@ SIESTA</div>
               <li>Las tres llaves de colores y la puerta de Elvin.</li>
               <li>Charlar con los personajes.</li>
               <li>Entrar con la cuenta de Google y guardar la partida (no es una opción: está siempre).</li>
+              <li>La página Tráfico, para el administrador del sitio: quiénes juegan, dónde y cuánta gente al mismo tiempo.</li>
             </ul>
             <p class="mb-0 text-secondary">Para jugar el original: desactivá todo, reiniciá y no uses Orientar piezas.</p>
           </div>

@@ -7,11 +7,17 @@ import { LoadingScreen } from './graphics/c64-loading.js';
 import { SCREEN_DEFAULTS, readStoredSettings, applyScreenSettings, applyTouch, fitScreen, prefersCalm, trackViewportHeight } from './ui/screen.js';
 import { Account } from './ui/account.js';
 import { createAccountView } from './ui/account-view.js';
+import { startPresence } from './ui/presence.js';
 
 // La cuenta de Google (src/ui/account.js): el botón para entrar está desde el principio, aunque el juego tarde en bajar.
 const account = new Account();
 const accountView = createAccountView(account);
 account.init().catch(() => {});
+
+// El aviso de que la página está abierta, para el tráfico del sitio (src/ui/presence.js): se juega si hay una partida
+// andando y sin pausa (src/main.js). Al entrar con Google avisa enseguida, para que el servidor sepa quién es.
+const presence = startPresence({ playing: () => { const app = window.impossibleMission; return !!(app && app.machine && !app.paused); } });
+account.onSession = () => presence?.now();
 
 const canvas = document.getElementById('screen');
 if (canvas) {

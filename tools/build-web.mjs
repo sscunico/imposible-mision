@@ -56,6 +56,20 @@ await build({
   logLevel: 'warning',
 });
 
+// build/trafico.js: la página Tráfico del administrador (trafico.html, src/ui/traffic-page.js).
+await build({
+  entryPoints: [r('src/ui/traffic-page.js')],
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: ['es2020'],
+  outfile: r('build/trafico.js'),
+  legalComments: 'none',
+  charset: 'utf8',
+  banner: { js: '// Impossible Mission (C64) — build/trafico.js generado por tools/build-web.mjs desde src/ui/traffic-page.js. No editar.' },
+  logLevel: 'warning',
+});
+
 const vendor = [
   ['node_modules/jquery/dist/jquery.min.js', 'vendor/jquery/jquery.min.js'],
   ['node_modules/bootstrap/dist/css/bootstrap.min.css', 'vendor/bootstrap/bootstrap.min.css'],
@@ -68,6 +82,7 @@ for (const [from, to] of vendor) {
 
 const out = readFileSync(r('build/app.js'));
 const loaderOut = readFileSync(r('build/loader.js'));
+const traficoOut = readFileSync(r('build/trafico.js'));
 const info = {
   builtAt: new Date().toISOString(),
   esbuild: esbuildVersion,
@@ -79,9 +94,12 @@ const info = {
   appJsSha256: sha(out),
   loaderJsBytes: loaderOut.length,
   loaderJsSha256: sha(loaderOut),
+  traficoJsBytes: traficoOut.length,
+  traficoJsSha256: sha(traficoOut),
   inputs: Object.keys(result.metafile.inputs).sort(),
 };
 writeFileSync(r('build/build-info.json'), JSON.stringify(info, null, 2));
 console.log(`build/app.js ${(out.length / 1024).toFixed(1)} KB · ${info.inputs.length} módulos · D64 ${d64Sha.slice(0, 12)}…`);
 console.log(`build/loader.js ${(loaderOut.length / 1024).toFixed(1)} KB (tamaño de la pantalla y rayas de carga)`);
+console.log(`build/trafico.js ${(traficoOut.length / 1024).toFixed(1)} KB (la página Tráfico)`);
 console.log('Abrí index.html (doble clic) o ejecutá "npm start" y entrá a http://127.0.0.1:8065/');

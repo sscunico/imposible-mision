@@ -5,6 +5,7 @@
 import { createServer } from 'node:http';
 import { resolve } from 'node:path';
 import { createApp, loadTerminalAI, ROOT } from './serve-app.mjs';
+import { createTrafico, defaultTraficoDir } from './trafico/index.mjs';
 
 export { createApp, loadTerminalAI };
 
@@ -16,7 +17,19 @@ export async function start({ port = process.env.PORT || 8065, host = process.en
   // La clave de la API se puede dejar en el archivo .env del juego (ANTHROPIC_API_KEY=...): se lee al arrancar.
   try { process.loadEnvFile(resolve(ROOT, '.env')); } catch { /* sin .env: se usa el entorno */ }
   const loaded = ai === undefined ? await loadTerminalAI() : { ai, reason: ai ? null : 'IA apagada' };
-  const server = createServer(createApp({ ai: loaded.ai, aiReason: loaded.reason, port }));
+  // El tráfico del sitio (tools/trafico/index.mjs): la página Tráfico la ve el correo de TRAFICO_ADMIN.
+  let trafico = null, traficoReason = null;
+  try {
+    trafico = createTrafico({
+      dir: process.env.TRAFICO_DIR || defaultTraficoDir(), clientId: (process.env.GOOGLE_CLIENT_ID || '').trim() || null,
+      admins: process.env.TRAFICO_ADMIN, zona: process.env.TRAFICO_ZONA, secreto: process.env.TRAFICO_SECRETO,
+      ubicacion: process.env.TRAFICO_UBICACION || 'ip',
+    });
+    trafico.iniciar();
+    // Al cerrar, se guarda lo último (las visitas abiertas siguen al volver a arrancar).
+    for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => { try { trafico.cerrar(); } finally { process.exit(0); } });
+  } catch (err) { traficoReason = err.message; }
+  const server = createServer(createApp({ ai: loaded.ai, aiReason: loaded.reason, port, trafico }));
   await new Promise((ok, fail) => {
     server.once('error', fail);
     if (socket || !host) server.listen(port, ok); else server.listen(port, host, ok);
@@ -29,6 +42,8 @@ export async function start({ port = process.env.PORT || 8065, host = process.en
       : 'ELVIN (la IA de las terminales): falta la clave. Poné ANTHROPIC_API_KEY=tu-clave en el archivo .env del juego y volvé a correr npm start.');
   console.log(process.env.GOOGLE_CLIENT_ID ? 'Partidas guardadas: se entra con la cuenta de Google (GOOGLE_CLIENT_ID)'
     : 'Partidas guardadas: apagadas (falta GOOGLE_CLIENT_ID en el .env; ver .env.example).');
+  console.log(!trafico ? `Tráfico: apagado (${traficoReason})`
+    : `Tráfico: se anota en ${trafico.dir}; ${trafico.admins ? `la página Tráfico la ve${trafico.admins > 1 ? 'n' : ''} ${trafico.admins} cuenta${trafico.admins > 1 ? 's' : ''} (TRAFICO_ADMIN)` : 'nadie ve la página Tráfico (falta TRAFICO_ADMIN en el .env)'}`);
   return server;
 }
 

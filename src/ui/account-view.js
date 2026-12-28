@@ -20,6 +20,8 @@ export function createAccountView(account, { openSaves = null } = {}) {
   let drawn = null;   // lo que está dibujado (para no volver a pedirle el botón a Google si no cambió nada)
 
   view.render = () => {
+    // Lo que ve sólo el administrador (el menú Tráfico): lo dice el servidor (src/ui/account.js admin).
+    for (const el of document.querySelectorAll('[data-admin]')) el.classList.toggle('d-none', !account.admin);
     const box = document.getElementById('account-area'), mini = document.getElementById('account-mini');
     const p = account.profile;
     const key = p ? `cuenta:${p.sub}:${p.name}:${p.picture}` : account.ready ? 'google' : 'nada';

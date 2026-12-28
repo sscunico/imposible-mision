@@ -1,7 +1,9 @@
 // El servidor de la versión web (lo arranca tools/serve.mjs; los tests lo usan sin arrancarlo): archivos estáticos
 // (nunca .env, .git ni node_modules), la IA de la terminal estilo Commodore 64 (tools/terminal-ai.mjs) en
-// /api/terminal (la credencial de la API de Anthropic queda acá y nunca llega a la página) y, en /api/config, el
-// identificador público de Google para entrar con la cuenta y guardar partidas (GOOGLE_CLIENT_ID; src/ui/account.js).
+// /api/terminal (la credencial de la API de Anthropic queda acá y nunca llega a la página), en /api/config, el
+// identificador público de Google para entrar con la cuenta y guardar partidas (GOOGLE_CLIENT_ID; src/ui/account.js) y,
+// si se lo pasa tools/serve.mjs, el tráfico del sitio (tools/trafico/index.mjs: la sesión de quien entra con Google, los
+// avisos de las páginas abiertas y la página Tráfico del administrador).
 
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -26,8 +28,8 @@ export async function loadTerminalAI() {
   }
 }
 
-function json(res, code, body) {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+function json(res, code, body, headers = {}) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(JSON.stringify(body));
 }
 
@@ -45,11 +47,14 @@ function readBody(req) {
   });
 }
 
-export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065 } = {}) {
+export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065, trafico = null } = {}) {
   const allowed = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
   const recent = [];
+  // La carpeta del tráfico (nombres y lugares de quienes juegan) nunca se sirve, aunque quede dentro de la del juego.
+  const hidden = trafico?.dir ? resolve(trafico.dir) : null;
 
   async function api(req, res, url) {
+    if (trafico && await trafico.handle(req, res, url, { json, readBody })) return;
     // Lo que la página necesita saber del servidor. El Client ID de Google es público (va en la página igual).
     if (req.method === 'GET' && url.pathname === '/api/config') {
       json(res, 200, { googleClientId: (process.env.GOOGLE_CLIENT_ID || '').trim() || null });
@@ -87,6 +92,7 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
       if (segs.some(s => s.startsWith('.') || s === 'node_modules')) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado'); return; }
       let path = resolve(root, '.' + decodeURIComponent(url.pathname));
       if (!path.startsWith(resolve(root) + sep) && path !== resolve(root)) { res.writeHead(403).end(); return; }
+      if (hidden && (path === hidden || path.startsWith(hidden + sep))) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end('No encontrado'); return; }
       if ((await stat(path).catch(() => null))?.isDirectory()) path = resolve(path, 'index.html');
       const body = await readFile(path);
       res.writeHead(200, { 'Content-Type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
