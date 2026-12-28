@@ -55,7 +55,7 @@
   <main class="container-xxl py-4">
     <h1 class="h3 mb-1">Cómo jugar</h1>
     <p class="text-secondary mb-4">Impossible Mission (Commodore 64, Epyx, 1984), con las modificaciones de esta versión.
-      Las marcadas como opción vienen prendidas el castellano, la torre ampliada, Centinela, Tuerca, Nabla y la banda, y las terminales; <strong>apagados</strong> los trucos, las llaves y la charla: se prenden en
+      Las marcadas como opción vienen <strong>todas prendidas</strong>, también los trucos (los robots no matan, tiempo infinito, terminales sin clave y el de las llaves), las llaves y la charla: se apagan en
       <a href="index.html">Opciones</a>, en "Modificaciones", y al cerrar el panel empieza una partida nueva con lo elegido.</p>
 
     <div class="row row-cols-1 row-cols-lg-2 g-3">
@@ -153,7 +153,7 @@
               </tbody>
             </table>
             <p class="mb-2">Reiniciar y siesta gastan una clave, como en el original, salvo con la opción <strong>terminales
-              sin clave</strong> (un truco: apagado de entrada). Con la siesta, Centinela se apaga y se cae hasta una repisa, y se
+              sin clave</strong> (un truco: prendido de entrada). Con la siesta, Centinela se apaga y se cae hasta una repisa, y se
               duermen Nabla y los diablitos que todavía son leales. Lo que no es un comando
               se lo pregunta a ELVIN.</p>
             <div class="c64-sample" aria-label="Ejemplo de la pantalla de una terminal">
@@ -180,7 +180,11 @@ SIESTA</div>
               <li>Copiá <code>.env.example</code> como <code>.env</code> en la carpeta del juego y escribí tu clave:
                 <code>ANTHROPIC_API_KEY=tu-clave</code>.</li>
               <li>Corré <code>npm start</code> y entrá a <code>http://127.0.0.1:8065/</code>.</li>
+              <li>En el sitio publicado, la misma variable <code>ANTHROPIC_API_KEY</code> en las del hosting.</li>
             </ol>
+            <p class="mb-2 text-secondary">Para no gastar de más, ELVIN tiene topes (se cambian en el <code>.env</code>):
+              500.000 tokens por día en todo el sitio (<code>IM_TERMINAL_TOKENS_DIA</code>), 100 consultas por día de cada
+              jugador (<code>IM_TERMINAL_POR_JUGADOR</code>) y 20 por minuto (<code>IM_TERMINAL_POR_MINUTO</code>).</p>
             <p class="mb-0 text-secondary">La terminal dice "CONECTADO A ELVIN" o qué falta; las Opciones del juego muestran
               lo mismo. La clave queda en tu PC (el servidor la usa y nunca la manda a la página) y cada pregunta se cobra
               en tu cuenta de la API. Sin ELVIN, las terminales funcionan igual con sus comandos.</p>
@@ -320,7 +324,7 @@ SIESTA</div>
             <p class="mb-0">Tuerca sabe dónde están: te señala el mueble que tiene una llave o te dice para qué lado queda
               la próxima (y, con las tres, la puerta). En una terminal de comandos, <strong>LLAVES</strong> dice cuáles
               tenés, cuáles faltan y en qué piso está la puerta.</p>
-            <p class="mb-0 mt-2"><strong>Truco de las llaves</strong> (en Opciones, apagado de entrada): empezás con las
+            <p class="mb-0 mt-2"><strong>Truco de las llaves</strong> (en Opciones, prendido de entrada): empezás con las
               tres llaves juntas y, con <kbd>M</kbd> (o el botón <strong>Mapa</strong>, o el botón Select del gamepad), aparece o
               desaparece el mapa de toda la torre (los 16 pisos) con la sala de la puerta titilando en amarillo y rojo y un
               punto blanco donde estás vos. Empieza oculto, para que no tape la pantalla. El mapa del ascensor muestra

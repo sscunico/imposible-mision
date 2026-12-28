@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import Anthropic from '@anthropic-ai/sdk';
 import { createTerminalAI, describeState, describeError, SYSTEM, MODEL, ACTIONS } from '../tools/terminal-ai.mjs';
-import { createApp } from '../tools/serve-app.mjs';
+import { createApp, terminalLimits } from '../tools/serve-app.mjs';
 
 // API simulada: guarda cada pedido y contesta lo que diga `reply` (status y cuerpo).
 async function fakeAPI(reply) {
@@ -149,6 +149,10 @@ test('El servidor local: /api/terminal informa la IA, sólo acepta la propia pá
     assert.deepEqual(await ok.json(), { session: 's', text: 'OK', action: 'ninguna' });
     assert.equal(asked[0].input, 'hola');
     assert.equal((await post({ input: 'hola' }, { Origin: 'https://otra-pagina.example' })).status, 403, 'otro origen no');
+    assert.equal((await post({ input: 'hola' }, { Origin: 'https://otra-pagina.example', 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    // El sitio publicado (detrás del proxy del hosting): la propia página, aunque no sea localhost.
+    assert.equal((await post({ input: 'hola' }, { Origin: 'https://sitio.example', 'Sec-Fetch-Site': 'same-origin' })).status, 200, 'el sitio publicado sí');
+    assert.equal((await post({ input: 'hola' }, { Origin: 'https://sitio.example', 'X-Forwarded-Host': 'sitio.example' })).status, 200);
     assert.equal((await fetch(base + '/api/terminal', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'hola' })).status, 415);
     let limited = 0;
     for (let i = 0; i < 25; i++) if ((await post({ input: 'x' })).status === 429) limited++;
@@ -190,4 +194,51 @@ test('El servidor no entrega archivos ocultos (.env con la clave, .git) ni node_
   } finally {
     await new Promise(r => server.close(r));
   }
+});
+
+test('Los topes de ELVIN: tokens por día, consultas por jugador y por minuto (y al otro día, de cero)', async () => {
+  let t = Date.UTC(2026, 11, 28, 15, 0, 0);
+  const ai = { model: 'claude-opus-5-5', ask: async () => ({ session: 's', text: 'OK', action: 'ninguna', tokens: 400 }), end: () => {} };
+  const port = 20000 + Math.floor(Math.random() * 2000);
+  const server = createServer(createApp({ ai, port, now: () => t, limits: { perMinute: 0, perPlayer: 3, tokensDay: 1000, zona: 'UTC' } }));
+  await new Promise(ok => server.listen(port, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${port}`;
+  const post = ip => fetch(base + '/api/terminal', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: base, 'X-Forwarded-For': ip }, body: JSON.stringify({ input: 'hola' }) });
+  try {
+    const r = await post('8.8.8.8');
+    assert.deepEqual([r.status, await r.json()], [200, { session: 's', text: 'OK', action: 'ninguna' }], 'los tokens no van a la página');
+    assert.equal((await post('8.8.8.8')).status, 200);
+    assert.equal((await post('1.1.1.1')).status, 200);
+    const sinTokens = await post('1.1.1.1');
+    assert.equal(sinTokens.status, 429, '1200 tokens: se terminó lo de hoy');
+    assert.match((await sinTokens.json()).error, /MAÑANA/);
+    t += 86400000;
+    for (let i = 0; i < 2; i++) assert.equal((await post('9.9.9.9')).status, 200, 'otro día, de cero');
+    assert.equal((await post('7.7.7.7')).status, 200, 'con 800 todavía entra una');
+    assert.equal((await post('6.6.6.6')).status, 429, 'con 1200, ya no');
+    t += 86400000;
+    for (let i = 0; i < 2; i++) assert.equal((await post('4.4.4.4')).status, 200);
+    assert.equal((await post('5.5.5.5')).status, 200);
+  } finally {
+    await new Promise(r => server.close(r));
+  }
+  const port2 = port + 1;
+  const s2 = createServer(createApp({ ai, port: port2, now: () => t, limits: { perMinute: 0, perPlayer: 2, tokensDay: 0, zona: 'UTC' } }));
+  await new Promise(ok => s2.listen(port2, '127.0.0.1', ok));
+  const b2 = `http://127.0.0.1:${port2}`;
+  const post2 = ip => fetch(b2 + '/api/terminal', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: b2, 'X-Forwarded-For': ip }, body: JSON.stringify({ input: 'hola' }) });
+  try {
+    assert.equal((await post2('8.8.8.8')).status, 200);
+    assert.equal((await post2('8.8.8.8')).status, 200);
+    const tope = await post2('8.8.8.8');
+    assert.equal(tope.status, 429, 'tope por jugador');
+    assert.match((await tope.json()).error, /MUCHO HOY/);
+    assert.equal((await post2('1.1.1.1')).status, 200, 'otro jugador sí; sin tope de tokens (0)');
+  } finally {
+    await new Promise(r => s2.close(r));
+  }
+  assert.deepEqual(terminalLimits({ IM_TERMINAL_TOKENS_DIA: '0', IM_TERMINAL_POR_JUGADOR: 'x', IM_TERMINAL_POR_MINUTO: '5' }),
+    { perMinute: 5, perPlayer: 100, tokensDay: 0, zona: 'America/Argentina/Buenos_Aires' });
 });

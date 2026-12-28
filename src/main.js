@@ -41,12 +41,11 @@ const DEFAULT_BINDINGS = {
 const DEFAULTS = {
   ...SCREEN_DEFAULTS,   // paleta, proporción, borde, escala entera y la carga con rayas al abrir (src/ui/screen.js)
   sound: true, volume: 80, voiceHD: true, showFps: true, debug: false, bindings: DEFAULT_BINDINGS,
-  // Las modificaciones (no son del original) de entrada: los trucos apagados (robots que no matan, tiempo infinito,
-  // terminales sin clave, el de las llaves) y también las llaves y la charla; prendidos el castellano (textos y voz),
-  // la torre ampliada, Centinela, Tuerca, Nabla y la banda, y las terminales con comandos.
-  noRobotDeath: false, infiniteTime: false, spanishTexts: true, spanishSpeech: true,
-  expansion: true, exitRule: 'cards', android: true, cast: true, terminal: true, freeCodes: false, keys: false, keysCheat: false,
-  talk: false,
+  // Las modificaciones (no son del original) de entrada: todas prendidas, también los trucos (robots que no matan,
+  // tiempo infinito, terminales sin clave, el de las llaves), las llaves y la charla.
+  noRobotDeath: true, infiniteTime: true, spanishTexts: true, spanishSpeech: true,
+  expansion: true, exitRule: 'cards', android: true, cast: true, terminal: true, freeCodes: true, keys: true, keysCheat: true,
+  talk: true,
 };
 const MOD_SWITCHES = {
   '#opt-no-robot-death': 'noRobotDeath', '#opt-infinite-time': 'infiniteTime',
@@ -76,7 +75,7 @@ function loadSettings() {
   try {
     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {};
     // Una sola vez: las modificaciones como vienen de entrada (DEFAULTS); después, lo que elija el jugador queda guardado.
-    if (!s.modsV3) { for (const k of Object.values(MOD_SWITCHES)) s[k] = DEFAULTS[k]; s.exitRule = DEFAULTS.exitRule; s.modsV3 = true; }
+    if (!s.modsV4) { for (const k of Object.values(MOD_SWITCHES)) s[k] = DEFAULTS[k]; s.exitRule = DEFAULTS.exitRule; s.modsV4 = true; }
     return { ...DEFAULTS, ...s, bindings: { ...DEFAULT_BINDINGS, ...(s.bindings || {}) } };
   } catch {
     return { ...DEFAULTS, bindings: { ...DEFAULT_BINDINGS } };
@@ -271,7 +270,10 @@ class App {
     // El botón de "play" en el medio de la pantalla: el juego no arranca solo, empieza con él.
     $('#btn-play').on('click', () => this.playNow());
     $('#btn-pause').on('click', after(() => this.togglePause()));
-    $('#btn-reset').on('click', after(() => this.boot()));
+    // Reiniciar pregunta antes: se pierde la partida que no se guardó.
+    $('#btn-reset').on('click', after(() => {
+      if (window.confirm('¿Seguro que querés reiniciar la partida? Se pierde lo que no guardaste.')) this.boot();
+    }));
     $('#btn-restore').on('click', after(() => this.machine?.pressRestore()));
     $('#btn-orient').on('click', after(() => this.requestOrient()));
     $('#btn-talk').on('click', after(() => this.talkKey()));

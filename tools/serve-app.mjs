@@ -8,6 +8,8 @@
 import { readFile, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
+import { sameOrigin } from './trafico/index.mjs';
+import { clientIp } from './trafico/lugar.mjs';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {
@@ -16,7 +18,15 @@ const TYPES = {
   '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8', '.prg': 'application/octet-stream', '.d64': 'application/octet-stream', '.wav': 'audio/wav',
 };
 const MAX_BODY = 32 * 1024;
-const PER_MINUTE = 20;          // consultas a la IA por minuto (para no gastar de más por un error)
+// Los topes de ELVIN (para no gastar de más: cada consulta se cobra en la cuenta de la API). Se cambian en el .env
+// (o en las variables del hosting); 0 en una de ellas la deja sin tope.
+const num = (v, d) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : d);
+export const terminalLimits = (env = process.env) => ({
+  perMinute: num(env.IM_TERMINAL_POR_MINUTO, 20),        // consultas por minuto, en todo el sitio
+  perPlayer: num(env.IM_TERMINAL_POR_JUGADOR, 100),      // consultas por día desde una misma IP
+  tokensDay: num(env.IM_TERMINAL_TOKENS_DIA, 500000),    // tokens por día, en todo el sitio
+  zona: env.TRAFICO_ZONA || 'America/Argentina/Buenos_Aires',
+});
 
 // La IA de la terminal: sin el SDK instalado (npm install) queda apagada.
 export async function loadTerminalAI() {
@@ -59,9 +69,14 @@ function readBody(req) {
   });
 }
 
-export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065, trafico = null } = {}) {
+export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065, trafico = null, limits = terminalLimits(),
+  now = () => Date.now() } = {}) {
   const allowed = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`]);
   const recent = [];
+  // Lo de hoy (en la hora de TRAFICO_ZONA): los tokens usados y las consultas de cada IP. Se empieza de cero cada día.
+  const dayOf = t => new Intl.DateTimeFormat('en-CA', { timeZone: limits.zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
+  let today = { dia: null, tokens: 0, porIp: new Map() };
+  const hoy = () => { const d = dayOf(now()); if (today.dia !== d) today = { dia: d, tokens: 0, porIp: new Map() }; return today; };
   // La carpeta del tráfico (nombres y lugares de quienes juegan) nunca se sirve, aunque quede dentro de la del juego.
   const hidden = trafico?.dir ? resolve(trafico.dir) : null;
   // La página Tráfico (y su código) sólo para el administrador; para los demás no existe. Se compara la ruta ya
@@ -84,21 +99,29 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
       return;
     }
     if (req.method !== 'POST') { json(res, 405, { error: 'MÉTODO NO PERMITIDO.' }); return; }
-    // Sólo la página servida por este mismo servidor: otra página abierta en el navegador no puede usar la IA (ni
-    // gastar la clave). Un pedido JSON de otro origen necesita permiso previo (CORS), que acá no se da.
+    // Sólo la página servida por este mismo servidor (en la PC o en el sitio publicado): otra página abierta en el
+    // navegador no puede usar la IA (ni gastar la clave). Un pedido JSON de otro origen necesita permiso previo (CORS),
+    // que acá no se da.
     const origin = req.headers.origin;
-    if (origin && !allowed.has(origin)) { json(res, 403, { error: 'ORIGEN NO PERMITIDO.' }); return; }
+    if (origin && !allowed.has(origin) && !sameOrigin(req)) { json(res, 403, { error: 'ORIGEN NO PERMITIDO.' }); return; }
     if (!/^application\/json\b/.test(req.headers['content-type'] || '')) { json(res, 415, { error: 'SE ESPERABA JSON.' }); return; }
     let body;
     try { body = JSON.parse(await readBody(req) || '{}'); } catch { json(res, 400, { error: 'PEDIDO INVÁLIDO.' }); return; }
     if (url.pathname === '/api/terminal/end') { if (ai) ai.end(body.session); json(res, 200, { ok: true }); return; }
     if (url.pathname !== '/api/terminal') { json(res, 404, { error: 'NO ENCONTRADO.' }); return; }
     if (!ai) { json(res, 503, { error: 'LA IA NO ESTÁ DISPONIBLE EN EL SERVIDOR.' }); return; }
-    const now = Date.now();
-    while (recent.length && now - recent[0] > 60000) recent.shift();
-    if (recent.length >= PER_MINUTE) { json(res, 429, { session: body.session || null, error: 'DEMASIADAS CONSULTAS: ESPERÁ UN MINUTO.' }); return; }
-    recent.push(now);
-    json(res, 200, await ai.ask({ session: body.session, input: body.input, state: body.state }));
+    const t = now(), d = hoy(), ip = clientIp(req) || '?';
+    const session = body.session || null;
+    if (limits.tokensDay && d.tokens >= limits.tokensDay) { json(res, 429, { session, error: 'ELVIN DESCANSA HASTA MAÑANA: SE TERMINÓ LO DE HOY.' }); return; }
+    if (limits.perPlayer && (d.porIp.get(ip) || 0) >= limits.perPlayer) { json(res, 429, { session, error: 'YA CONSULTASTE MUCHO HOY: ELVIN TE ATIENDE MAÑANA.' }); return; }
+    while (recent.length && t - recent[0] > 60000) recent.shift();
+    if (limits.perMinute && recent.length >= limits.perMinute) { json(res, 429, { session, error: 'DEMASIADAS CONSULTAS: ESPERÁ UN MINUTO.' }); return; }
+    recent.push(t);
+    if (d.porIp.size > 50000) d.porIp.clear();
+    d.porIp.set(ip, (d.porIp.get(ip) || 0) + 1);
+    const { tokens = 0, ...out } = await ai.ask({ session: body.session, input: body.input, state: body.state });
+    d.tokens += tokens;
+    json(res, 200, out);
   }
 
   return async (req, res) => {

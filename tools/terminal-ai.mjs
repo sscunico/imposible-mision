@@ -122,6 +122,10 @@ export function describeError(err) {
   return 'ELVIN NO RESPONDE: FALTA LA CLAVE DE LA API. PONÉ ANTHROPIC_API_KEY=TU-CLAVE EN EL ARCHIVO .ENV DEL JUEGO Y REINICIÁ NPM START.';
 }
 
+// Los tokens que usó una respuesta (entrada, salida y caché), para el tope por día del servidor (tools/serve-app.mjs).
+export const tokensOf = u => (u ? ['input_tokens', 'output_tokens', 'cache_creation_input_tokens', 'cache_read_input_tokens']
+  .reduce((a, k) => a + (Number(u[k]) || 0), 0) : 0);
+
 export function createTerminalAI({ client = null, model = process.env.IM_TERMINAL_MODEL || MODEL, maxTurns = 12,
   idleMs = 30 * 60 * 1000, log = (...a) => console.error(...a) } = {}) {
   let api = client;
@@ -156,20 +160,21 @@ export function createTerminalAI({ client = null, model = process.env.IM_TERMINA
         output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
         messages: s.messages,
       });
+      const tokens = tokensOf(response.usage);
       if (response.stop_reason === 'refusal') {
         sessions.delete(session);
-        return { session: null, text: 'ACCESO DENEGADO.', action: 'ninguna' };
+        return { session: null, text: 'ACCESO DENEGADO.', action: 'ninguna', tokens };
       }
       if (response.stop_reason === 'max_tokens') {
         s.messages.pop();
-        return { session, error: 'LA RESPUESTA DE LA IA QUEDÓ CORTADA.' };
+        return { session, error: 'LA RESPUESTA DE LA IA QUEDÓ CORTADA.', tokens };
       }
       const raw = response.content.filter(b => b.type === 'text').map(b => b.text).join('');
       let out = null;
       try { out = JSON.parse(raw); } catch { out = null; }
       if (!out || typeof out.texto !== 'string' || !ACTIONS.includes(out.accion)) {
         s.messages.pop();
-        return { session, error: 'LA IA CONTESTÓ ALGO QUE NO ENTIENDO.' };
+        return { session, error: 'LA IA CONTESTÓ ALGO QUE NO ENTIENDO.', tokens };
       }
       // El historial sólo crece: la respuesta completa (con sus bloques de razonamiento) va tal cual. Si contestó
       // otro modelo (respaldo por un rechazo), la conversación siguiente empieza de cero.
@@ -180,7 +185,7 @@ export function createTerminalAI({ client = null, model = process.env.IM_TERMINA
         sessions.delete(session);
         session = null;
       }
-      return { session, text: out.texto.slice(0, 600), action: out.accion };
+      return { session, text: out.texto.slice(0, 600), action: out.accion, tokens };
     } catch (err) {
       s.messages.pop();
       log('terminal-ai:', err && err.message ? err.message : err);
