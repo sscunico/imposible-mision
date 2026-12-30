@@ -65,6 +65,7 @@ import { createGang, hurt as gangHurt, witness, calm as gangCalm, stance, respon
 import { aimPose, handKind, drawHand, AIM } from './hands.js';
 import { installLifts, rowAt as liftRowAt, stops as liftStops, PLATFORM_GAP } from './lifts.js';
 import { installEmotes } from './emotes.js';
+import { AMOR } from './amor.js';
 
 export const CAST_HOOKS = {
   init: 0x38D2, roomLoop: 0x724C, roomSwitch: 0xA248, robotInit: 0xA6BD, terminal: 0x9D09, pocket: 0x3AC6,
@@ -146,6 +147,10 @@ const ARMS = {
   flailA: [[0, 10], [-1, 9], [-1, 8], [6, 11], [6, 12]],
   flailB: [[6, 10], [7, 9], [7, 8], [0, 11], [0, 12]],
   stiff: [[-1, 10], [0, 10], [6, 10], [7, 10]],                    // electrocutado: los brazos duros, para afuera
+  // Tímido (src/game/amor.js): las manitos juntas adelante, frotándose; valiente: los brazos en jarra.
+  shy: [[0, 11], [1, 12], [5, 12], [6, 11]],
+  shyB: [[0, 11], [1, 12], [2, 12], [4, 12], [5, 12], [6, 11]],
+  hero: [[0, 10], [-1, 11], [0, 12], [6, 10], [7, 11], [6, 12]],
 };
 // Señalar (drawAim): una manito que flota sola, sin brazo (como en los dibujitos), con el dedo índice estirado hacia lo
 // que señala; la dibuja y la anima src/game/hands.js (la mirada primero, la anticipación, el golpe que se pasa y se
@@ -327,6 +332,19 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
         pool[r.int(pool.length)].who.push(w);
       }
     }
+    // Tuerca está enamorado de Clavija (src/game/amor.js): se cruzan en AMOR.rooms salas por lo menos, sin pasar de dos
+    // por sala. Él va donde ella anda sola; si no alcanza, ella va donde él anda solo; y si todavía falta, uno ocupa el
+    // lugar de otro que sale de sobra. (Después del rescate, él va también a las demás salas de ella, la de la barra
+    // incluida.)
+    const has = (x, w) => x.who.includes(w), times = w => rooms.filter(x => has(x, w)).length;
+    const both = () => rest.filter(x => has(x, 'tuerca') && has(x, 'clavija')).length;
+    for (const x of rest) if (x.who.length === 1 && has(x, 'clavija')) x.who.push('tuerca');
+    for (const x of r.shuffle(rest.filter(q => q.who.length === 1 && has(q, 'tuerca')))) if (both() < AMOR.rooms) x.who.push('clavija');
+    for (const x of r.shuffle(rest.filter(q => q.who.length === 2 && has(q, 'tuerca') !== has(q, 'clavija')))) {
+      if (both() >= AMOR.rooms) break;
+      const k = x.who.findIndex(w => w !== 'tuerca' && w !== 'clavija');
+      if (times(x.who[k]) > HOST_MIN) x.who[k] = has(x, 'tuerca') ? 'clavija' : 'tuerca';
+    }
     for (const w of HOSTS) if (w !== 'centinela') cast.hosts[w] = new Set();
     an.hosts = new Set();
     for (const room of rooms) for (const w of room.who) (w === 'centinela' ? an.hosts : cast.hosts[w]).add(room.number);
@@ -464,6 +482,9 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   // o llorando; Nabla enojado.
   function feelOf(who) {
     const T = cast.tuerca, N = cast.nabla;
+    // (En las escenas de amor, los de la banda con lo que sienten: src/game/amor.js.)
+    const ex = cast.extra.voiceFeel && cast.extra.voiceFeel(who);
+    if (ex) return ex;
     if (who === 'tuerca' && T) return T.hurt ? (T.hurt.t >= HURT.dizzy ? 'llora' : null) : T.mood !== 'neutral' ? T.mood : null;
     if (who === 'nabla' && N) return an.frame < N.angryUntil ? 'enojado' : null;
     return null;
@@ -648,6 +669,8 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   // ese lugar (no sigue al agente: si se movió, lo esquivó).
   function startAttack(N, target) {
     if (!N || N.asleep || N.beam) return false;
+    // (El que se le plantó delante le dio que pensar: por un rato no los castiga. src/game/amor.js)
+    if (target !== 'agent' && cast.extra.spare && cast.extra.spare(N, target)) return false;
     // Una tregua (la puerta de las llaves que se abre, src/game/keys.js, o un trato en la charla, src/game/talk.js): no
     // le dispara al agente.
     if (target === 'agent' && an.frame < (cast.truceUntil || 0)) return false;
@@ -677,6 +700,8 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
   cast.attack = (target = 'agent') => startAttack(cast.nabla, target);
   function fire(N, B) {
     const ag = agentPos();
+    // Alguien se tira delante del rayo para defender al que castigaba (Tuerca por Clavija: src/game/amor.js).
+    if (B.target !== 'agent' && B.target !== 'tuerca' && cast.extra.intercept && cast.extra.intercept(N, B)) return;
     for (let k = 0; k < 8; k++) an.emit.spark(OX + B.aim.x, OY + B.aim.y);
     if (B.target === 'tuerca') {
       if (cast.tuerca) hurtMember('tuerca', 'nabla');
@@ -1488,6 +1513,9 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
       }
       return;
     }
+    // El amor (src/game/amor.js): acercarse a Clavija, seguirla, escaparse de Remache, defenderla, guiar a los demás...
+    // (Sin coraje, el miedo al jefe puede más: el plan se deja y sigue lo de abajo.)
+    if (cast.extra.tuercaPlan && cast.extra.tuercaPlan(T, ag)) return;
     // Miedo: el jefe despierto cerca, o Nabla encima (y más lejos si ya le disparó).
     if (awake && C && hyp(C.x - T.x, C.y - (T.y - 8)) < 64 && !cast.siesta) {
       if (T.mode !== 'hide') hide(T, C);
@@ -1613,6 +1641,9 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     // (La mano va del lado de lo que señala, aunque camine para el otro: si no, señalaría para cualquier lado.)
     else if (f < T.point) arms = ((T.pointAt && Math.sign(T.pointAt.x - T.x)) || (T.face > 0 ? 1 : -1)) > 0 ? 'aimR' : 'aimL';
     else if (T.mood === 'enojado') arms = (f >> 2) & 1 ? 'flailA' : 'flailB';
+    // (src/game/amor.js) tímido, se frota las manitos; valiente, los brazos en jarra.
+    else if (T.mood === 'timido' && !T.moving) arms = (f >> 4) & 1 ? 'shy' : 'shyB';
+    else if (T.mood === 'valiente' && !T.moving) arms = 'hero';
     if (!H && f < (T.duckUntil || 0)) arms = 'up';                                         // se tapa la cabeza
     else if (!H && f < (T.fistUntil || 0)) arms = (f >> 2) & 1 ? 'flailA' : 'flailB';     // el puño, de enojo
     return arms;
@@ -1704,7 +1735,12 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     else if (scared) bulb = (f & 4) ? 2 : C.bulb;
     else if (T.mood === 'contento') bulb = 5;
     else if (T.mood === 'enojado') bulb = (f & 2) ? 2 : 10;
-    else if (f < (T.blushUntil || 0)) bulb = 10;                                          // colorado: la lucecita rosa
+    // (src/game/amor.js) enamorado, late rosa y rojo; valiente, bien encendida; celoso, verde; desamor, apagada.
+    else if (T.mood === 'enamorado') bulb = (f >> 3) & 1 ? 2 : 10;
+    else if (T.mood === 'valiente') bulb = 7;
+    else if (T.mood === 'celoso') bulb = 13;
+    else if (T.mood === 'desamor') bulb = 11;
+    else if (f < (T.blushUntil || 0) || T.mood === 'timido') bulb = 10;                  // colorado: la lucecita rosa
     else if (open) bulb = 1;
     else if (((f + T.phase) % 120) < 6) bulb = 1;
     // Agachado: primero el cuerpo y encima la cabeza, más abajo (el cuello no se ve: está metida entre los hombros).
@@ -1741,6 +1777,39 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
         put(ex + 1, ey, 0); put(ex + 2, ey, 0); put(ex, ey + 1, 0); put(ex + 3, ey + 1, 0);
         continue;
       }
+      // Lo que siente, con los ojitos (src/game/amor.js). (outer: la punta de afuera de cada ojo.)
+      const outer = ex === left + 2 ? 0 : 3, feel = scared || wide ? null : T.mood;
+      if (feel === 'enamorado') {                                                             // ojos de corazón que laten
+        for (let x = 0; x < 4; x++) for (let y = 0; y < 3; y++) put(ex + x, ey + y, 1);
+        const hx = ex + (look[0] > 0 ? 1 : 0), hc = (f >> 4) & 1 ? 2 : 10;
+        for (const [dx, dy] of [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1], [1, 2]]) put(hx + dx, ey + dy, hc);
+        continue;
+      }
+      if (feel === 'timido') {
+        // El párpado a media asta y la mirada al piso; en las miradas cortitas (peekUntil), un momento hacia ella.
+        const peek = f < (T.peekUntil || 0), dir = T.peekDir || look[0] || T.face || 1;
+        for (let y = peek ? 0 : 1; y < 3; y++) for (let x = 0; x < 4; x++) put(ex + x, ey + y, 1);
+        if (!peek) for (let x = 0; x < 4; x++) put(ex + x, ey, C.H);
+        const px = peek ? ex + (dir > 0 ? 2 : 0) : ex + 1, py = peek ? ey + 1 : ey + 2;
+        put(px, py, 0); put(px + 1, py, 0);
+        continue;
+      }
+      if (feel === 'celoso' || feel === 'valiente') {
+        // Celoso, entrecerrados y de reojo hacia el rival; valiente, fijos en lo que enfrenta.
+        const dir = T.eyeDir || look[0] || T.face || 1;
+        for (let y = 1; y < (feel === 'celoso' ? 2 : 3); y++) for (let x = 0; x < 4; x++) put(ex + x, ey + y, 1);
+        for (let x = 0; x < 4; x++) put(ex + x, ey, C.H);
+        const px = ex + (dir > 0 ? 2 : 0);
+        put(px, ey + 1, 0); put(px + 1, ey + 1, 0);
+        continue;
+      }
+      if (feel === 'desamor') {                                                               // caídos, mirando al piso
+        for (let y = 1; y < 3; y++) for (let x = 0; x < 4; x++) put(ex + x, ey + y, 1);
+        for (let x = 0; x < 4; x++) put(ex + x, ey, C.H);
+        put(ex + outer, ey + 1, C.H);
+        put(ex + 1, ey + 2, 0); put(ex + 2, ey + 2, 0);
+        continue;
+      }
       const down = look[1] > 0;
       for (let y = wide ? -1 : down ? 1 : 0; y < 3; y++) for (let x = 0; x < 4; x++) put(ex + x, ey + y, 1);
       if (scared || wide) put(ex + 1 + (look[0] > 0 ? 1 : 0) + (wide || (f >> 3) & 1 ? 0 : look[0] < 0 ? -1 : 0), ey + (wide ? 0 : 1), 0);  // pupilas chiquitas
@@ -1752,7 +1821,9 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     // Cejas (cuatro píxeles oscuros arriba de cada ojo; lo que más dice de una cara en las historietas): con miedo o
     // llorando, preocupadas (la punta de adentro más arriba); enojado, fruncidas (la de adentro más abajo);
     // sorprendido, las dos bien arriba.
-    const brow = pal || dizzy ? null : wide ? 'up' : crying || scared || T.mood === 'triste' ? 'worry' : T.mood === 'enojado' ? 'angry' : null;
+    // (src/game/amor.js: tímido y con el corazón roto, preocupadas; celoso y valiente, fruncidas.)
+    const brow = pal || dizzy ? null : wide ? 'up' : crying || scared || ['triste', 'desamor', 'timido'].includes(T.mood) ? 'worry'
+      : ['enojado', 'celoso', 'valiente'].includes(T.mood) ? 'angry' : null;
     if (brow) {
       const ey = top + 4 + hd;
       for (const [ex, innerRight] of [[left + 2, true], [left + 8, false]]) {
@@ -1771,9 +1842,11 @@ export function installCast(m, an, { onEvent = () => {} } = {}) {
     else if (open) { for (let x = 5; x < 9; x++) put(left + x, my, 0); put(left + 6, my + 1, 0); put(left + 7, my + 1, 0); }
     else if (scared) { put(left + 5, my, 0); put(left + 7, my, 0); put(left + 6, my + 1, 0); put(left + 8, my + 1, 0); }
     else if (T.mood === 'contento') { put(left + 5, my, 0); put(left + 8, my, 0); put(left + 6, my + 1, 0); put(left + 7, my + 1, 0); }
-    else if (T.mood === 'triste') { put(left + 5, my + 1, 0); put(left + 6, my, 0); put(left + 7, my, 0); put(left + 8, my + 1, 0); }
-    // Colorado (Clavija le coqueteó): los cachetes rosados.
-    if (f < (T.blushUntil || 0) && !pal) for (const x of [left + 1, left + 2, left + 11, left + 12]) put(x, my - 1, 10);
+    else if (T.mood === 'triste' || T.mood === 'desamor') { put(left + 5, my + 1, 0); put(left + 6, my, 0); put(left + 7, my, 0); put(left + 8, my + 1, 0); }
+    else if (T.mood === 'enamorado') { put(left + 5, my, 0); put(left + 8, my, 0); put(left + 6, my + 1, 0); put(left + 7, my + 1, 0); }
+    else if (T.mood === 'timido') { put(left + 5, my + 1, 0); put(left + 6, my, 0); put(left + 7, my + 1, 0); put(left + 8, my, 0); }   // la boquita nerviosa
+    // Colorado (Clavija le coqueteó; tímido o enamorado de ella): los cachetes rosados.
+    if ((f < (T.blushUntil || 0) || T.mood === 'timido' || T.mood === 'enamorado') && !pal) for (const x of [left + 1, left + 2, left + 11, left + 12]) put(x, my - 1, 10);
     else for (let x = 5; x < 9; x++) put(left + x, my, C.H);
     // Brazos y patas. Señalando: ese brazo no se dibuja (la mano flota sola) y, en el golpe, el otro se va un poco para
     // atrás.

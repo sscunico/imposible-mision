@@ -99,6 +99,7 @@ no matan, el tiempo infinito, las llaves y su truco (el mapa completo), que vien
 | Tarjetas de liberar (con la banda) | Nueve tarjetas nuevas (dibujo propio: el personaje y un candado abierto), una por personaje (Centinela, Tuerca, Pico, Chaveta y los cinco diablitos de la barra), escondidas en un mueble vacío de nueve salas de la torre; al revisarlo sale el cartel de las claves del juego con el dibujo de la tarjeta. En una terminal, `LIBERAR <NOMBRE>` (o `LIBERAR TODOS`) la carga y libera a ese personaje: ya no recibe órdenes de Nabla (ni la de la siesta), pierde la lealtad y ayuda y defiende al agente aunque lo vigilen, hasta el loro. Los liberados, y los que perdieron toda la lealtad por el maltrato, desarman los robots del juego (avisan "¡Voy a desarmar los robots!", los frenan y los desarman con chispas). Mientras lo desarman, al robot le asoman los cables por el cuello y le saltan los tornillos. Después se parte en la cabeza, el cuerpo y la pata, cada una con su dibujo, que caen al piso unidas por cables de colores (los que se estiran de más se cortan con chispas), y deja de funcionar, también al volver a la sala. Centinela le da un golpe con todo el cuerpo: toma envión, se tira, le arranca la cabeza con la pinza y la suelta. Si no quedan robots, atacan a Nabla (le tiran tuercas; Pico lo picotea y Centinela le da su golpe: cada golpe lo aturde y con tres se apaga un rato); si Nabla le apunta al agente, el más cercano le corta el disparo con una tuerca. Centinela liberado queda contento, con la banda verde. Sin la terminal de comandos, las tarjetas se cargan solas al usar una terminal | ganchos del emulador en 11 puntos (el cartel de "nada", `$98FA`, sigue por el de las claves, `$9956`, con el dibujo en `$5000`; los robots desarmados se sacan de la lista de la sala, `$54`), dibujos sobre la imagen, voz y sonidos de ZzFX |
 | Las tres llaves de colores y la puerta de Elvin (con Centinela) | Una llave roja, una verde y una azul (dibujo propio), escondidas en un mueble vacío de tres salas distintas de la torre (otras en cada partida); al revisarlo sale el cartel de las claves con el dibujo de la llave, pintada de su color, y arriba a la derecha de la sala tres llavecitas muestran cuáles tiene el agente. En alguna sala que no sea de los dos pisos de abajo está la puerta de Elvin: una puerta doble de metal de 22 × 36 píxeles con tres cerraduras de colores y una lamparita, pintada sólo sobre el fondo de la sala. Frente a ella, ARRIBA mete las llaves de a una (clic: el ojo de la cerradura se pone blanco); sin las tres, la lamparita titila y dice cuáles faltan ("FALTAN 2: VERDE Y AZUL"); con las tres, se pone verde, las hojas se corren, sale luz, los robots se quedan quietos, Nabla no dispara y la partida termina con "MISIÓN CUMPLIDA". Tuerca da pistas (el mueble de la sala que tiene una llave o para qué lado queda la próxima, y la puerta), los demás lo comentan (Centinela se enoja, Nabla lo registra) y en la terminal de comandos `LLAVES` dice cuáles tiene, cuáles faltan y en qué piso está la puerta. **Truco de las llaves** (opción, apagada de entrada, como los robots que no matan y el tiempo infinito; terminales sin clave viene prendida): el agente empieza con las tres llaves (no queda ninguna escondida), el mapa del ascensor muestra toda la torre y, con la tecla `M` (el botón "Mapa" o Select del gamepad), aparece o desaparece (empieza oculto) un mapa de los 16 pisos (cada piso en 5 líneas, arriba, del lado contrario al agente) que señala la sala de la puerta (pintada, titilando en amarillo y rojo) y dónde está el agente | ganchos del emulador en 14 puntos (el cartel de "nada", `$98FA`, sigue por el de las claves, `$9956`, con el dibujo en `$5000`; el cartel se borra en `$99CD` o al morir en `$99BB`; el final de la salida de la torre, `$AAD9`), dibujos sobre la imagen, voz y sonidos de ZzFX |
 | Charlar con los personajes (con Tuerca y Nabla) | Cerca de un personaje (Centinela, Tuerca, Nabla, Pico, Chaveta o los de la barra) aparece un globito arriba de su cabeza; con la tecla de hablar (`H`, el botón "Hablar" o los botones 5 y 6 del gamepad) se abre un menú, como una pantalla del C64, con hasta ocho temas (primero lo recién destapado y los que todavía no se hablaron) y "Chau". El juego se para mientras se elige (flechas y Enter, el número, el joystick o un clic). El agente dice lo suyo en el subtítulo ("AGENTE: ...", sin voz: en el original no habla) y el otro contesta con su voz; la charla sigue hasta que el agente se despide, se mueve o el otro se va, y mientras dura nadie más empieza a hablar. Lo que se dice tiene consecuencias: Tuerca da pistas de las llaves y de la puerta (si un jefe lo ve, queda mal); a Centinela los halagos, las provocaciones y las amenazas le cambian el humor (contento, se le escapa dónde está la puerta); Nabla acepta una tregua o se enoja y ataca; Pico, con una galletita, promete no avisar un rato y cuando ve al agente se hace el distraído ("¡Pico no vio nada!"); Chaveta promete no buchonear (el leal sale corriendo a buchonear) y con un "¡Bu!" se desmaya; tratarlos bien les baja la lealtad a la familia; delante de un jefe, el que ya no es leal no puede charlar ("¡Shh! ¡Nos miran!"). Ellos también preguntan cada tanto ("¿Somos amigos?", "¿Quién te manda?", y Nabla toma examen: "¿Cuánto es siete por ocho?"): arriba aparece "H: CONTESTAR" y la respuesta cambia lo que pasa (la buena a Nabla, una tregua; la mala, un rayo); sin respuesta, se ofenden o se ríen. A los que ya no son leales (y a Centinela liberado, que ya no ataca y ayuda) se les puede preguntar "¿Cómo salgo de acá?" y "¿Dónde está...?" (llave, puerta, pieza, clave, tarjeta, terminal, Elvin): dicen para qué lado queda y lo señalan; el leal se niega, el que duda contesta vago y Nabla nunca ayuda. Cada tanto alguno se acerca a hablarle al agente o va a un mueble a mostrárselo y dice algo de él. "¿Por qué estás acá?" cuenta cada vez un poco más de la noche del rayo (el guion, en `reverse-engineering/rooms.md`) y, con cuatro versiones juntadas, Nabla suelta su secreto. Todas las frases tienen voz (8360 en total) | ganchos del emulador en 3 puntos (`$38D2`, `$724C`, `$A248`), el menú dibujado sobre una copia de la imagen |
+| El amor de Tuerca (con la barra) | Tuerca está enamorado de Clavija, la estratega de la barra, y la historia avanza de a poco cada vez que los dos están en la misma sala (se cruzan en tres salas por lo menos): el flechazo; el cortejo tímido (la mira de reojo y baja la vista si ella lo mira, le regala una arandela lustrada o una flor de cable, le recita un poema que no rima, le canta una canción de "bip" y la sigue, y ella se le escapa con los ojos en blanco); la declaración, tartamudeando, y el no (se le parte el corazón, llora y se esconde); el momento oscuro; el rescate (Nabla le apunta el rayo a Clavija, o Centinela la quiere castigar, y Tuerca se planta delante: el rayo le da a él, que aguanta, y ella le da un beso); el sí (ahora es ella la que baja la vista) y los novios (la mancha, el paseo). Ya héroe, les habla a todos y los guía en fila hasta un mueble que le sirve al agente. Celos de Remache (lo corre y lo empuja hasta que Tuerca se le planta), de Tuerca (cuando ella le coquetea a otro), de Clavija y la envidia de Chaveta. Temas y preguntas nuevas en la charla. Lo que sienten se ve en los ojos y se oye en la voz. 22 escenas nuevas (50 versiones, 282 renglones) y 182 frases sueltas, todas con voz | planes de Tuerca y de los diablitos, el rayo que se intercepta y los ojos, sobre los ganchos de los personajes; dibujos sobre la imagen |
 
 **Botón "Orientar piezas" (o `F9`), otra modificación pedida.** Se usa en cualquier momento de la partida. Endereza
 todas las piezas encontradas: hace con toda la lista lo que la opción "CORRECT ORIENTATIONS OF LEFTMOST PIECES" del
@@ -292,6 +293,80 @@ fila) y a los 8 cuadros ya sale volando, apurado, al hombro del jefe: persigue e
   después, antes que cualquier escena. "Señor Nabla, ese es el intruso del que le informé" sólo sale si Centinela ya lo
   conocía de otra sala.
 - **Escenas de la familia:** la reunión ("Reunión." "¡Todos firmes! Habla el señor Nabla."), los favores, el buchón, el ascenso, el besamanos, el campana, el loro que repite y la ley del silencio.
+
+**El amor de Tuerca** (`src/game/amor.js`, otra modificación pedida: Tuerca está enamorado de la chica de la barra, que
+al principio lo rechaza y de a poco se enamora; él empieza tímido, le agarra coraje, la defiende, queda como héroe y
+después guía a los demás). La chica es Clavija. Cuando los dos están en la misma sala (se cruzan en tres salas por lo
+menos), cada 15 a 25 segundos pasa el próximo paso de la historia (una escena con varias versiones, hasta seis por sala):
+
+1. **El flechazo.** La ve, pega un saltito, se le prende la lucecita y se pone colorado ("¿Y-y esa quién es?"); ella ni
+   lo registra ("¿Qué mirás, enano?").
+2. **El cortejo, tímido.** Cerca de ella mira al piso y cada tanto la espía un momento; si ella lo mira justo, baja la
+   vista de golpe, colorado y con una gotita ("¡Ay! ¡No te estaba mirando!"). Le regala una arandela lustrada, una flor
+   de cable o un fusible; le recita un poema que no rima; le canta una canción de "bip"; la sigue por la sala y ella se
+   le escapa. Ella se ríe de él, pero de a poco le cae bien.
+3. **La declaración.** Cuando junta coraje (con cada intento y con lo que le dice el agente) se le declara, después de
+   dar mil vueltas y tartamudeando. Ella le dice que no ("Vos sos tuerca y yo clavija. No encajamos."). Se le parte el
+   corazón (un corazón que se parte en dos arriba de su cabeza), llora y se esconde detrás de un mueble.
+4. **El momento oscuro.** Triste ("Soy una tuerca nomás."); Clavija empieza a dudar por lo bajo.
+5. **El rescate.** Nabla le apunta el rayo a Clavija ("Insubordinación detectada.") y Tuerca, el que siempre se
+   escondía, corre a ponerse delante ("¡Señor Nabla! ¡A ella no!"): el rayo le da a él, que aguanta chamuscado, y Nabla
+   retrocede por primera vez (y deja de castigarlos un rato). O Centinela la quiere castigar y Tuerca le levanta la voz
+   por primera vez. Si llega tarde, el rayo le da a ella y él junta más coraje para la próxima. También pasa fuera de la
+   escena: si Nabla castiga a Clavija por su cuenta y Tuerca tiene coraje, corre a ponerse delante. Ella le da un beso
+   (le dan vueltas corazones alrededor de la cabeza) y queda como héroe: la barra ya no lo molesta y Tuerca va a todas
+   las salas en las que está ella.
+6. **El sí.** Ahora es ella la que se pone nerviosa y baja la vista; se le declara ella ("Yo también te quiero,
+   tontito."), con una versión para cuando él se había declarado antes y otra para cuando nunca se animó. Se ponen de
+   novios, festejan, juegan a la mancha y pasean. De novia, Clavija le coquetea sólo a él, y de verdad (no para
+   sacarle dónde está el agente).
+7. **El líder.** Les habla a todos ("Nabla no nos cuida: nos castiga.") y los guía en fila hasta un mueble que tiene
+   algo para el agente (si no queda nada, hasta el agente) y se lo señala; los que lo siguen pierden lealtad a la
+   familia, y él sube de rango.
+
+- **El cariño y el coraje.** Dos números: cuánto lo quiere Clavija y cuánto coraje tiene Tuerca. Cada gesto los sube un
+  poco, pero sin un gran gesto ella no pasa de "le cae bien" (el cariño llega hasta 0,45). Con 0,4 de coraje (y dos
+  gestos por lo menos) se declara; con 0,55, se planta delante de Nabla (o, después del no, a los tres pasos: el coraje
+  le sale de la tristeza). El rescate le suma 0,32 de cariño, y con 0,72 ella le dice que sí.
+- **Los celos.** Remache, que también suspira por ella, lo mira feo si se le acerca a Clavija, lo corre por la sala y
+  lo empuja ("¡Respirá más lejos!"), hasta que Tuerca, con coraje, se le planta ("Me levanto. Siempre me levanto."); de
+  novios, Remache lo acepta. Tuerca echa vapor cuando Clavija le coquetea a otro. Clavija se pone celosa si el agente le
+  dice que Tuerca habla de otra. Chaveta, el que busca estatus, le tiene envidia al héroe (y se desmaya).
+- **La charla.** A Tuerca: "¿Te gusta alguien?" (tímido, sólo lo cuenta si se lo preguntan), "¡Animate a decírselo!",
+  "No llores, Tuerca. Ella se lo pierde.", "Demostrale lo valiente que sos."; ya contado, él le pide consejo al agente
+  ("¿Qué hago con Clavija?": decile lo que sentís, defendela, regalale algo, olvidate de ella), como el Cyrano que le
+  presta las palabras. A Clavija: "¿Qué pensás de Tuerca?" (distinto en cada etapa), "Tuerca está enamorado de vos",
+  "Dale una oportunidad"; ya interesada, ella pregunta "¿Tuerca habla de mí?". También Remache y Pico opinan.
+- **Los ojitos.** Enamorado: ojos de corazón que laten (rojo y rosa), cachetes colorados y corazones que salen
+  flotando. Tímido: el párpado a media asta, la mirada al piso, las miradas cortitas hacia ella y las manos juntas.
+  Celoso: entrecerrados y de reojo, las cejas fruncidas y vapor. Con el corazón roto: caídos, cejas tristes y
+  lágrimas. Valiente: fijos en lo que enfrenta, la lucecita bien prendida y los brazos firmes. Clavija, cuando todavía
+  no lo quiere, pone los ojos en blanco; después lo mira de costado y, de novia, con corazones (como los diablitos que
+  ella flecha con su coqueteo).
+- **La voz.** Tímido, Tuerca habla bajito, casi soplado, y se traba más que nunca; enamorado, más lento y cantado; con
+  el corazón roto, apagado; valiente, firme: sin temblor y sin trabarse (también en el guion: tartamudea al declararse
+  y no cuando defiende). Clavija enamorada habla melosa sin la ironía; celosa, filosa.
+- **Lo que se leyó** para armar la historia:
+  - Las comedias románticas: los siete pasos de Billy Mernit ([StorytellingDB](https://storytellingdb.com/seven-romantic-comedy-beats/))
+    y los elementos de siempre: el encuentro, la fricción, el momento oscuro y el gran gesto
+    ([Final Draft](https://www.finaldraft.com/blog/the-9-elements-of-all-great-rom-coms)).
+  - La commedia dell'arte: el criado enamorado de la criada astuta, que se burla de él
+    ([The Met](https://www.metmuseum.org/essays/commedia-dellarte)).
+  - Cyrano de Bergerac, el que le presta las palabras al enamorado
+    ([SparkNotes](https://www.sparknotes.com/lit/cyrano/summary/), [Wikipedia](https://en.wikipedia.org/wiki/Cyrano_de_Bergerac_(play))).
+  - El estatus de Keith Johnstone ("Impro"): la escena se vuelve interesante cuando el estatus cambia
+    ([resumen](https://jamesclear.com/book-summaries/impro)).
+  - El héroe a pesar suyo y la negativa a la llamada ([Wikipedia](https://en.wikipedia.org/wiki/Reluctant_hero),
+    [ChangingMinds](https://changingminds.org/disciplines/storytelling/plots/hero_journey/refusal_call.htm)).
+  - La timidez y la mirada: los tímidos miran menos a los ojos ([PMC3526596](https://pmc.ncbi.nlm.nih.gov/articles/PMC3526596/),
+    [PMC3673991](https://pmc.ncbi.nlm.nih.gov/articles/PMC3673991/)).
+  - Las señales del cortejo: las miradas cortas que se repiten de Monica Moore ([Journal of Sex Research, 2010](https://doi.org/10.1080/00224490903402520)),
+    la postura en las citas rápidas ([PMC4839399](https://pmc.ncbi.nlm.nih.gov/articles/PMC4839399/)) y el lenguaje del cuerpo
+    ([Psychology Today](https://www.psychologytoday.com/us/blog/cutting-edge-leadership/202010/body-language-cues-that-increase-physical-attraction)).
+  - Los celos ante un rival ([Buss, 2004](https://labs.la.utexas.edu/buss/files/2015/09/human_nature-jealousy-2004-final.pdf);
+    [PMC7493204](https://pmc.ncbi.nlm.nih.gov/articles/PMC7493204/)).
+- 22 escenas nuevas (50 versiones, 282 renglones) y 182 frases sueltas, todas con voz; el guion es propio. Las pruebas,
+  en `tests/amor.test.mjs`.
 
 **En las plataformas móviles y sin trabarse.** Mientras el agente sube o baja en una plataforma móvil, el juego no pasa por el bucle de la sala (el ascensor espera dos cuadros por escalón en su propio bucle): los personajes también viven ahí (`$AD26`, `$AD53`, `$ADBA`, `$ADEA`), una vez por cuadro, y no se quedan quietos. Lo único que trababa el juego era armar la voz de cada frase de golpe (de 3 a 24 ms en un cuadro de 20): ahora el estirado de la voz busca el empalme en dos pasos, los temblores y vibratos usan una tabla de senos, el susurro (una transformada de Fourier por ventana) se arma de a pedazos en los cuadros siguientes (la frase empieza uno o dos cuadros después, siempre igual en cualquier computadora) y las frases que se repiten con la misma voz salen de un caché. Con los cinco personajes en la sala, el peor cuadro bajó de 25,8 a unos 8 ms (en promedio, el emulador solo tarda 1,3 ms por cuadro y con todos, 1,6).
 

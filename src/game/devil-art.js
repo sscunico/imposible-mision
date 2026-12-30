@@ -235,16 +235,32 @@ export function drawDevil(frame, K, C, env) {
   // ojo de malo); agachado, los aprieta. Las cejas, las de cada uno; con miedo o drama, preocupadas; enojado, fruncidas.
   // (Señalando, la mirada va primero a lo que señala y cada tanto al que escucha.)
   const g = K.gaze, closed = ducking || asleep || (!!g && g.closure >= 0.5);
-  const lx = aim && aim.look === 'blanco' ? pSide : g ? (Math.abs(g.ex) < 0.34 ? 0 : Math.sign(g.ex)) : 0;
-  const worried = !asleep && (K.mood === 'miedo' || K.mood === 'drama' || K.mood === 'triste');
-  const brows = asleep ? 'llano' : worried ? 'preocupado' : K.mood === 'enojado' ? 'enojado' : L.brows;
+  // Mirando a alguien a propósito (eyeAt, src/game/amor.js): la pupila va hacia él; revoleando los ojos (roll), arriba.
+  const at = !asleep && K.eyeAt && f < K.eyeAt.until && Number.isFinite(K.eyeAt.x) ? K.eyeAt : null;
+  const lx = aim && aim.look === 'blanco' ? pSide : at ? (Math.abs(at.x - K.x) < 3 ? 0 : Math.sign(at.x - K.x))
+    : g ? (Math.abs(g.ex) < 0.34 ? 0 : Math.sign(g.ex)) : 0;
+  const worried = !asleep && ['miedo', 'drama', 'triste', 'desamor', 'timido'].includes(K.mood);
+  const brows = asleep ? 'llano' : f < (K.browUntil || 0) ? 'arriba' : worried ? 'preocupado'
+    : K.mood === 'enojado' || K.mood === 'celoso' ? 'enojado' : L.brows;
   const wink = f < (K.winkUntil || 0);
+  // Lo que sienten, con los ojitos (src/game/amor.js): enamorados (o flechados por Clavija, smitten), un corazoncito que
+  // late; tímidos, celosos o con el corazón roto, el párpado a media asta (tímido y roto, la mirada al piso; celoso, de
+  // reojo hacia el que mira).
+  const love = !asleep && !cackling && (K.mood === 'enamorado' || f < (K.smitten || 0));
+  const half = !asleep && !cackling && ['timido', 'celoso', 'desamor'].includes(K.mood);
+  const roll = !!(at && at.roll) && !cackling;
   for (const [ex, inner, k] of [[left + 3, 1, 0], [left + 10, -1, 1]]) {
     const ey = T + 4;
     if (closed || (wink && k === 1)) { for (let x = -1; x <= 1; x++) raw(ex + x, ey + 1 - (wink && !closed && x === 0 ? 1 : 0), 0); }
-    else {
+    else if (love) {
+      const hc = (f >> 4) & 1 ? 10 : 2;
+      for (let x = -1; x <= 1; x++) { raw(ex + x, ey, x ? hc : C.e); raw(ex + x, ey + 1, x ? C.e : hc); }
+    } else if (half) {
+      for (let x = -1; x <= 1; x++) raw(ex + x, ey + 1, C.e);
+      raw(ex + (K.mood === 'celoso' || at ? lx : 0), ey + 1, 0);
+    } else {
       const rows = cackling ? [ey + 1] : [ey, ey + 1];
-      for (const y of rows) { for (let x = -1; x <= 1; x++) raw(ex + x, y, C.e); raw(ex + lx, y, 0); }
+      for (const y of rows) { for (let x = -1; x <= 1; x++) raw(ex + x, y, C.e); if (!roll || y === ey) raw(ex + (roll ? 0 : lx), y, 0); }
     }
     const b0 = (cackling ? ey : ey - 1) - 1;
     if (brows === 'malo') { raw(ex - inner, b0, 0); raw(ex, b0, 0); raw(ex + inner, b0 + 1, 0); }
@@ -256,7 +272,7 @@ export function drawDevil(frame, K, C, env) {
     // Las pestañas: dos píxeles en la punta de afuera de cada ojo.
     if (L.lashes && !closed) { const o = ex - 2 * inner; raw(o, ey, 0); raw(o - inner, ey - 1, 0); raw(ex - inner, ey - 1, 0); raw(o - inner, ey - 2, 0); }
   }
-  const blushing = L.blush || f < (K.blushUntil || 0);
+  const blushing = L.blush || f < (K.blushUntil || 0) || K.mood === 'timido' || K.mood === 'enamorado';
   if (blushing && C.blush !== undefined) for (const x of [left + 1, left + 2, left + 11, left + 12]) raw(x, T + 6, C.blush);
   if (L.mole) raw(left + 10, T + 8, 0);
   if (L.earrings) { raw(left - 1, T + 5, C.ring); raw(left - 1, T + 6, C.ring); raw(left + 14, T + 5, C.ring); raw(left + 14, T + 6, C.ring); }

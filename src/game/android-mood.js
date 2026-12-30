@@ -227,6 +227,14 @@ export const SPEAKER_MOODS = {
     enojado: { pitch: 1.03, tempo: 1.0, emphasis: 0.45, rhythm: 'stomp', shout: 0.25, pauses: 1.2 },
     nervioso: { pitch: 1.16, tempo: 1.1, stutter: [1, 0.75], tremolo: [9, 0.25] },
     triste: { pitch: 1.04, tempo: 0.88, tremolo: [6, 0.3], rhythm: 'drag', contour: -0.1, pauses: 1.3 },
+    // La historia de amor (src/game/amor.js). Tímido: bajito, casi soplado, trabándose y con pausas largas (el que no se
+    // anima: le cuesta decir lo que siente); enamorado: más lento y cantado, como en las nubes; con el corazón roto,
+    // apagado y arrastrando; celoso, marcando las palabras; valiente, la voz firme: sin temblor y sin trabarse.
+    timido: { pitch: 1.12, tempo: 0.94, gain: 0.82, whisper: 0.18, stutter: [1, 0.7], tremolo: [8, 0.2], contour: -0.04, pauses: 1.45 },
+    enamorado: { pitch: 1.14, tempo: 0.92, whisper: 0.1, vibrato: [5, 0.06], contour: 0.18, rhythm: 'drag', pauses: 1.25 },
+    desamor: { pitch: 1.0, tempo: 0.84, gain: 0.85, tremolo: [6, 0.4], rhythm: 'drag', contour: -0.14, pauses: 1.5 },
+    celoso: { pitch: 1.06, tempo: 1.02, emphasis: 0.4, roughness: 0.08, contour: -0.05, pauses: 1.1 },
+    valiente: { pitch: 0.98, tempo: 0.96, gain: 1.15, emphasis: 0.6, shout: 0.3, stutter: [1, 0], tremolo: [9, 0], rhythm: 'stomp', pauses: 1.1 },
   },
   nabla: {
     enojado: { pitch: 0.86, tempo: 0.88, ring: [44, 0.55], shout: 0.7, emphasis: 0.6, pauses: 1.7, beat: 0.25 },
@@ -244,6 +252,8 @@ export const SPEAKER_MOODS = {
     secreto: { whisper: 0.5, gain: 0.9, tempo: 0.95, pauses: 1.3 },
     // la risa malvada: más grave y lenta, marcando las sílabas, con el temblor de la risa
     malvado: { pitch: 0.92, tempo: 0.9, laugh: 0.45, contour: 0.22, emphasis: 0.8, rhythm: 'bounce', pauses: 1.2 },
+    // la envidia (src/game/amor.js): de telenovela, arrastrando y con la voz temblando
+    celoso: { pitch: 1.08, tempo: 0.96, contour: 0.24, emphasis: 0.7, tremolo: [6, 0.2], rhythm: 'drag', pauses: 1.3 },
   },
   bulon: {
     enojado: { pitch: 0.94, tempo: 0.9, emphasis: 0.8, rhythm: 'stomp', shout: 0.3, pauses: 1.5 },
@@ -262,6 +272,11 @@ export const SPEAKER_MOODS = {
     secreto: { whisper: 0.55, gain: 0.9, tempo: 0.95, pauses: 1.3 },
     // coqueta: más suave y lenta, un poco soplada, con la voz que sube y baja (el tono meloso)
     coqueta: { pitch: 1.07, tempo: 0.9, whisper: 0.22, vibrato: [5, 0.05], contour: 0.26, rhythm: 'drag', pauses: 1.35 },
+    // (src/game/amor.js) enamorada, meloso pero sin la ironía; tímida (la primera vez que baja la mirada), bajito y
+    // trabándose un poco; celosa, filosa y sobradora
+    enamorado: { pitch: 1.06, tempo: 0.9, whisper: 0.15, vibrato: [5, 0.05], contour: 0.2, rhythm: 'drag', pauses: 1.3 },
+    timido: { pitch: 1.05, tempo: 0.92, gain: 0.85, whisper: 0.2, stutter: [1, 0.35], contour: 0.05, pauses: 1.4 },
+    celoso: { pitch: 1.0, tempo: 1.1, emphasis: 0.7, contour: 0.3, shout: 0.25 },
   },
   remache: {
     enojado: { pitch: 0.96, tempo: 1.14, gain: 1.3, shout: 0.8, roughness: 0.25, emphasis: 0.8 },
@@ -269,6 +284,9 @@ export const SPEAKER_MOODS = {
     miedo: { pitch: 1.1, tempo: 1.16, tremolo: [10, 0.25], shout: 0 },
     malvado: { pitch: 0.94, laugh: 0.45, shout: 0.3 },
     nervioso: { pitch: 1.06, shout: 0, roughness: 0.06, stutter: [1, 0.55], gain: 1 },
+    // (src/game/amor.js) celoso de Tuerca, más áspero y a los gritos; con el corazón roto, sin gritar y arrastrando
+    celoso: { pitch: 0.94, tempo: 1.06, gain: 1.25, shout: 0.6, roughness: 0.3, emphasis: 0.7, rhythm: 'stomp' },
+    desamor: { pitch: 0.95, tempo: 0.86, gain: 0.95, shout: 0, roughness: 0.06, rhythm: 'drag', contour: -0.12, pauses: 1.4 },
   },
   tornillo: {
     contento: { pitch: 1.16, tempo: 1.12, laugh: 0.4, rhythm: 'bounce' },

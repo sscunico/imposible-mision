@@ -48,6 +48,7 @@
 import { wrap } from './android.js';
 import { PREFIX } from './cast.js';
 import { stance, isFree, BARRA } from './gang.js';
+import { amorTopics } from './amor.js';
 import { glyphFor, toScreenText } from './font.js';
 import { rng, WORLD_COLS } from './expansion.js';
 import { JOY } from '../machine/c64.js';
@@ -586,6 +587,9 @@ export function installTalk(m, an, cast, crew = null, { onEvent = () => {} } = {
       return { id, text, go: () => reply(`${w}_t_${id}`, fx ? () => fx(w) : null) };
     }), salirTopic(), dondeTopic(), storyTopic(w), elvinTopic(w), rayoTopic(w)];
   }
+  // Los de la historia de amor de Tuerca y Clavija (src/game/amor.js): segundos, después del primero de cada uno (los
+  // que se acaban de destapar suben arriba de todo igual).
+  for (const [w, list] of Object.entries(amorTopics({ cast, reply, feelOf }))) if (TOPICS[w]) TOPICS[w].splice(1, 0, ...list);
   T.topics = who => (TOPICS[who] || []).filter(t => !t.ok || t.ok()).map(t => t.id);
 
   // ¿Un jefe lo está mirando y él ya no es leal? Delante del jefe no puede charlar con el intruso ("¡Shh! ¡Nos miran!") y,
@@ -631,7 +635,8 @@ export function installTalk(m, an, cast, crew = null, { onEvent = () => {} } = {
     'perno.plomero': () => drift('perno', -0.02),
   };
   function questionReply(A, ans) {
-    const fx = QUESTION_FX[`${A.who}.${A.q.id}.${ans}`] || QUESTION_FX[`${A.who}.${ans}`];
+    const love = cast.amorKit && cast.amorKit.answer(A.who, A.q.id, ans);             // (las de amor: src/game/amor.js)
+    const fx = love || QUESTION_FX[`${A.who}.${A.q.id}.${ans}`] || QUESTION_FX[`${A.who}.${ans}`];
     return reply(`${A.who}_qr_${A.q.id}_${ans}`, fx || null);
   }
 
@@ -801,7 +806,9 @@ export function installTalk(m, an, cast, crew = null, { onEvent = () => {} } = {
   }
 
   // ======================= las preguntas =======================
-  const questionOf = who => (who === 'centinela' && freedC() ? QUESTIONS.centinela_libre : QUESTIONS[who]);
+  // (La de amor, si toca, antes que la de siempre: src/game/amor.js.)
+  const questionOf = who => (who === 'centinela' && freedC() ? QUESTIONS.centinela_libre
+    : (cast.amorKit && cast.amorKit.question(who)) || QUESTIONS[who]);
   T.questionOf = questionOf;
   function ask(who, quiz = null) {
     const q = questionOf(who);

@@ -1165,6 +1165,7 @@ export function installCrew(m, an, cast, { onEvent = () => {} } = {}) {
     if (K.jump || K.anticip) return;
     if (K.mission) return;                                // liberado, en una misión (src/game/freedom.js)
     if (K.emote) return;                                  // en un gesto (src/game/emotes.js)
+    if (K.amor && crew.amorStep && crew.amorStep(K, ag)) return;   // siguiendo a Tuerca, el héroe (src/game/amor.js)
     if (K.call) { stepCall(K, ag); return; }
     const sees = chavetaSees(K, ag);
     // Lo que falta en los muebles de su plataforma (no vio cuándo se lo llevaron): ¡a buchonear!

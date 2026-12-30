@@ -41,6 +41,7 @@
 
 import { stance, reward, scold, conform, leaderOf, challenge, bullied, prestige, BARRA, isFree } from './gang.js';
 import { devilColors, devilHeadSpot, hatTop } from './devil-art.js';
+import { installAmor } from './amor.js';
 
 export { BARRA };
 // Cómo se mueve cada uno (la velocidad caminando y corriendo), a qué distancia anda del que manda y su gesto de siempre.
@@ -69,8 +70,9 @@ export function installBarra(ctx) {
   m.addHook(0x38D2, () => resetMemory());
 
   const level = K => { let n = 0; for (let k = K; k && k.ride && n < 4; k = crew[k.ride]) n++; return n; };
+  // (K.amor: en una parte de la historia de amor, src/game/amor.js.)
   const free = K => !!K && !K.ride && !K.rider && !K.jump && !K.anticip && !K.hidden && K.faintUntil <= an.frame && !K.call && !K.mission
-    && !K.onto && !K.cover && !['report', 'climb', 'base', 'chase', 'cover', 'flirt', 'bully'].includes(K.mode);
+    && !K.onto && !K.cover && !K.amor && !['report', 'climb', 'base', 'chase', 'cover', 'flirt', 'bully'].includes(K.mode);
   const others = K => B.here.filter(w => w !== K.who && crew[w] && crew[w].faintUntil <= an.frame);
   const say = (w, cat, opts = {}) => talk(w, cat, { life: 220, ...opts });
 
@@ -167,6 +169,7 @@ export function installBarra(ctx) {
     if (K.jump || K.anticip) return;
     if (K.mission) return;                                                              // liberado (src/game/freedom.js)
     if (K.emote) return;                                                                // en un gesto (src/game/emotes.js)
+    if (K.amor && crew.amorStep && crew.amorStep(K, ag)) return;                        // la historia de amor (src/game/amor.js)
     if (K.onto) { mount(K); return; }
     if (K.call) { ctx.stepCall(K, ag); return; }
     if (K.mode === 'report') { stepReport(K); return; }
@@ -492,6 +495,8 @@ export function installBarra(ctx) {
   function tryBully(ag) {
     const T = cast.tuerca, f = an.frame;
     if (B.bully || !T || T.hurt || T.hidden || T.take || T.mode === 'hide' || f < (B.nextBully || 0) || cast.scene) return false;
+    // Después de que salvó a Clavija ya no lo molestan: ahora es el héroe (src/game/amor.js). Y no mientras la corteja.
+    if (cast.amor && (cast.amor.stage === 'heroe' || cast.amor.stage === 'novios' || T.amor)) return false;
     if (B.here.some(w => crew[w] && crew[w].cover)) return false;                        // (a cubierto: el agente anda cerca)
     const N = cast.nabla;
     if (N && !N.asleep && hyp(N.x - T.x, N.y - T.y) < 160) return false;                // con Nabla mirando, no
@@ -640,8 +645,10 @@ export function installBarra(ctx) {
   function flirtSomeone(C) {
     if (!K_.ready('clavija_flirt', 700)) return false;
     const pool = [];
+    // De novia de Tuerca (src/game/amor.js), le coquetea sólo a él.
+    const only = cast.amorKit && cast.amorKit.flirtOnly();
     for (const [t, wgt] of [['centinela', 3], ['nabla', 1], ['tuerca', 2], ['pico', 1], ['chaveta', 1], ['bulon', 1], ['remache', 1], ['tornillo', 1], ['perno', 1]]) {
-      if (flirtPos(t)) for (let i = 0; i < wgt; i++) pool.push(t);
+      if ((!only || t === only) && flirtPos(t)) for (let i = 0; i < wgt; i++) pool.push(t);
     }
     if (!pool.length) return false;
     K_.mark('clavija_flirt');
@@ -721,7 +728,9 @@ export function installBarra(ctx) {
       } else { if (N) N.squintUntil = f + 70; say('nabla', 'nabla_clavija_no', { life: 500 }); }
     } else if (t === 'tuerca') {
       const T = cast.tuerca;
-      if (ok && T) {
+      // Ya enamorada de él (src/game/amor.js): el coqueteo es de verdad, no para sacarle nada.
+      if (T && cast.amorKit && cast.amorKit.sweet()) { cast.amorKit.sweetFlirt(); effect = 'amor'; }
+      else if (ok && T) {
         T.blushUntil = f + 180; T.hop = { t: 0, dur: 14 };
         // Nervioso, le dice dónde está el agente; ella corre a contárselo al jefe.
         K_.sayCat('tuerca', 'tuerca_clavija', { life: 250, always: true, feel: 'nervioso', then: () => {
@@ -749,6 +758,7 @@ export function installBarra(ctx) {
     }
     if (ok) { feelK(C, 'contento', 160); if (t !== 'centinela' && R() < 0.5) say('clavija', 'clavija_gana', { feel: 'coqueta', life: 200, delay: 40 }); }
     else { feelK(C, 'enojado', 90); say('clavija', 'clavija_puchero', { life: 150, delay: 30 }); }
+    if (cast.amorKit) cast.amorKit.flirted(t, ok);                                     // (Tuerca la vio: celoso)
     onEvent({ type: 'barra-persuade', who: 'clavija', to: t, ok, effect });
   }
 
@@ -834,7 +844,7 @@ export function installBarra(ctx) {
   }
   // Los que están disponibles para algo de a varios (de guardia, charlando o volviendo; no en una alarma ni ocupados).
   const available = K => !!K && !K.ride && !K.rider && !K.jump && !K.anticip && K.faintUntil <= an.frame && !K.call && !K.onto && !K.cover && !K.mission
-    && ['idle', 'post', 'hide', 'chat', 'visit', 'return'].includes(K.mode) && (K.mode !== 'hide' || !!K.post);
+    && !K.amor && ['idle', 'post', 'hide', 'chat', 'visit', 'return'].includes(K.mode) && (K.mode !== 'hide' || !!K.post);
   const inAlarm = () => B.here.some(w => crew[w] && (crew[w].cover || crew[w].mode === 'report' || crew[w].call));
   // Con ganas de charlar: va a buscar a alguien (si hay una charla armada, se suma; Perno busca al que manda; el que
   // está enamorado de Clavija, a ella; los demás, al más cercano).
@@ -1583,5 +1593,8 @@ export function installBarra(ctx) {
     // (los efectos del coqueteo, sin el camino: lo que pasa cuando la convence o no)
     persuade: (t, ok) => { const C = crew.clavija; if (!C) return false; const F = { t, phase: 'pose', force: ok }; C.flirt = F; resolveFlirt(C, F, ok); return true; },
     colors: () => colors };
+
+  // El amor de Tuerca por Clavija (src/game/amor.js).
+  installAmor({ m, an, cast, crew, onEvent, R, talk, later, feelK, hearts, DEVILS });
   return B;
 }

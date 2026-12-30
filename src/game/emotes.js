@@ -53,7 +53,7 @@ export function installEmotes(m, an, cast, { onEvent = () => {} } = {}) {
   // ¿Puede empezar un gesto ahora? (sin otra cosa entre manos; si está saltando, el gesto espera a que aterrice)
   function free(K) {
     if (!K || !cast.room || !nav() || cast.scene) return false;
-    if (K.emote || K.lift || K.liftHelp || K.mission || K.ride || K.rider || K.onto || K.call) return false;
+    if (K.emote || K.lift || K.liftHelp || K.mission || K.ride || K.rider || K.onto || K.call || K.amor) return false;
     if (K.hurt || K.take || K.asleep || K.errand || (K.faintUntil || 0) > an.frame) return false;
     const s = nav().segs[K.seg];
     return !!s && !s.lift;

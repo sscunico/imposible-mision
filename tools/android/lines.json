@@ -10908,6 +10908,288 @@
       "R-revisá este, por favor.",
       "¡E-este! ¡Este!",
       "A-acá... ¡buscá acá!"
+    ],
+    "tuerca_amor_defiende": [
+      "¡A ella no!",
+      "¡Clavija! ¡Ya voy!",
+      "¡Señor Nabla, a ella no la toque!",
+      "¡Primero tiene que pasar por mí!",
+      "¡No te muevas, Clavija! ¡Yo te cubro!",
+      "¡Eh! ¡Con ella no!"
+    ],
+    "tuerca_amor_pillado": [
+      "¡Ay! ¡No te estaba mirando!",
+      "¡Uy! Miraba... la pared.",
+      "¡N-no! ¡Era otra cosa!",
+      "¡Me vio! ¡Me vio!",
+      "E-este... ¡qué lindo día!",
+      "¡Glup!"
+    ],
+    "tuerca_amor_celoso": [
+      "¿Y-y a ese por qué le sonríe?",
+      "Hmpf. Ese no le regaló ninguna arandela.",
+      "Me sale vapor de las orejas. Y no tengo orejas.",
+      "¿Qué tiene él que no tenga yo? Bueno, cuernitos.",
+      "No estoy celoso. Estoy... recalentado.",
+      "¡Pff! ¡Qué coqueteo tan feo!"
+    ],
+    "tuerca_amor_coqueteo": [
+      "¡Ay! ¡Se me aflojó un tornillo!",
+      "¡Clavija! ¡Me ponés colorado!",
+      "¡Bip! Perdón. Me salió solo.",
+      "¡Me derrito! Un poquito, de verdad.",
+      "Vos también sos linda. Muy linda.",
+      "¡Se me prendió la lucecita!"
+    ],
+    "tuerca_amor_ay": [
+      "¡Ay!",
+      "¡Uy! ¡Mi chasis!",
+      "¡Ay, ay! ¡Eso dolió!",
+      "¡Auch! ¡No empujes!",
+      "¡Ay! ¡Me abollaste!"
+    ],
+    "tuerca_amor_tarde": [
+      "Llegué tarde... Perdón, Clavija.",
+      "No llegué. La próxima no me quedo quieto.",
+      "¡Clavija! ¿Estás bien? Perdón, perdón...",
+      "Tendría que haber corrido más rápido.",
+      "La próxima vez me animo antes. Lo juro."
+    ],
+    "tuerca_amor_guia_llego": [
+      "¡Acá! Revisá este mueble, agente.",
+      "Este es. Muchachos, cuídenle la espalda al agente.",
+      "¡Llegamos! Agente, mirá en este mueble.",
+      "Acá hay algo que te sirve. Te lo garantizo.",
+      "¡Este mueble, agente! ¡Lo encontramos entre todos!"
+    ],
+    "tuerca_amor_guia_agente": [
+      "Agente, acá estamos. Todos de tu lado.",
+      "¡Agente! La barra vino a ayudarte.",
+      "Agente, ya no estás solo. Somos un equipo.",
+      "¡Llegamos, agente! ¿En qué te ayudamos?"
+    ],
+    "tuerca_amor_guia_nada": [
+      "No sé para dónde ir. Pero vamos juntos.",
+      "Eh... me perdí. Los héroes también se pierden.",
+      "Por ahora nos quedamos acá. Atentos.",
+      "No veo camino. Esperemos al agente."
+    ],
+    "tuerca_amor_mancha": [
+      "¡Mancha! ¡La tenés vos!",
+      "¡Te toqué! ¡Jijí!",
+      "¡Te agarré! ¡Ahora corré vos!",
+      "¡Mancha! ¡Qué lenta!"
+    ],
+    "clavija_amor_mancha": [
+      "¡Mancha! ¡Te agarré, tontito!",
+      "¡Te toqué! ¡Ahora la tenés vos!",
+      "¡Mancha! ¡Jajá!",
+      "¡Te atrapé, héroe!"
+    ],
+    "remache_amor_celoso": [
+      "¿Qué hace ese enano tan cerca?",
+      "Grrr. Ese tornillito flojo...",
+      "¡Eh! ¡Más lejos de Clavija!",
+      "Hmpf. Ese no la merece.",
+      "Te estoy mirando, chatarrita."
+    ],
+    "remache_amor_donde": [
+      "¿Dónde te metiste, cobarde?",
+      "¡Salí de ahí, chatarrita!",
+      "¡Ya te voy a encontrar!",
+      "¡Se me escapó el enano!"
+    ],
+    "clavija_amor_equipo": [
+      "¡Ese es mi Tuerca!",
+      "Lo seguimos a él. Así de simple.",
+      "Bien hecho, mi héroe.",
+      "Tuerca sabe lo que hace."
+    ],
+    "bulon_amor_equipo": [
+      "La galera aprueba.",
+      "Muchachos, ya oyeron: el chico guía.",
+      "Nunca pensé que iba a seguir a una tuerca.",
+      "Bien, muchacho. Bien."
+    ],
+    "remache_amor_equipo": [
+      "Bueno, ya fue. Te sigo.",
+      "No lo digo dos veces: bien hecho.",
+      "¡Al que lo toque, lo empujo yo!",
+      "Hmpf. Tiene coraje el enano."
+    ],
+    "tornillo_amor_equipo": [
+      "¡Jijí! ¡Qué aventura!",
+      "¡Esto es mejor que un chiste!",
+      "¡Viva Tuerca! ¡Jijí!",
+      "¡Yo voy atrás, que adelante me da miedo!"
+    ],
+    "perno_amor_equipo": [
+      "S-sí, Tuerca. Yo te sigo.",
+      "Con vos no tengo tanto miedo.",
+      "P-perdón... ¿ya llegamos?",
+      "Q-qué valiente sos."
+    ],
+    "chaveta_amor_equipo": [
+      "¡Yo siempre creí en vos, Tuerca!",
+      "¡Qué emoción! ¡Somos los buenos!",
+      "¡Lo voy a contar en toda la torre!",
+      "¡Esto merece un desmayo de felicidad!"
+    ],
+    "tuerca_t_amor_quien": [
+      "¿Y-yo? N-no... bueno, sí. Es Clavija. No le digas.",
+      "¡Shh! Sí. Clavija. Cuando la veo, se me prende la lucecita.",
+      "Si no te reís, te cuento. Es Clavija. Ella ni me registra.",
+      "E-es Clavija. Pero yo soy una tuerca nomás, y ella..."
+    ],
+    "tuerca_t_amor_animo_si": [
+      "¡Tenés razón! Hoy se lo digo. Bueno, mañana. ¡No, hoy!",
+      "¡Sí! Me tiemblan los tornillos, pero me animo.",
+      "¡Gracias! Con vos de mi lado, me siento más grande."
+    ],
+    "tuerca_t_amor_animo_miedo": [
+      "¿Y si me dice que no? Me oxido de la pena.",
+      "T-todavía no. Primero practico con la pared.",
+      "No puedo. Cuando la veo, se me borra todo."
+    ],
+    "tuerca_t_amor_consuelo": [
+      "Gracias, agente. No es el fin del mundo. Es el del mío.",
+      "Sos un buen amigo. Snif. Se me empañó la lucecita.",
+      "¿Vos creés? A lo mejor algún día me ve distinto."
+    ],
+    "tuerca_t_amor_valiente": [
+      "¿Valiente yo? Si alguien la molesta, no me escondo. Prometido.",
+      "Las palabras no me salen. Los hechos, a lo mejor sí.",
+      "Si ella está en peligro, me planto. Aunque me tiemble todo."
+    ],
+    "tuerca_t_amor_heroe": [
+      "¡Me dio un beso! Desde entonces no se me apaga la lucecita.",
+      "Ahora me mira distinto. Y yo ya no bajo tanto la vista.",
+      "Me dice héroe. ¿Podés creer? Héroe. A mí."
+    ],
+    "tuerca_t_amor_novios": [
+      "¡Somos novios! Ella lo decidió. Yo digo que sí a todo.",
+      "Jugamos a la mancha. Siempre me gana. Me encanta perder.",
+      "Gracias por los consejos. Sin vos, seguiría mirando la pared."
+    ],
+    "tuerca_t_amor_equipo": [
+      "No es que me sigan. Vamos juntos. Yo adelante, por las dudas.",
+      "¡Sí! ¡Hasta Bulón! Dice que la galera lo aprueba.",
+      "Me siguen porque no los castigo. Nabla castiga. Yo explico."
+    ],
+    "clavija_t_amor_cortejo": [
+      "¿Tuerca? Es tierno. Raro, pero tierno. Me regala arandelas.",
+      "Me sigue a todos lados. Como un perrito con tornillos.",
+      "Es simpático. Pero es una tuerca, querido. Yo apunto alto."
+    ],
+    "clavija_t_amor_rechazo": [
+      "Le dije que no. Fui sincera. ¿Por qué me siento mal?",
+      "Lo vi llorar detrás de un mueble. No me gustó nada.",
+      "Ahora lo extraño un poquito. No le digas."
+    ],
+    "clavija_t_amor_heroe": [
+      "Se puso delante del rayo por mí. Nadie hizo eso nunca.",
+      "Pensé que era un cobarde. La cobarde era yo.",
+      "Tiene unos ojitos... ¿siempre fueron así de lindos?"
+    ],
+    "clavija_t_amor_novios": [
+      "Es mi novio. Y el que se ría, se las ve conmigo.",
+      "Mi Tuerca. El más valiente de la torre.",
+      "Lo quiero, querido. Me costó, pero lo quiero."
+    ],
+    "clavija_t_amor_quiere": [
+      "Ya sé. Se le nota a un kilómetro. Se pone rosado.",
+      "¿Ah, sí? Que haga la fila. Hay muchos.",
+      "Ay, pobrecito. Es un amor, pero no estoy para eso."
+    ],
+    "clavija_t_amor_oportunidad": [
+      "¿Una oportunidad? Que me sorprenda. Pero en serio.",
+      "Para quererlo, tendría que hacer algo grande. Muy grande.",
+      "Hmm. Lo voy a pensar. No le digas que lo pienso."
+    ],
+    "clavija_t_amor_oportunidad_rechazo": [
+      "Ya le dije que no. Aunque lo extraño. Un poquitito.",
+      "Si algún día me demuestra que es valiente, quizás.",
+      "No cambio de idea, querido. Pero él me hace dudar."
+    ],
+    "remache_t_amor_celos": [
+      "¿Celoso yo? ¿De esa chatarrita? ¡Jamás! Bueno, un poco.",
+      "Clavija es de la barra. Y la barra soy yo. Y Bulón.",
+      "¡No estoy celoso! ¡Estoy enojado! Es distinto."
+    ],
+    "remache_t_amor_celos_novios": [
+      "Ya no. Ella lo eligió. Y el enano se lo ganó.",
+      "Me dolió, no te miento. Pero Tuerca es buena gente.",
+      "Perdí. Pero contra un valiente. Eso me consuela."
+    ],
+    "pico_t_amor_cortejo": [
+      "¡Tuerca enamorado! ¡Enamorado! ¡Rraa!",
+      "¡Clavija no quiere! ¡No quiere! ¡Rraa!",
+      "¡Arandela de regalo! ¡Rraa!"
+    ],
+    "pico_t_amor_heroe": [
+      "¡Héroe! ¡Héroe! ¡Tuerca héroe! ¡Rraa!",
+      "¡Un beso! ¡Un beso! ¡Rraa!",
+      "¡Nabla asustado! ¡Rraa!"
+    ],
+    "pico_t_amor_novios": [
+      "¡Novios! ¡Novios! ¡Rraa!",
+      "¡Tuerca y Clavija! ¡Rraa!",
+      "¡Bip, bip, bop! ¡Rraa!"
+    ],
+    "tuerca_q_consejo": [
+      "Agente... vos que sabés de esto... ¿qué hago con Clavija?",
+      "N-necesito un consejo. ¿Cómo hago para que me quiera?",
+      "Agente, ayudame. Clavija. ¿Qué hago?"
+    ],
+    "tuerca_qr_consejo_verdad": [
+      "¿Decirle lo que siento? Uy. Bueno. Lo voy a intentar.",
+      "La verdad. Sí. Aunque me salga tartamudeando.",
+      "Tenés razón. Si no se lo digo, reviento como un fusible."
+    ],
+    "tuerca_qr_consejo_valiente": [
+      "¿Defenderla? Si alguien la molesta, sí. Por ella, todo.",
+      "Valiente. Valiente. Me lo repito hasta creérmelo.",
+      "Las palabras me cuestan. Los hechos, no tanto."
+    ],
+    "tuerca_qr_consejo_regalo": [
+      "¡Un regalo! Tengo una arandela lustrada. ¿Le gustará?",
+      "¡Ya sé! Una flor de cable. ¡No se marchita nunca!",
+      "Un regalo... ¡un fusible nuevo! A todos les gustan."
+    ],
+    "tuerca_qr_consejo_olvidala": [
+      "¿Olvidarla? No puedo. La tengo grabada en la memoria.",
+      "Snif. A lo mejor tenés razón. Pero me duele igual.",
+      "Eso no se borra, agente. Ni con un reseteo."
+    ],
+    "tuerca_qr_consejo_nada": [
+      "¿No sabés? Bueno. Yo tampoco sé.",
+      "Está bien. Lo pienso solo.",
+      "Te quedaste callado. Es difícil, ¿no?"
+    ],
+    "clavija_q_habla": [
+      "Decime una cosa, querido. ¿Tuerca habla de mí?",
+      "Vos que charlás con todos... ¿Tuerca me nombra?",
+      "Entre nosotros: ¿Tuerca habla de mí cuando no estoy?"
+    ],
+    "clavija_qr_habla_todo": [
+      "¿Todo el tiempo? Ay. Qué lindo. Digo... qué raro.",
+      "¿En serio? No le digas que me puse colorada.",
+      "Bueno, yo también pienso en él. A veces. Mucho."
+    ],
+    "clavija_qr_habla_nunca": [
+      "¿Nunca? ¡Qué atrevido! Ya va a ver.",
+      "Hmpf. Mejor. Tampoco me importa. Nada.",
+      "¿Ni una vez? Bueno. Que haga lo que quiera."
+    ],
+    "clavija_qr_habla_otra": [
+      "¿De otra? ¿Qué otra? ¡Ya mismo lo averiguo!",
+      "¿Otra? Ah, no. Eso no se lo perdono.",
+      "¿De otra? Ay, me hierve la cola."
+    ],
+    "clavija_qr_habla_nada": [
+      "¿No me vas a contestar? Qué misterioso.",
+      "Bueno, no me digas. Ya me voy a enterar.",
+      "Silencio. Eso quiere decir que sí. Lo sabía."
     ]
   },
   "dialogues": {
@@ -19898,6 +20180,1495 @@
         {
           "who": "tuerca",
           "text": "Y-yo un poquito sí."
+        }
+      ]
+    ],
+    "amor_flechazo": [
+      [
+        {
+          "who": "tuerca",
+          "text": "¡Oh! ¿Y-y esa quién es?",
+          "act": "amor_flechazo"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Qué mirás, enano?",
+          "act": "amor_ignora"
+        },
+        {
+          "who": "tuerca",
+          "text": "N-nada. Un tornillo flojo. En el piso.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "(Se me prendió la lucecita. Sola.)",
+          "style": "aparte"
+        },
+        {
+          "who": "clavija",
+          "text": "Ajá. El piso. Qué interesante."
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "¡Uy! Se me recalentó un circuito.",
+          "act": "amor_flechazo"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Q-quién es ella?"
+        },
+        {
+          "who": "clavija",
+          "text": "Clavija. Y no firmo autógrafos.",
+          "act": "amor_ignora"
+        },
+        {
+          "who": "tuerca",
+          "text": "C-Clavija... Qué nombre tan bien ajustado.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Ajustado? Ay, qué raro sos."
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "¡Ay! ¿Qué es esto que me late acá adentro?",
+          "act": "amor_flechazo"
+        },
+        {
+          "who": "pico",
+          "text": "¡Tuerca colorado! ¡Colorado! ¡Rraa!",
+          "opt": true
+        },
+        {
+          "who": "clavija",
+          "text": "¿Qué le pasa a ese? Se puso todo rosado.",
+          "act": "amor_ignora"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡N-nada! Es el reflejo de la lamparita.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "(Es la chica más linda de la torre.)",
+          "style": "aparte"
+        }
+      ]
+    ],
+    "amor_mirada": [
+      [
+        {
+          "who": "tuerca",
+          "text": "(No la mires, Tuerca. No la mires.)",
+          "style": "aparte",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "(Bueno, un poquito nomás.)",
+          "style": "aparte",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Me estás mirando?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Y-yo? ¡No! Miraba la pared. Es muy linda."
+        },
+        {
+          "who": "clavija",
+          "text": "Ajá. La pared.",
+          "act": "clavija_ceja"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Hola, Clav... digo, buenas, señorita.",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Señorita? ¿De qué siglo saliste?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "D-del pasado. Del siglo de las tuercas.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Qué tierno. Y qué raro.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "(Si la miro de reojo, no se da cuenta.)",
+          "style": "aparte",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "Te veo, eh. Te veo de reojo.",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ay! Me descubrió. Me apago.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "No te apagues, que das lástima."
+        }
+      ]
+    ],
+    "amor_regalo": [
+      [
+        {
+          "who": "tuerca",
+          "text": "C-Clavija... t-te traje algo.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "¿A mí? A ver."
+        },
+        {
+          "who": "tuerca",
+          "text": "Una arandela. La lustré toda la noche.",
+          "act": "amor_regalo"
+        },
+        {
+          "who": "clavija",
+          "text": "Una arandela. Qué... redonda.",
+          "act": "clavija_ceja"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Es de anillo! O de pulsera. Como quieras.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Bueno, la guardo. Pero no te ilusiones.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Te hice una flor. Con cables de colores.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Las flores no son de cable, querido."
+        },
+        {
+          "who": "tuerca",
+          "text": "Esta sí. No se marchita. Se oxida un poco.",
+          "act": "amor_regalo"
+        },
+        {
+          "who": "clavija",
+          "text": "Jaja. Bueno, es original. Eso te lo reconozco.",
+          "act": "amor_sonrie"
+        },
+        {
+          "who": "tuerca",
+          "text": "(¡Se rió! ¡Se rió conmigo!)",
+          "style": "aparte",
+          "act": "amor_corazones_tuerca"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Clavija, ¿te gustan los chocolates?",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Me encantan."
+        },
+        {
+          "who": "tuerca",
+          "text": "Ah. Yo te traje un fusible.",
+          "act": "amor_regalo"
+        },
+        {
+          "who": "clavija",
+          "text": "Un fusible. Para cuando se me queme algo, supongo.",
+          "act": "clavija_ceja"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Exacto! Y-yo pienso en todo.",
+          "act": "amor_timido"
+        }
+      ]
+    ],
+    "amor_poema": [
+      [
+        {
+          "who": "tuerca",
+          "text": "Clavija, te escribí un poema.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Ay, no. A ver, dale."
+        },
+        {
+          "who": "tuerca",
+          "text": "Tus ojos son amarillos. Como dos lamparitas.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "De sesenta watts. Fin."
+        },
+        {
+          "who": "clavija",
+          "text": "No rimó nada.",
+          "act": "clavija_ceja"
+        },
+        {
+          "who": "tuerca",
+          "text": "Es poesía moderna. Rima por adentro."
+        },
+        {
+          "who": "clavija",
+          "text": "Por adentro. Claro. Igual estuvo lindo.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Hice un poema. Se llama: Clavija.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Qué título original."
+        },
+        {
+          "who": "tuerca",
+          "text": "Clavija, sos más linda que una llave inglesa...",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "Y yo quisiera ajustarte... no, eso quedó mal."
+        },
+        {
+          "who": "clavija",
+          "text": "Quedó horrible. Pero me reí.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "(Respirá, Tuerca. Es sólo un poema.)",
+          "style": "aparte",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "El sol sale de día. Vos salís de noche.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "Y yo... salgo a mirarte."
+        },
+        {
+          "who": "clavija",
+          "text": "¿Me espiás de noche?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡No! Es una metáfora. Creo."
+        },
+        {
+          "who": "clavija",
+          "text": "Sos un desastre, Tuerca. Un desastre simpático.",
+          "act": "amor_sonrie"
+        }
+      ]
+    ],
+    "amor_cancion": [
+      [
+        {
+          "who": "tuerca",
+          "text": "Te compuse una canción. Es cortita.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "Bip, bip, bop. Bip, bip, bop.",
+          "act": "amor_canta"
+        },
+        {
+          "who": "tuerca",
+          "text": "Mi corazón hace bip cuando pasás.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Eso era todo?"
+        },
+        {
+          "who": "tuerca",
+          "text": "Falta el estribillo: bop.",
+          "act": "amor_canta"
+        },
+        {
+          "who": "clavija",
+          "text": "Jajá. Bueno, es pegadiza. Eso sí.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Escuchá. La toco con mis engranajes.",
+          "act": "amor_canta"
+        },
+        {
+          "who": "tuerca",
+          "text": "Tic, tac, tic. Mi engranaje gira por vos."
+        },
+        {
+          "who": "tuerca",
+          "text": "Tic, tac, tic. Y se traba si me mirás.",
+          "act": "amor_canta"
+        },
+        {
+          "who": "clavija",
+          "text": "Se te trabó de verdad. Hace ruido.",
+          "act": "clavija_ceja"
+        },
+        {
+          "who": "tuerca",
+          "text": "Es parte de la canción. El ruido es el amor.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Qué cursi. Me gusta un poquito.",
+          "act": "amor_sonrie"
+        }
+      ]
+    ],
+    "amor_sigue": [
+      [
+        {
+          "who": "tuerca",
+          "text": "Clavija, ¿te acompaño?",
+          "act": "amor_sigue"
+        },
+        {
+          "who": "clavija",
+          "text": "No hace falta, gracias.",
+          "act": "amor_escapa"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡E-esperame! ¡Voy con vos!"
+        },
+        {
+          "who": "clavija",
+          "text": "Tuerca, ¿me vas a seguir toda la vida?"
+        },
+        {
+          "who": "tuerca",
+          "text": "S-si me dejás... sí.",
+          "act": "amor_timido"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "¿Por qué me seguís?",
+          "act": "amor_escapa"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡No te sigo! Vamos para el mismo lado.",
+          "act": "amor_sigue"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Y si me voy para allá?"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Qué casualidad! Yo también iba para allá."
+        },
+        {
+          "who": "clavija",
+          "text": "Sos imposible.",
+          "act": "clavija_ceja"
+        }
+      ]
+    ],
+    "amor_celos_remache": [
+      [
+        {
+          "who": "remache",
+          "text": "¡Eh, vos! ¿Qué hacés tan cerca de Clavija?",
+          "act": "remache_celoso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Y-yo? Nada. Respiro."
+        },
+        {
+          "who": "remache",
+          "text": "¡Respirá más lejos!",
+          "act": "remache_persigue"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Socorro! ¡Un diablito celoso!"
+        },
+        {
+          "who": "clavija",
+          "text": "Remache, dejalo. Es inofensivo."
+        }
+      ],
+      [
+        {
+          "who": "remache",
+          "text": "Tuerca. Clavija es de la barra. ¿Entendiste?",
+          "act": "remache_celoso"
+        },
+        {
+          "who": "tuerca",
+          "text": "L-las chicas no son de nadie, Remache."
+        },
+        {
+          "who": "remache",
+          "text": "¡Ahora vas a ver!",
+          "act": "remache_persigue"
+        },
+        {
+          "who": "clavija",
+          "text": "Ay, chicos. Qué cansadores.",
+          "act": "clavija_ceja"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Que alguien lo frene!"
+        }
+      ]
+    ],
+    "amor_planta": [
+      [
+        {
+          "who": "remache",
+          "text": "¡Tuerca! ¡Otra vez cerca de Clavija!",
+          "act": "remache_celoso"
+        },
+        {
+          "who": "tuerca",
+          "text": "Sí. Y no me voy a ir.",
+          "act": "tuerca_planta"
+        },
+        {
+          "who": "remache",
+          "text": "¿Qué dijiste?",
+          "act": "remache_duda"
+        },
+        {
+          "who": "tuerca",
+          "text": "Que no te tengo miedo. Ella elige, no vos."
+        },
+        {
+          "who": "clavija",
+          "text": "Mirá vos. Al enano le salieron dientes.",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "remache",
+          "text": "Bah. Hacé lo que quieras.",
+          "act": "remache_triste"
+        }
+      ],
+      [
+        {
+          "who": "remache",
+          "text": "Te dije que te alejaras, chatarrita.",
+          "act": "remache_celoso"
+        },
+        {
+          "who": "tuerca",
+          "text": "Y yo te digo que no. Basta de empujarme.",
+          "act": "tuerca_planta"
+        },
+        {
+          "who": "remache",
+          "text": "¿Y-y si te empujo igual?",
+          "act": "remache_duda"
+        },
+        {
+          "who": "tuerca",
+          "text": "Me levanto. Siempre me levanto."
+        },
+        {
+          "who": "clavija",
+          "text": "Uh. Eso fue valiente, Tuerca.",
+          "act": "amor_sonrie"
+        },
+        {
+          "who": "remache",
+          "text": "Ya fue. Me voy a patear una lata.",
+          "act": "remache_triste"
+        }
+      ]
+    ],
+    "amor_declara": [
+      [
+        {
+          "who": "tuerca",
+          "text": "C-Clavija... ¿tenés un minuto?",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Tengo treinta segundos. Hablá."
+        },
+        {
+          "who": "tuerca",
+          "text": "E-este... yo... vos... el clima...",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "¿El clima? Estamos adentro de una torre."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ya sé! Lo que quiero decir es que te quiero.",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "Ay, Tuerca. Sos un amor, pero yo no te quiero así.",
+          "act": "amor_rechazo"
+        },
+        {
+          "who": "tuerca",
+          "text": "Ah. Claro. Entiendo. Está todo bien.",
+          "act": "amor_desamor"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "(Hoy se lo digo. Hoy sí.)",
+          "style": "aparte",
+          "act": "amor_timido"
+        },
+        {
+          "who": "tuerca",
+          "text": "Clavija, hace mucho que te quiero decir algo.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "Si es que tengo el moño torcido, ya sé."
+        },
+        {
+          "who": "tuerca",
+          "text": "No, tu moño está perfecto. V-vos me gustás.",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "Querido, vos sos tuerca y yo clavija. No encajamos.",
+          "act": "amor_rechazo"
+        },
+        {
+          "who": "tuerca",
+          "text": "Pero... me podría aflojar un poquito...",
+          "act": "amor_desamor"
+        },
+        {
+          "who": "clavija",
+          "text": "No insistas. Quedamos como amigos, ¿sí?"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "C-Clavija. Te tengo que confesar algo.",
+          "act": "tuerca_acerca"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Rompiste algo?"
+        },
+        {
+          "who": "tuerca",
+          "text": "Sí. Mi corazón. Se me rompe cada vez que te veo.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Ay, qué cursi. No, Tuerca. No me gustás. Perdón.",
+          "act": "amor_rechazo"
+        },
+        {
+          "who": "tuerca",
+          "text": "No... no pasa nada. Tengo repuestos.",
+          "act": "amor_desamor"
+        }
+      ]
+    ],
+    "amor_triste": [
+      [
+        {
+          "who": "tuerca",
+          "text": "Soy una tuerca nomás. ¿Quién va a querer una tuerca?",
+          "act": "amor_desamor"
+        },
+        {
+          "who": "pico",
+          "text": "¡Tuerca triste! ¡Tuerca triste! ¡Rraa!",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "Ni el loro me tiene lástima.",
+          "opt": true,
+          "need": [
+            "pico"
+          ]
+        },
+        {
+          "who": "clavija",
+          "text": "(Qué exagerado. Pobre.)",
+          "style": "aparte",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "Me voy a oxidar de tristeza. Despacito."
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Se me apagó la lucecita. No sé cómo se prende.",
+          "act": "amor_desamor"
+        },
+        {
+          "who": "tornillo",
+          "text": "¡Eh, Tuerca! ¿Te cuento un chiste?",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "No, gracias. Hoy no me río.",
+          "opt": true,
+          "need": [
+            "tornillo"
+          ]
+        },
+        {
+          "who": "clavija",
+          "text": "(Tampoco le dije nada tan feo... ¿o sí?)",
+          "style": "aparte",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "Si me necesitan, estoy acá. Goteando aceite."
+        }
+      ]
+    ],
+    "amor_rescate_nabla": [
+      [
+        {
+          "who": "nabla",
+          "text": "Clavija. Insubordinación detectada.",
+          "act": "nabla_mira_clavija"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Yo? ¡Si no hice nada!"
+        },
+        {
+          "who": "nabla",
+          "text": "Por eso. Corrección inmediata."
+        },
+        {
+          "who": "tuerca",
+          "text": "(Ahora o nunca, Tuerca. Ahora.)",
+          "style": "aparte",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Señor Nabla! ¡A ella no!",
+          "act": "tuerca_defiende"
+        },
+        {
+          "who": "nabla",
+          "text": "Apartate, androide chico."
+        },
+        {
+          "who": "tuerca",
+          "text": "No me aparto."
+        },
+        {
+          "who": "nabla",
+          "text": "Entonces, corrección para dos.",
+          "act": "nabla_apunta_clavija"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ay! Me hizo cosquillas. ¡Y no me moví!"
+        },
+        {
+          "who": "nabla",
+          "text": "Resistencia inesperada. Recalculando.",
+          "act": "nabla_retrocede"
+        },
+        {
+          "who": "clavija",
+          "text": "Tuerca... me salvaste. Vení acá.",
+          "act": "clavija_beso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Me dio un beso! ¡Se me fundieron los fusibles!"
+        }
+      ],
+      [
+        {
+          "who": "nabla",
+          "text": "Clavija. Demasiadas órdenes tuyas.",
+          "act": "nabla_mira_clavija"
+        },
+        {
+          "who": "clavija",
+          "text": "Señor Nabla, yo sólo organizo un poco..."
+        },
+        {
+          "who": "nabla",
+          "text": "Acá organizo yo. Castigo."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡No! ¡Clavija, quedate atrás mío!",
+          "act": "tuerca_defiende"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Tuerca? ¿Vos?"
+        },
+        {
+          "who": "tuerca",
+          "text": "Sí, yo. Ya no me escondo.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "nabla",
+          "text": "Error. Corrijo a los dos.",
+          "act": "nabla_apunta_clavija"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Aguanto! ¡Las tuercas aguantan!"
+        },
+        {
+          "who": "nabla",
+          "text": "Variable no prevista. Me retiro.",
+          "act": "nabla_retrocede"
+        },
+        {
+          "who": "clavija",
+          "text": "Estás todo chamuscado, mi héroe.",
+          "act": "clavija_beso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Héroe? ¿Yo? ¡Bip, bip, bop!"
+        }
+      ]
+    ],
+    "amor_rescate_centinela": [
+      [
+        {
+          "who": "centinela",
+          "text": "¡Clavija! ¡Te vi hablando con el intruso!",
+          "act": "centinela_enoja"
+        },
+        {
+          "who": "clavija",
+          "text": "¿Yo? ¡Jefe, era una estrategia!"
+        },
+        {
+          "who": "centinela",
+          "text": "¡Castigada! ¡A pulir ascensores un mes!"
+        },
+        {
+          "who": "tuerca",
+          "text": "(Tuerca, hacé algo. Algo valiente.)",
+          "style": "aparte",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Jefe! ¡A ella no la castiga nadie!",
+          "act": "tuerca_defiende"
+        },
+        {
+          "who": "centinela",
+          "text": "¿Qué? ¿Me estás levantando la voz, Tuerca?"
+        },
+        {
+          "who": "tuerca",
+          "text": "Sí. Si la castiga a ella, me castiga a mí."
+        },
+        {
+          "who": "centinela",
+          "text": "Eh... bueno... esto lo voy a anotar.",
+          "act": "centinela_retrocede"
+        },
+        {
+          "who": "clavija",
+          "text": "Tuerca... nadie me había defendido nunca.",
+          "act": "clavija_beso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Me dio un beso! ¡Sobreviví a un beso!"
+        }
+      ],
+      [
+        {
+          "who": "centinela",
+          "text": "¡Clavija! ¡Otra vez mandoneando a la barra!",
+          "act": "centinela_enoja"
+        },
+        {
+          "who": "clavija",
+          "text": "Jefe, yo sólo organizo un poquito..."
+        },
+        {
+          "who": "centinela",
+          "text": "¡A limpiar ascensores! ¡Con un cepillo de dientes!"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡N-no! Digo... ¡no!",
+          "act": "tuerca_defiende"
+        },
+        {
+          "who": "tuerca",
+          "text": "Jefe, ella es la más inteligente de la torre.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "centinela",
+          "text": "¿Y vos desde cuándo opinás?"
+        },
+        {
+          "who": "tuerca",
+          "text": "Desde hoy."
+        },
+        {
+          "who": "centinela",
+          "text": "Hmpf. Por esta vez... pasa.",
+          "act": "centinela_retrocede"
+        },
+        {
+          "who": "clavija",
+          "text": "Mirá vos, el tímido. Vení, te doy un premio.",
+          "act": "clavija_beso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ay! ¡Se me prendieron todas las luces juntas!"
+        }
+      ]
+    ],
+    "amor_heroe": [
+      [
+        {
+          "who": "clavija",
+          "text": "Tuerca... ¿te pusiste delante del rayo? ¿Por mí?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "E-es que a vos no te podía pasar nada."
+        },
+        {
+          "who": "clavija",
+          "text": "Estás todo chamuscado, tontito.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "No importa. Las tuercas aguantan.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "clavija",
+          "text": "Vení acá, héroe.",
+          "act": "clavija_beso"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Un beso! ¡Me reinicio!"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "¿Qué hiciste, loco? ¡Nabla te podía desarmar!",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "Ya sé. Pero tenía que hacerlo.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "clavija",
+          "text": "Nadie se había jugado así por mí.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "Siempre hay una primera vez."
+        },
+        {
+          "who": "clavija",
+          "text": "Callate y dejame darte las gracias.",
+          "act": "clavija_beso"
+        }
+      ]
+    ],
+    "amor_heroe_mira": [
+      [
+        {
+          "who": "clavija",
+          "text": "Tuerca, ¿siempre tuviste esos ojitos tan lindos?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿L-lindos? Son dos lucecitas nomás.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Dos lucecitas muy lindas.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "(¡Me dijo lindo! ¡A mí!)",
+          "style": "aparte",
+          "act": "amor_corazones_tuerca"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "¿Te acompaño un rato?",
+          "act": "clavija_acerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿V-vos a mí? ¿No era al revés?",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Las cosas cambian, querido.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "Me gusta cómo cambian.",
+          "act": "amor_corazones_tuerca"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "(¿Por qué me pongo nerviosa cuando lo veo?)",
+          "style": "aparte",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "Hola, Clavija. ¿Estás bien?",
+          "act": "amor_mira"
+        },
+        {
+          "who": "clavija",
+          "text": "¡Sí! Digo... sí. Muy bien. ¿Y vos?",
+          "act": "clavija_mira_tuerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "(¿Clavija tartamudeó? ¿Por mí?)",
+          "style": "aparte",
+          "act": "amor_corazones_tuerca"
+        }
+      ]
+    ],
+    "amor_si": [
+      [
+        {
+          "who": "clavija",
+          "text": "Tuerca... ¿te acordás de lo que me dijiste?",
+          "act": "clavija_acerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Q-que te quería? Perdón. Ya se me va a pasar."
+        },
+        {
+          "who": "clavija",
+          "text": "No quiero que se te pase.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿C-cómo?"
+        },
+        {
+          "who": "clavija",
+          "text": "Que yo también te quiero, tontito. Tardé en verlo.",
+          "act": "amor_novios"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Me quiere! ¡Clavija me quiere! ¡Bip, bip, bop!",
+          "act": "amor_corazones_tuerca"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "Tuerca, ¿vos nunca me vas a decir nada?",
+          "act": "clavija_acerca"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿D-decirte qué?",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Lo que sabe todo el mundo. Hasta el loro.",
+          "act": "clavija_timida"
+        },
+        {
+          "who": "tuerca",
+          "text": "Que... que te quiero. Desde el primer día."
+        },
+        {
+          "who": "clavija",
+          "text": "Por fin. Yo también te quiero, mi héroe.",
+          "act": "amor_novios"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Se me fundió todo! ¡Qué lindo es fundirse!",
+          "act": "amor_corazones_tuerca"
+        }
+      ]
+    ],
+    "amor_lider": [
+      [
+        {
+          "who": "tuerca",
+          "text": "¡Muchachos! ¡Escúchenme un momento!",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "bulon",
+          "text": "¿Desde cuándo das órdenes vos?",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "Nabla no nos cuida: nos castiga."
+        },
+        {
+          "who": "tuerca",
+          "text": "El agente, en cambio, nos ayuda."
+        },
+        {
+          "who": "clavija",
+          "text": "Tiene razón. Yo lo vi plantarse delante del rayo."
+        },
+        {
+          "who": "perno",
+          "text": "S-si Tuerca va, yo voy.",
+          "opt": true
+        },
+        {
+          "who": "tornillo",
+          "text": "¡Yo también! ¡Esto es una aventura! ¡Jijí!",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Síganme! Sé dónde hay algo para el agente.",
+          "act": "tuerca_guia"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "¡Barra! ¿Me prestan atención? Es importante.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "remache",
+          "text": "¿Qué querés ahora, héroe?",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "Que dejemos de tenerle miedo a Nabla."
+        },
+        {
+          "who": "tuerca",
+          "text": "Si estamos solos, nos asusta. Juntos, no."
+        },
+        {
+          "who": "bulon",
+          "text": "La galera dice que... el chico tiene razón.",
+          "opt": true
+        },
+        {
+          "who": "chaveta",
+          "text": "¡Yo siempre dije que Tuerca era un genio!",
+          "opt": true
+        },
+        {
+          "who": "clavija",
+          "text": "Vamos, muchachos. Lo seguimos."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Por acá! ¡Vamos a ayudar al agente!",
+          "act": "tuerca_guia"
+        }
+      ]
+    ],
+    "amor_equipo": [
+      [
+        {
+          "who": "tuerca",
+          "text": "¿Todos bien? ¿Nadie se perdió?",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "perno",
+          "text": "A-acá estoy, jefe Tuerca.",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "No me digas jefe. Decime amigo.",
+          "opt": true,
+          "need": [
+            "perno"
+          ]
+        },
+        {
+          "who": "tornillo",
+          "text": "¡Amigo Tuerca! ¡Suena a superhéroe! ¡Jijí!",
+          "opt": true
+        },
+        {
+          "who": "clavija",
+          "text": "Mi superhéroe.",
+          "act": "amor_sonrie"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "Barra, hoy ayudamos al agente otra vez.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "remache",
+          "text": "Eh, Tuerca. ¿Y adónde vamos?",
+          "opt": true
+        },
+        {
+          "who": "tuerca",
+          "text": "Adonde nos necesite.",
+          "opt": true,
+          "need": [
+            "remache"
+          ]
+        },
+        {
+          "who": "bulon",
+          "text": "Antes mandaba yo. Me gusta más así.",
+          "opt": true
+        },
+        {
+          "who": "clavija",
+          "text": "Te queda bien, Tuerca. Pero nada de galera."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Nunca! Las galeras me tapan la lucecita."
+        }
+      ]
+    ],
+    "amor_envidia": [
+      [
+        {
+          "who": "chaveta",
+          "text": "¡Héroe! ¡Héroe! ¡Todos hablan del héroe!",
+          "act": "chaveta_envidia"
+        },
+        {
+          "who": "chaveta",
+          "text": "¡Yo también me puse delante de un rayo! ¡De sol!"
+        },
+        {
+          "who": "clavija",
+          "text": "Chaveta, no seas envidioso."
+        },
+        {
+          "who": "tuerca",
+          "text": "Dejalo, Clavija. Chaveta, vos también podés."
+        },
+        {
+          "who": "chaveta",
+          "text": "¿Yo? ¿Valiente? ¡Qué emoción! ¡Me desmayo!",
+          "act": "chaveta_desmaya"
+        }
+      ],
+      [
+        {
+          "who": "chaveta",
+          "text": "¡Qué injusticia! ¡Un besito y ya es el favorito!",
+          "act": "chaveta_envidia"
+        },
+        {
+          "who": "tuerca",
+          "text": "No es por el beso, Chaveta."
+        },
+        {
+          "who": "chaveta",
+          "text": "¿Ah, no? ¿Y por qué es?"
+        },
+        {
+          "who": "clavija",
+          "text": "Porque se la jugó por mí. Vos te escondiste."
+        },
+        {
+          "who": "chaveta",
+          "text": "¡Era una estrategia! ¡Una estrategia de mesa!",
+          "act": "chaveta_desmaya"
+        }
+      ]
+    ],
+    "amor_celosa": [
+      [
+        {
+          "who": "clavija",
+          "text": "Tuerca. ¿Quién es esa otra de la que hablás?",
+          "act": "clavija_celosa"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿Q-qué otra? ¡No hay ninguna otra!"
+        },
+        {
+          "who": "clavija",
+          "text": "Me dijeron que hablás de otra."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ah! ¡De mi batería! Le tengo cariño.",
+          "act": "amor_timido"
+        },
+        {
+          "who": "clavija",
+          "text": "Mmm. Más te vale que sea la batería.",
+          "act": "clavija_ceja"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "Así que tenés otra, ¿eh?",
+          "act": "clavija_celosa"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡N-no! ¡Sólo tengo ojos para vos! Bueno, lucecitas."
+        },
+        {
+          "who": "clavija",
+          "text": "Te estoy mirando, Tuerca. Con los dos ojos."
+        },
+        {
+          "who": "tuerca",
+          "text": "(Clavija celosa. Da miedo. Y me encanta.)",
+          "style": "aparte",
+          "act": "amor_corazones_tuerca"
+        }
+      ]
+    ],
+    "amor_remache_acepta": [
+      [
+        {
+          "who": "remache",
+          "text": "Eh, Tuerca. Vení. Tenemos que hablar.",
+          "act": "remache_desamor"
+        },
+        {
+          "who": "tuerca",
+          "text": "¿M-me vas a correr otra vez?",
+          "act": "amor_timido"
+        },
+        {
+          "who": "remache",
+          "text": "No. Quería decirte que la cuides. Te eligió a vos."
+        },
+        {
+          "who": "tuerca",
+          "text": "La voy a cuidar. Te lo prometo.",
+          "act": "tuerca_valiente"
+        },
+        {
+          "who": "remache",
+          "text": "Bueno. Y si lloro, no me viste.",
+          "act": "remache_acepta"
+        }
+      ],
+      [
+        {
+          "who": "remache",
+          "text": "Ganaste, chatarrita. Ella te quiere a vos.",
+          "act": "remache_desamor"
+        },
+        {
+          "who": "tuerca",
+          "text": "No es un partido, Remache."
+        },
+        {
+          "who": "remache",
+          "text": "Ya sé. Por eso perdí."
+        },
+        {
+          "who": "clavija",
+          "text": "Remache, vos sos mi amigo. Eso no cambia."
+        },
+        {
+          "who": "remache",
+          "text": "Bah. Me alcanza. Chocala, Tuerca.",
+          "act": "remache_acepta"
+        }
+      ]
+    ],
+    "amor_mancha": [
+      [
+        {
+          "who": "clavija",
+          "text": "¡Juguemos a la mancha! ¡La tengo yo!",
+          "act": "amor_mancha"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Ay, no! ¡Me va a agarrar!"
+        },
+        {
+          "who": "clavija",
+          "text": "¡Corré, Tuerca, corré!"
+        }
+      ],
+      [
+        {
+          "who": "tuerca",
+          "text": "¿Jugamos a algo, Clavija?"
+        },
+        {
+          "who": "clavija",
+          "text": "¡A la mancha! ¡Y la tengo yo!",
+          "act": "amor_mancha"
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Jijí! ¡Nunca me vas a alcanzar!"
+        }
+      ]
+    ],
+    "amor_paseo": [
+      [
+        {
+          "who": "tuerca",
+          "text": "¿Damos una vuelta?",
+          "act": "amor_paseo"
+        },
+        {
+          "who": "clavija",
+          "text": "Con vos, a donde sea."
+        },
+        {
+          "who": "tuerca",
+          "text": "(Nunca pensé que iba a caminar a su lado.)",
+          "style": "aparte",
+          "act": "amor_corazones_tuerca"
+        }
+      ],
+      [
+        {
+          "who": "clavija",
+          "text": "Llevame a pasear, héroe."
+        },
+        {
+          "who": "tuerca",
+          "text": "¡Sí! Te muestro el mejor ascensor de la torre.",
+          "act": "amor_paseo"
+        },
+        {
+          "who": "clavija",
+          "text": "Qué romántico. Un ascensor."
+        },
+        {
+          "who": "tuerca",
+          "text": "Es que hace un ruidito muy lindo."
         }
       ]
     ]
