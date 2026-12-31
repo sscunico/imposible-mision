@@ -102,7 +102,7 @@ body.game-page {
 /* Pantalla y botones: los botones en una columna a la derecha (o en una fila abajo, en pantallas angostas). El tamaño
    de la pantalla lo calcula main.js con el espacio de .stage. */
 .stage {
-  /* flex: 1 1 auto; */
+  flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
   display: flex;
