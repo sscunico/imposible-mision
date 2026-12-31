@@ -102,7 +102,7 @@ body.game-page {
 /* Pantalla y botones: los botones en una columna a la derecha (o en una fila abajo, en pantallas angostas). El tamaño
    de la pantalla lo calcula main.js con el espacio de .stage. */
 .stage {
-  flex: 1 1 auto;
+  /* flex: 1 1 auto; */
   min-height: 0;
   min-width: 0;
   display: flex;
@@ -460,7 +460,7 @@ kbd,
 /* Ocultos salvo con body.touch-on (pantallas táctiles, o si se piden con el botón). El lugar que ocupan se le saca a
    la pantalla (src/ui/screen.js): acostado, a los costados; parado, abajo. Así no tapan la imagen. */
 :root {
-  --tc-pad: 8.5rem;
+  --tc-pad: 9.5rem;
   --tc-fire: 4.6rem;
   --tc-btn: 2.5rem;
   --tc-gap: 0.5rem;
@@ -504,7 +504,8 @@ body.touch-on .touch-controls {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* La cruz: un círculo con las cuatro flechas; la que se aprieta se ilumina (también las dos de una diagonal). */
+/* La cruz: un círculo con las cuatro flechas, grandes y sin nada en el medio; la que se aprieta se ilumina (también
+   las dos de una diagonal). */
 .tc-pad {
   position: relative;
   width: var(--tc-pad);
@@ -522,31 +523,19 @@ body.touch-on .touch-controls {
   position: absolute;
   width: 0;
   height: 0;
-  border: 0.75rem solid transparent;
+  border: calc(var(--tc-pad) * 0.17) solid transparent;
   opacity: 0.75;
 }
 
-.tc-a-up { left: 50%; top: 0.5rem; transform: translateX(-50%); border-bottom-color: #c9c5ff; border-top-width: 0; }
-.tc-a-down { left: 50%; bottom: 0.5rem; transform: translateX(-50%); border-top-color: #c9c5ff; border-bottom-width: 0; }
-.tc-a-left { top: 50%; left: 0.5rem; transform: translateY(-50%); border-right-color: #c9c5ff; border-left-width: 0; }
-.tc-a-right { top: 50%; right: 0.5rem; transform: translateY(-50%); border-left-color: #c9c5ff; border-right-width: 0; }
+.tc-a-up { left: 50%; top: 0.45rem; transform: translateX(-50%); border-bottom-color: #c9c5ff; border-top-width: 0; }
+.tc-a-down { left: 50%; bottom: 0.45rem; transform: translateX(-50%); border-top-color: #c9c5ff; border-bottom-width: 0; }
+.tc-a-left { top: 50%; left: 0.45rem; transform: translateY(-50%); border-right-color: #c9c5ff; border-left-width: 0; }
+.tc-a-right { top: 50%; right: 0.45rem; transform: translateY(-50%); border-left-color: #c9c5ff; border-right-width: 0; }
 
 .tc-pad.is-up .tc-a-up { border-bottom-color: #ffd76a; opacity: 1; }
 .tc-pad.is-down .tc-a-down { border-top-color: #ffd76a; opacity: 1; }
 .tc-pad.is-left .tc-a-left { border-right-color: #ffd76a; opacity: 1; }
 .tc-pad.is-right .tc-a-right { border-left-color: #ffd76a; opacity: 1; }
-
-.tc-knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 28%;
-  height: 28%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: rgba(164, 157, 255, 0.35);
-  border: 1px solid rgba(164, 157, 255, 0.5);
-}
 
 .tc-small {
   display: grid;
@@ -607,7 +596,7 @@ body.touch-on .touch-controls {
 
 /* Celulares bajos acostados: todo un poco más chico, para que entre en el alto. */
 @media (orientation: landscape) and (max-height: 420px) {
-  :root { --tc-pad: 7.4rem; --tc-fire: 4.1rem; --tc-btn: 2.2rem; --tc-gap: 0.4rem; }
+  :root { --tc-pad: 8.2rem; --tc-fire: 4.1rem; --tc-btn: 2.2rem; --tc-gap: 0.4rem; }
   body.touch-on .app-nav .navbar-brand { padding-top: 0; padding-bottom: 0; }
 }
 
@@ -627,7 +616,7 @@ body.touch-on:fullscreen .app-nav { display: none; }
 
 /* Parado sobra lugar abajo: la cruz y el fuego un poco más grandes. */
 @media (orientation: portrait) and (min-height: 700px) {
-  :root { --tc-pad: 9.5rem; --tc-fire: 5rem; --tc-btn: 2.7rem; }
+  :root { --tc-pad: 10.5rem; --tc-fire: 5rem; --tc-btn: 2.7rem; }
 }
 
 /* ---------- el teclado de la terminal (TouchKeyboard, src/ui/touch.js) ---------- */

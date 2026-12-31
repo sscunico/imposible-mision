@@ -4,7 +4,7 @@
 // Cómo se pensó (lo que recomiendan las guías de controles táctiles: Apple, Android, MDN, Microsoft):
 //  - No tapan la imagen: acostado, van en los costados que sobran (la pantalla del C64 es más angosta que la del
 //    celular); parado, abajo de la imagen. src/ui/screen.js le resta a la pantalla el lugar que ocupan.
-//  - En la zona de los pulgares, grandes (la cruz de 8,5 rem y el fuego de 4,6 rem) y separados, para no errarle.
+//  - En la zona de los pulgares, grandes (la cruz de 9,5 rem, con flechas grandes y nada en el medio, y el fuego de 4,6 rem) y separados, para no errarle.
 //  - Multitáctil: cada control escucha sus propios punteros (Pointer Events con captura), así se puede caminar y
 //    disparar a la vez; al cancelarse un toque se suelta todo (nada queda trabado).
 //  - touch-action: none (sin zoom ni desplazamiento al tocar), sin menú de "mantener apretado" ni selección de texto;
