@@ -66,6 +66,10 @@ export function fitScreen(renderer) {
   const size = renderer.layout(Math.max(160, availW), Math.max(120, availH));
   wrap.style.width = `${size.cssW + padX}px`;
   wrap.style.height = `${size.cssH + padY}px`;
+  // Con los botones abajo, el alto que le sobra a la pantalla (entre los botones del emulador y el lugar de los
+  // controles táctiles): ahí suben un poco la cruz, el fuego y el teclado de la terminal (styles.css), sin taparlos ni
+  // achicar la pantalla. No cambia el relleno de .stage, así que no vuelve a cambiar este cálculo.
+  stage.style.setProperty('--screen-spare', `${beside ? 0 : Math.max(0, Math.floor(availH - size.cssH))}px`);
   wrap.classList.add('is-sized');
   return size;
 }

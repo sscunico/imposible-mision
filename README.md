@@ -37,7 +37,7 @@ también arma uno nuevo, como en el original.
 
 **En el celular:** controles táctiles (`src/ui/touch.js`, no son del original): una cruz de 8 direcciones a la
 izquierda y el botón de fuego a la derecha, con botones chicos para hablar (H) y el mapa del truco (M) (la pausa está en la barra). Parado, van un 20% del alto más
-arriba del borde, para que no los tape la barra del navegador. No tapan la imagen: acostado van en los costados
+arriba del borde, para que no los tape la barra del navegador (y hasta un 3 % más, con el teclado de la terminal también, si sobra lugar debajo de los botones del emulador: así no se achica la pantalla). No tapan la imagen: acostado van en los costados
 que sobran (la pantalla del C64 es más angosta que la del celular) y parado, abajo; la pantalla se achica lo justo para
 dejarles lugar (los botones del emulador, acostado, en dos columnas). Salen solos en pantallas táctiles (`pointer:
 coarse`) y se muestran u ocultan con el botón de la barra. Multitáctil (se camina y se dispara a la vez), sin zoom ni

@@ -468,6 +468,8 @@ kbd,
   --tc-bottom: calc(var(--tc-pad) + 1.4rem);
   --tc-lift: 2.25rem;       /* cuánto más arriba del borde de abajo van la cruz, el fuego y el teclado de la terminal */
   --tc-raise: 0px;          /* parado: además, la cruz y el fuego un 20% del alto más arriba, y el teclado un 5% */
+  /* (y hasta un 3 % del alto más, si sobra lugar debajo de los botones del emulador: --screen-spare, que anota
+     src/ui/screen.js en .stage; así suben sin taparlos ni achicar la pantalla) */
   --kb-raise: 0px;
 }
 
@@ -591,7 +593,10 @@ body.touch-on .touch-controls {
 @media (orientation: portrait) {
   :root { --tc-raise: calc(var(--app-h, 100dvh) * 0.2); --kb-raise: calc(var(--app-h, 100dvh) * 0.05); }
   body.touch-on .stage { padding-bottom: calc(var(--tc-bottom) + var(--tc-lift) + var(--tc-raise) + env(safe-area-inset-bottom, 0px)); }
-  body.touch-on .tc-side { bottom: calc(0.5rem + var(--tc-lift) + var(--tc-raise) + env(safe-area-inset-bottom, 0px)); }
+  body.touch-on .tc-side {
+    bottom: calc(0.5rem + var(--tc-lift) + var(--tc-raise) + min(var(--screen-spare, 0px), var(--app-h, 100dvh) * 0.03)
+      + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Celulares bajos acostados: todo un poco más chico, para que entre en el alto. */
@@ -639,7 +644,8 @@ body.touch-on.kb-on .touch-keyboard {
   position: absolute;
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
-  bottom: calc(var(--tc-lift) + var(--kb-raise) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--tc-lift) + var(--kb-raise) + min(var(--screen-spare, 0px), var(--app-h, 100dvh) * 0.03)
+    + env(safe-area-inset-bottom, 0px));
   max-width: 46rem;
   margin: 0 auto;
   padding: 0.45rem 0.3rem;

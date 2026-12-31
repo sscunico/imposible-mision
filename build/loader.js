@@ -313,6 +313,7 @@
     const size = renderer.layout(Math.max(160, availW), Math.max(120, availH));
     wrap.style.width = `${size.cssW + padX}px`;
     wrap.style.height = `${size.cssH + padY}px`;
+    stage.style.setProperty("--screen-spare", `${beside ? 0 : Math.max(0, Math.floor(availH - size.cssH))}px`);
     wrap.classList.add("is-sized");
     return size;
   }
