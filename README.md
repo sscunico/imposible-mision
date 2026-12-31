@@ -10,6 +10,9 @@ Remember (1997) del original NTSC con arreglos para PAL (`reverse-engineering/d6
 **Abrir:** doble clic en `index.html` (funciona sin servidor y sin internet), o `npm start` y entrar a
 `http://127.0.0.1:8065/`. Muestra las rayas de carga y, en el medio de la pantalla, el botón de "play" (▶): el juego
 empieza cuando lo apretás (o con `Enter`); con `index.html?autostart` arranca enseguida (lo usan las pruebas).
+Desde el servidor (`tools/serve-app.mjs`), la página carga `build/app.js` con su versión en la dirección
+(`build/app.<versión>.js`, con el SHA-256 de su contenido), que el navegador guarda un año: no lo vuelve a bajar hasta
+que cambie. El resto de los archivos se guardan y se revalidan (ETag).
 
 **Compilar:** `npm install` (una vez) y `npm run build`. Genera `build/app.js` con los fuentes de `src/`, la imagen
 de arranque y la voz en castellano, y `build/loader.js` (10 KB, lo primero que corre en la página: el tamaño de la

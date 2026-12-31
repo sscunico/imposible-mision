@@ -6,7 +6,8 @@
 // avisos de las páginas abiertas y la página Tráfico del administrador).
 
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { stat, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { sameOrigin } from './trafico/index.mjs';
@@ -62,6 +63,33 @@ export const notModified = (req, etag) => {
   return !!h && (h.trim() === '*' || h.split(',').some(t => weak(t) === weak(etag)));
 };
 
+// build/app.js (62 MB) con su versión en la dirección: build/app.<versión>.js, con los 12 primeros del SHA-256 de su
+// contenido. Las páginas que lo cargan salen de acá con esa dirección (el archivo del disco no cambia: abierto con doble
+// clic, index.html sigue cargando build/app.js), y esa dirección se guarda un año sin preguntar (immutable): el
+// navegador no lo vuelve a pedir hasta que cambie. Hacía falta porque el CDN de Hostinger no contesta 304 con app.js:
+// con sólo no-cache, cada visita lo bajaba entero. Va en la ruta (no en ?v=) para no depender de cómo guarda el CDN
+// las direcciones con parámetros.
+export const APP_JS = 'build/app.js';
+export const VERSIONED_APP = /^\/build\/app\.([0-9a-f]{12})\.js$/;
+export const immutable = 'public, max-age=31536000, immutable';
+// La versión de un archivo: se calcula una vez y se guarda mientras no cambien su tamaño ni su fecha.
+export function versionOf(file) {
+  let key = null, pending = null;
+  return async () => {
+    const info = await stat(file).catch(() => null);
+    if (!info?.isFile()) return null;
+    const k = `${info.size}-${info.mtimeMs}`;
+    if (k !== key) {
+      key = k;
+      pending = new Promise(ok => {
+        const h = createHash('sha256');
+        createReadStream(file).on('data', c => h.update(c)).on('end', () => ok(h.digest('hex').slice(0, 12))).on('error', () => ok(null));
+      });
+    }
+    return pending;
+  };
+}
+
 function json(res, code, body, headers = {}) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(JSON.stringify(body));
@@ -96,6 +124,9 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
   const fold = p => (sep === '\\' ? p.toLowerCase() : p);
   const adminOnly = new Set(['trafico.html', 'build/trafico.js', 'src/ui/traffic-page.js', 'src/ui/traffic-charts.js'].map(p => fold(resolve(root, p))));
   const forbidden = (req, path) => adminOnly.has(fold(path)) && !(trafico && trafico.isAdminRequest(req));
+  // La versión de build/app.js: se empieza a calcular al arrancar, así la primera visita no la espera.
+  const appVersion = versionOf(resolve(root, APP_JS));
+  appVersion().catch(() => {});
 
   async function api(req, res, url) {
     if (trafico && await trafico.handle(req, res, url, { json, readBody })) return;
@@ -140,9 +171,12 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
     try {
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) { await api(req, res, url); return; }
-      const segs = decodeURIComponent(url.pathname).split(/[\\/]/);
+      // build/app.<versión>.js es build/app.js (ver VERSIONED_APP).
+      const asked = VERSIONED_APP.exec(url.pathname);
+      const pathname = asked ? `/${APP_JS}` : url.pathname;
+      const segs = decodeURIComponent(pathname).split(/[\\/]/);
       if (segs.some(s => s.startsWith('.') || s === 'node_modules')) { notFound(res); return; }
-      let path = resolve(root, '.' + decodeURIComponent(url.pathname));
+      let path = resolve(root, '.' + decodeURIComponent(pathname));
       if (!path.startsWith(resolve(root) + sep) && path !== resolve(root)) { res.writeHead(403).end(); return; }
       if (hidden && (path === hidden || path.startsWith(hidden + sep))) { notFound(res); return; }
       let info = await stat(path).catch(() => null);
@@ -150,11 +184,26 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
       if (!info?.isFile() || forbidden(req, path)) { notFound(res); return; }
       const type = { 'Content-Type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream' };
       // La página Tráfico depende de quién la pide: no la guarda nadie (tampoco el CDN, para dársela a otro).
-      const headers = adminOnly.has(fold(path)) ? { ...type, 'Cache-Control': 'private, no-store' }
+      const admin = adminOnly.has(fold(path));
+      const headers = admin ? { ...type, 'Cache-Control': 'private, no-store' }
         : { ...type, 'Cache-Control': 'no-cache', ETag: etagOf(info), 'Last-Modified': info.mtime.toUTCString() };
+      // Con la versión que es: un año sin preguntar. Con otra (una página vieja), el archivo de ahora, como siempre.
+      if (asked && asked[1] === await appVersion()) headers['Cache-Control'] = immutable;
+      // Una página que carga build/app.js: sale con la dirección versionada, y su marca lleva la versión (si cambia
+      // app.js, la página también es otra, aunque el archivo .html no haya cambiado).
+      let body = null;
+      if (!admin && extname(path).toLowerCase() === '.html') {
+        const html = await readFile(path, 'utf8');
+        const v = html.includes(`"${APP_JS}"`) ? await appVersion() : null;
+        if (v) {
+          body = Buffer.from(html.replaceAll(`"${APP_JS}"`, `"build/app.${v}.js"`));
+          headers.ETag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}-${v}"`;
+        }
+      }
       if (headers.ETag && notModified(req, headers.ETag)) { res.writeHead(304, headers).end(); return; }
-      res.writeHead(200, { ...headers, 'Content-Length': info.size });
+      res.writeHead(200, { ...headers, 'Content-Length': body ? body.length : info.size });
       if (req.method === 'HEAD') { res.end(); return; }
+      if (body) { res.end(body); return; }
       // De a pedazos: leído entero, cada visita ocupaba en memoria todo el archivo (app.js) mientras lo bajaba.
       createReadStream(path).on('error', () => res.destroy()).pipe(res);
     } catch (err) {
