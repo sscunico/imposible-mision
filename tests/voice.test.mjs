@@ -1,6 +1,7 @@
-// Las voces claras de los personajes (modificación): grabaciones a 16 kHz en ADPCM (tools/android/make-voice.mjs,
-// src/audio/adpcm.js) y un canal de voz aparte del SID (src/audio/sid6581.js: voiceHook), con el sonido del juego que
-// baja mientras hablan y cada uno de su lado en el estéreo; apagadas (m.voiceHD = false), suenan como en el C64.
+// Las voces claras de los personajes (modificación): grabaciones a 16 kHz en Opus (tools/android/make-voice.mjs,
+// src/audio/opus.js; la de Elvin, en ADPCM: src/audio/adpcm.js) y un canal de voz aparte del SID (src/audio/sid6581.js:
+// voiceHook), con el sonido del juego que baja mientras hablan y cada uno de su lado en el estéreo; apagadas
+// (m.voiceHD = false), suenan como en el C64.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootSnapshot } from '../tools/lib/session.mjs';
@@ -11,6 +12,9 @@ import { installAndroid, voiceBank } from '../src/game/android.js';
 import { SID6581 } from '../src/audio/sid6581.js';
 import { encodeAdpcm, decodeAdpcm } from '../src/audio/adpcm.js';
 import VOICE from '../src/data/android-voice.json' with { type: 'json' };
+import { opusReady } from '../src/audio/opus.js';
+
+await opusReady;                  // las voces están en Opus: el decodificador (WebAssembly) se prepara una vez
 
 const frames = (m, n) => { for (let i = 0; i < n; i++) m.runFrame(); };
 const db = v => 20 * Math.log10(v);
@@ -53,7 +57,7 @@ test('ADPCM: decodifica lo que codifica, con poco ruido (más de 25 dB de señal
 
 test('Voces claras: a 16 kHz (las "s" y las "f" pasan de 4 kHz, que antes se cortaban) y todas al mismo volumen', () => {
   assert.equal(VOICE.rate, 16000);
-  assert.equal(VOICE.codec, 'adpcm');
+  assert.equal(VOICE.codec, 'opus');
   const bank = voiceBank(VOICE);
   // Frases con eses de varios personajes (Centinela y Nabla con la voz de hombre; Tuerca y Clavija, con la de mujer).
   const cats = ['salta', 'vigilar', 'tuerca_pista', 'nabla_frase', 'clavija_coquetea', 'bulon_insulta', 'pico_huye'];

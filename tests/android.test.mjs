@@ -10,6 +10,9 @@ import {
   composeFrame, spriteBytes, POSES, ARM_ANIMS, createArm, stepArm, between, HOVER,
 } from '../src/game/android-art.js';
 import VOICE from '../src/data/android-voice.json' with { type: 'json' };
+import { opusReady } from '../src/audio/opus.js';
+
+await opusReady;                  // las voces están en Opus: el decodificador (WebAssembly) se prepara una vez
 
 const frames = (m, n) => { for (let i = 0; i < n; i++) m.runFrame(); };
 const BIT = 1 << SPRITE;

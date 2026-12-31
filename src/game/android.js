@@ -44,6 +44,7 @@
 
 import VOICE from '../data/android-voice.json' with { type: 'json' };
 import { decodeAdpcm } from '../audio/adpcm.js';
+import { decodeOpus, opusAvailable, opusFailure } from '../audio/opus.js';
 import { CPU_HZ } from '../machine/c64.js';
 import { glyphFor, canShow } from './font.js';
 import { rng, HOOKS as TOWER } from './expansion.js';
@@ -132,10 +133,11 @@ export function wrap(text, width = 40) {
 // ---------- voz ----------
 const GAP = 0.09;   // segundos de silencio entre las partes de una frase con número
 
-// Las grabaciones, decodificadas cuando se usan (de -1 a 1): ADPCM de 4 bits a 16 kHz (src/audio/adpcm.js) o, las de
-// antes, 16 niveles. Quedan en memoria las últimas (hasta CACHE_SAMPLES muestras: unos 16 MB), no todas: decodificadas,
-// las 1700 grabaciones ocuparían 300 MB.
+// Las grabaciones, decodificadas cuando se usan (de -1 a 1): Opus a 16 kHz (src/audio/opus.js) o, las de antes, ADPCM
+// de 4 bits (src/audio/adpcm.js) o 16 niveles. Quedan en memoria las últimas (hasta CACHE_SAMPLES muestras: unos 16 MB),
+// no todas: decodificadas, las casi 12.000 grabaciones ocuparían 1,8 GB.
 const CACHE_SAMPLES = 4e6;
+let warnedOpus = false;
 export function voiceBank(voice = VOICE) {
   const cache = new Map();
   let cached = 0;
@@ -143,8 +145,15 @@ export function voiceBank(voice = VOICE) {
     let s = cache.get(id);
     if (s) { cache.delete(id); cache.set(id, s); return s; }
     const c = voice.clips[id];
+    // Si el decodificador de Opus todavía no está (se prepara al cargar la página, en milisegundos), esa frase sale
+    // sin voz, sólo con el subtítulo, y no queda guardada.
+    if (voice.codec === 'opus' && !opusAvailable()) {
+      if (!warnedOpus) { warnedOpus = true; console.warn(`voz sin decodificar (${id}): ${opusFailure() ? opusFailure().message : 'el decodificador de Opus todavía no estaba listo'}`); }
+      return new Float32Array(c.samples);
+    }
     const bytes = typeof Buffer !== 'undefined' ? Buffer.from(c.data, 'base64') : Uint8Array.from(atob(c.data), ch => ch.charCodeAt(0));
-    if (voice.codec === 'adpcm') s = decodeAdpcm(bytes, c.samples, c.i || 0);
+    if (voice.codec === 'opus') s = decodeOpus(bytes, c.samples, voice.skip);
+    else if (voice.codec === 'adpcm') s = decodeAdpcm(bytes, c.samples, c.i || 0);
     else {
       s = new Float32Array(c.samples);
       for (let i = 0; i < c.samples; i++) s[i] = (((i & 1) ? bytes[i >> 1] & 0x0F : bytes[i >> 1] >> 4) - 7.5) / 7.5;

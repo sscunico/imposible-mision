@@ -5,7 +5,8 @@
 // si se lo pasa tools/serve.mjs, el tráfico del sitio (tools/trafico/index.mjs: la sesión de quien entra con Google, los
 // avisos de las páginas abiertas y la página Tráfico del administrador).
 
-import { readFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve, extname, sep } from 'node:path';
 import { sameOrigin } from './trafico/index.mjs';
@@ -16,6 +17,7 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.md': 'text/markdown; charset=utf-8', '.prg': 'application/octet-stream', '.d64': 'application/octet-stream', '.wav': 'audio/wav',
+  '.wasm': 'application/wasm',
 };
 const MAX_BODY = 32 * 1024;
 // Los topes de ELVIN (para no gastar de más: cada consulta se cobra en la cuenta de la API). Se cambian en el .env
@@ -49,6 +51,16 @@ a{color:#efefef;border:1px solid rgba(255,255,255,.3);border-radius:.4rem;paddin
 function notFound(res) {
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(NOT_FOUND);
 }
+
+// Los archivos: que el navegador (y el CDN de Hostinger) los guarde y pregunte si cambiaron antes de usarlos
+// (no-cache); si no cambiaron, la respuesta es un 304, sin el archivo. Antes iba todo con no-store y cada visita bajaba
+// app.js entero de nuevo. La marca (ETag) sale del tamaño y la fecha del archivo: cambia al recompilar.
+const etagOf = info => `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+const weak = t => t.trim().replace(/^W\//, '');
+export const notModified = (req, etag) => {
+  const h = req.headers['if-none-match'];
+  return !!h && (h.trim() === '*' || h.split(',').some(t => weak(t) === weak(etag)));
+};
 
 function json(res, code, body, headers = {}) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
@@ -133,11 +145,18 @@ export function createApp({ root = ROOT, ai = null, aiReason = null, port = 8065
       let path = resolve(root, '.' + decodeURIComponent(url.pathname));
       if (!path.startsWith(resolve(root) + sep) && path !== resolve(root)) { res.writeHead(403).end(); return; }
       if (hidden && (path === hidden || path.startsWith(hidden + sep))) { notFound(res); return; }
-      if ((await stat(path).catch(() => null))?.isDirectory()) path = resolve(path, 'index.html');
-      if (forbidden(req, path)) { notFound(res); return; }
-      const body = await readFile(path);
-      res.writeHead(200, { 'Content-Type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-      res.end(body);
+      let info = await stat(path).catch(() => null);
+      if (info?.isDirectory()) { path = resolve(path, 'index.html'); info = await stat(path).catch(() => null); }
+      if (!info?.isFile() || forbidden(req, path)) { notFound(res); return; }
+      const type = { 'Content-Type': TYPES[extname(path).toLowerCase()] || 'application/octet-stream' };
+      // La página Tráfico depende de quién la pide: no la guarda nadie (tampoco el CDN, para dársela a otro).
+      const headers = adminOnly.has(fold(path)) ? { ...type, 'Cache-Control': 'private, no-store' }
+        : { ...type, 'Cache-Control': 'no-cache', ETag: etagOf(info), 'Last-Modified': info.mtime.toUTCString() };
+      if (headers.ETag && notModified(req, headers.ETag)) { res.writeHead(304, headers).end(); return; }
+      res.writeHead(200, { ...headers, 'Content-Length': info.size });
+      if (req.method === 'HEAD') { res.end(); return; }
+      // De a pedazos: leído entero, cada visita ocupaba en memoria todo el archivo (app.js) mientras lo bajaba.
+      createReadStream(path).on('error', () => res.destroy()).pipe(res);
     } catch (err) {
       if (!res.headersSent) notFound(res);
     }

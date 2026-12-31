@@ -7,3 +7,6 @@ reverse-engineering/dumps/
 
 # La voz entera se arma desde src/data/android-voice/ (tools/voice-parts.mjs).
 src/data/android-voice.json
+
+# El motor de la voz de Piper de la prueba de voces (14 MB): npm run build lo copia de node_modules.
+vendor/onnxruntime-web/

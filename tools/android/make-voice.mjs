@@ -1,8 +1,9 @@
 // Convierte las voces de los personajes (WAV de tools/android/tts-android.ps1) en voces claras, más allá de lo que daba
-// el C64: 16 kHz (toda la voz, hasta 8 kHz: las "s", las "f" y las "t", que a 8 kHz se perdían) y ADPCM de 4 bits
-// (src/audio/adpcm.js, con el codificador que mira dos muestras adelante: el mismo tamaño por muestra que los 16 niveles
-// del SID, con 25 dB menos de ruido). Antes de codificarlas, un tratamiento de radio para que se entiendan (en
-// tools/lib/voice-clean.mjs, el mismo que la voz de Elvin en castellano):
+// el C64: 16 kHz (toda la voz, hasta 8 kHz: las "s", las "f" y las "t", que a 8 kHz se perdían) en Opus a 16 kbit/s
+// (tools/lib/opus-encode.mjs, con el codificador de Chrome o Edge: no hay que instalar nada; src/audio/opus.js las
+// decodifica). Antes iban en ADPCM de 4 bits (src/audio/adpcm.js, 64 kbit/s): el mismo audio pesaba 5 veces más, y el
+// juego, 289 MB. Antes de codificarlas, un tratamiento de radio para que se entiendan (en tools/lib/voice-clean.mjs, el
+// mismo que la voz de Elvin en castellano):
 //  - un pasa-altos a 90 Hz (fuera el retumbe grave, que tapa sin decir nada);
 //  - un poco más de presencia (+3 dB alrededor de 2,8 kHz, donde están las consonantes);
 //  - un compresor (las sílabas suaves suben y las fuertes no saturan) y todas al mismo volumen (las de cada personaje
@@ -16,26 +17,24 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { encodeAdpcm } from '../../src/audio/adpcm.js';
 import { RATE, readWav, cleanVoice } from '../lib/voice-clean.mjs';
+import { encodeOpus, OPUS } from '../lib/opus-encode.mjs';
+import { decodeOpus, opusReady, OPUS_SKIP } from '../../src/audio/opus.js';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const dir = resolve(ROOT, process.argv[2] || 'reverse-engineering/dumps/android-voice');
 const source = JSON.parse(readFileSync(resolve(ROOT, 'tools/android/lines.json'), 'utf8'));
 
+// Primero se arma todo con los nombres de las grabaciones; después se codifican todas juntas (en Chrome).
 const clips = {};
-let seconds = 0;
+const names = new Set();
 function clip(name) {
-  const { rate, x } = readWav(resolve(dir, `${name}.wav`));
-  const y = cleanVoice(x, rate);
-  const { data, index } = encodeAdpcm(y, { lookahead: 2 });
-  clips[name] = { samples: y.length, i: index, data: Buffer.from(data).toString('base64') };
-  seconds += y.length / RATE;
+  names.add(name);
   return name;
 }
 
-const out = { rate: RATE, bits: 4, codec: 'adpcm',
-  note: 'Voces de los personajes (modificación): ADPCM IMA de 4 bits a 16 kHz (src/audio/adpcm.js), dos muestras por byte (la primera en los 4 bits de abajo); i: el paso con que arranca cada grabación.',
+const out = { rate: RATE, codec: 'opus', bitrate: OPUS.bitrate, skip: OPUS_SKIP, encoder: '',
+  note: 'Voces de los personajes (modificación): Opus a 16 kHz (src/audio/opus.js); cada grabación son sus paquetes de 20 ms seguidos, cada uno con su largo adelante (como en Ogg: bytes de 255 que se suman hasta uno menor); skip: las muestras del principio que hay que saltear (lo que el codificador corre la voz); samples: las que quedan.',
   categories: {}, dialogues: {}, templates: [], numbers: [], numbersFem: {}, numbersMasc: {}, clips };
 let phrases = 0;
 for (const [cat, lines] of Object.entries(source.categories)) {
@@ -107,6 +106,42 @@ out.objectTemplates = templates.map(t => {
 for (let n = 0; n <= 99; n++) out.numbers.push(clip(`n-${n}`));
 for (const n of Object.keys(source.numberWords.fem)) out.numbersFem[n] = clip(`nf-${n}`);
 for (const n of Object.keys(source.numberWords.masc)) out.numbersMasc[n] = clip(`nm-${n}`);
+
+// Las grabaciones: el tratamiento de radio y Opus.
+const list = [...names];
+const samples = new Map(), kept = new Map();
+const probe = new Set(list.filter((_, k) => k % Math.max(1, Math.floor(list.length / 24)) === 0));
+const t0 = Date.now();
+const encoded = await encodeOpus(list, name => {
+  const { rate, x } = readWav(resolve(dir, `${name}.wav`));
+  const y = cleanVoice(x, rate);
+  samples.set(name, y.length);
+  if (probe.has(name)) kept.set(name, y);
+  return y;
+}, { onProgress: (n, total) => process.stdout.write(`\r  Opus: ${n} de ${total} grabaciones`) });
+process.stdout.write('\n');
+let seconds = 0;
+for (const name of list) {
+  clips[name] = { samples: samples.get(name), data: Buffer.from(encoded.clips.get(name)).toString('base64') };
+  seconds += samples.get(name) / RATE;
+}
+out.encoder = encoded.encoder;
+// Lo que el codificador corre la voz, medido en algunas: lo que mejor alinea lo decodificado con lo que entró.
+await opusReady;
+const lags = new Map();
+for (const [name, y] of kept) {
+  const z = decodeOpus(encoded.clips.get(name), y.length + 2 * OPUS_SKIP + 400, 0);
+  let best = 0, top = -Infinity;
+  for (let lag = 0; lag <= 2 * OPUS_SKIP + 400; lag++) {
+    let v = 0;
+    for (let i = 0; i < y.length; i++) v += y[i] * z[i + lag];
+    if (v > top) { top = v; best = lag; }
+  }
+  lags.set(best, (lags.get(best) || 0) + 1);
+}
+out.skip = [...lags].sort((p, q) => q[1] - p[1])[0][0];
+if (out.skip !== OPUS_SKIP) console.warn(`  ojo: el codificador corre la voz ${out.skip} muestras (src/audio/opus.js supone ${OPUS_SKIP})`);
+console.log(`  ${encoded.encoder}: ${encoded.packets} paquetes en ${((Date.now() - t0) / 1000).toFixed(0)} s; corre la voz ${out.skip} muestras (${JSON.stringify(Object.fromEntries(lags))})`);
 const json = JSON.stringify(out);
 writeFileSync(resolve(ROOT, 'src/data/android-voice.json'), json);
 const { splitVoice } = await import('../voice-parts.mjs');

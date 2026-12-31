@@ -425,6 +425,24 @@ kbd,
   color: var(--c64-light);
 }
 
+/* ---------- página "Voces (prueba)" ---------- */
+.voices-log {
+  max-height: 26rem;
+  overflow-y: auto;
+}
+
+.voices-log-item + .voices-log-item {
+  border-top: 1px solid var(--app-line);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.voices-phonemes {
+  font-family: var(--bs-font-monospace);
+  color: var(--c64-light);
+  word-break: break-word;
+}
+
 .c64-sample {
   background: var(--c64-blue);
   color: var(--c64-light);

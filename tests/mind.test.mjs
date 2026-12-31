@@ -16,6 +16,9 @@ import { zzfxSamples } from '../src/audio/zzfx.js';
 import { makeSfx, SFX, SFX_RATE } from '../src/game/robot-sfx.js';
 import { PAL } from '../src/graphics/vic2.js';
 import VOICE from '../src/data/android-voice.json' with { type: 'json' };
+import { opusReady } from '../src/audio/opus.js';
+
+await opusReady;                  // las voces están en Opus: el decodificador (WebAssembly) se prepara una vez
 
 const frames = (m, n) => { for (let i = 0; i < n; i++) m.runFrame(); };
 const W = PAL.VISIBLE_W;
